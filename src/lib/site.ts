@@ -7,7 +7,7 @@ export const site = {
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : 'https://sheaf-pdf.vercel.app')
+      : 'https://sheaf-eight.vercel.app')
   ).replace(/\/+$/, ''),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'chavansrikar@gmail.com',
   lastUpdated: 'November 19, 2026',

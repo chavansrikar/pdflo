@@ -2,6 +2,8 @@
 
 **PDF tools that never upload your files.**
 
+**Live:** <https://sheaf-eight.vercel.app> · **Code:** <https://github.com/chavansrikar/sheaf>
+
 Sheaf is a browser-based PDF toolkit. Every document is processed inside the tab with
 [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/); there is no upload
 endpoint, no document storage, and no account required. The only server-side work is verifying a Pro

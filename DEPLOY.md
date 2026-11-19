@@ -6,6 +6,9 @@ Gumroad. All three have free tiers.
 
 > The commands below assume PowerShell on Windows and a repository at
 > `C:\Users\chavan srikar\OneDrive\Documents\Default Project\sheaf`. Adjust paths as needed.
+>
+> Current deployment: <https://sheaf-eight.vercel.app> (Vercel project `sheaf`). The GitHub repository
+> is connected to Vercel, so every push to `main` triggers a production deployment.
 
 ## 0. Before you deploy
 
