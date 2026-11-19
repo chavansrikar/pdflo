@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# local env
+.env
+.env.local
+.env*.local
+
+# generated
+public/pdf.worker.min.mjs
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vercel

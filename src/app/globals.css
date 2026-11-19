@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-mint-200 text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-mint-500 ring-offset-2 ring-offset-paper;
+  }
+
+  /* Tailwind's reset removes the native number input spinners inconsistently
+     across browsers; hide them so custom numeric fields stay tidy. */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  .prose-legal {
+    @apply text-[15px] leading-7 text-ink-soft;
+  }
+
+  .prose-legal h2 {
+    @apply mt-10 font-display text-2xl tracking-tight text-ink;
+  }
+
+  .prose-legal h3 {
+    @apply mt-6 text-base font-semibold text-ink;
+  }
+
+  .prose-legal p {
+    @apply mt-3;
+  }
+
+  .prose-legal ul {
+    @apply mt-3 list-disc space-y-2 pl-5;
+  }
+
+  .prose-legal a {
+    @apply font-medium text-mint-700 underline decoration-mint-200 underline-offset-4 hover:decoration-mint-500;
+  }
+
+  .prose-legal strong {
+    @apply font-semibold text-ink;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(21, 24, 20, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 24, 20, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+}
