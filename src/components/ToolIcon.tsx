@@ -1,12 +1,21 @@
 import {
   Combine,
+  Crop,
   FileImage,
+  FileStack,
+  FileText,
+  FileType2,
   Hash,
   Images,
   LayoutGrid,
   Minimize2,
+  PanelTop,
+  RotateCw,
   Scissors,
+  ShieldCheck,
+  Signature,
   Stamp,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react';
 import type { ToolIconName } from '@/lib/tools';
@@ -20,6 +29,15 @@ const ICONS: Record<ToolIconName, LucideIcon> = {
   'images-to-pdf': Images,
   'pdf-to-images': FileImage,
   compress: Minimize2,
+  rotate: RotateCw,
+  'extract-pages': FileStack,
+  'delete-pages': Trash2,
+  crop: Crop,
+  sign: Signature,
+  'header-footer': PanelTop,
+  'clean-pdf': ShieldCheck,
+  'pdf-to-text': FileText,
+  'pdf-to-word': FileType2,
 };
 
 export function ToolIcon({

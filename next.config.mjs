@@ -17,6 +17,15 @@ const toolSlugs = [
   'images-to-pdf',
   'pdf-to-images',
   'compress',
+  'rotate',
+  'extract-pages',
+  'delete-pages',
+  'crop',
+  'sign',
+  'header-footer',
+  'clean-pdf',
+  'pdf-to-text',
+  'pdf-to-word',
 ];
 
 const nextConfig = {

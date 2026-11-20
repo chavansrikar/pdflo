@@ -197,7 +197,7 @@ export function CompressTool() {
 
       <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-muted">
         <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-        Already-optimized text PDFs may not shrink. In that case Sheaf tells you so and you can keep the
+        Already-optimized text PDFs may not shrink. In that case SheafPDF tells you so and you can keep the
         original.
       </p>
     </Card>

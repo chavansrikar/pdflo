@@ -12,11 +12,13 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { AdSlot } from '@/components/AdSlot';
+import { QuickCheck } from '@/components/QuickCheck';
 import { ToolIcon } from '@/components/ToolIcon';
 import { Badge, Button } from '@/components/ui';
 import { PRICING } from '@/lib/pricing';
 import { site } from '@/lib/site';
-import { TOOLS } from '@/lib/tools';
+import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -25,27 +27,27 @@ export const metadata: Metadata = {
 const HOME_FAQS = [
   {
     q: 'Are my PDFs really not uploaded?',
-    a: 'Correct. Sheaf has no file-upload endpoint. The tools use pdf-lib and pdf.js, which run inside your browser tab. Your document is read from disk, processed with your device’s memory and CPU, and saved back to disk. There is no server copy to delete because none is ever made.',
+    a: 'Correct. SheafPDF has no file-upload endpoint. The tools use pdf-lib and pdf.js, which run inside your browser tab. Your document is read from disk, processed with your device’s memory and CPU, and saved back to disk. There is no server copy to delete because none is ever made.',
   },
   {
     q: 'What is the catch with the free plan?',
-    a: 'Three tasks per day, tracked in your browser. No account, no email, no watermark on your output. If that is not enough, Pro removes the daily limit for $8 a month or $29 once. That is the whole business model.',
+    a: `Three tasks per day, tracked in your browser, with small clearly marked ads on public pages. No account, no email, no watermark on your output. If that is not enough, a $${PRICING.day} Day Pass unlocks 24 hours, a $${PRICING.batch} Batch Pack adds ${PRICING.batchTasks} tasks that never expire, and a $${PRICING.studio} Studio Pack adds ${PRICING.studioTasks.toLocaleString()}. One payment, no subscription. That is the whole business model.`,
   },
   {
     q: 'Do I need to install anything?',
-    a: 'No. Open a tool, drop in a file, and go. Sheaf works in current versions of Chrome, Edge, Firefox, and Safari. Your document is never sent on a server round-trip; the page and its local processing code load from the site, then all document work happens in the tab.',
+    a: 'No. Open a tool, drop in a file, and go. SheafPDF works in current versions of Chrome, Edge, Firefox, and Safari. Your document is never sent on a server round-trip; the page and its local processing code load from the site, then all document work happens in the tab.',
   },
   {
-    q: 'Can Sheaf edit text inside a PDF?',
-    a: 'Not yet. Sheaf handles structure and presentation: merging, splitting, reordering, rotating, deleting pages, page numbers, watermarks, image conversion, and rasterizing compression. Full text editing is a different class of software and is not something this version pretends to do.',
+    q: 'Can SheafPDF edit the text inside a PDF?',
+    a: 'SheafPDF can pull text into TXT, Markdown, or a real .docx, then you edit it in your word processor. It does not yet provide an in-place text editor on the page. Structure and presentation tools — merge, split, rotate, crop, page numbers, signatures, metadata cleanup, and compression — are all covered.',
   },
   {
     q: 'What happens to my files after I close the tab?',
     a: 'They are gone from memory when the tab closes, because they only ever lived in the tab. The file on your disk is untouched. Downloaded results are regular files saved by your browser.',
   },
   {
-    q: 'How does the Pro license work?',
-    a: 'Buy through Gumroad, receive a license key by email, and paste it on the activate page. The key is checked once with Gumroad and stored in your browser. It unlocks Pro on the devices you use — no seat-counting, no sign-in.',
+    q: 'How does a pass work without an account?',
+    a: 'Buy through Gumroad, receive a key by email, and paste it on the activate page. SheafPDF verifies the key once, then issues a short signed activation token bound to this browser. No login, no password, and no document data involved. The token can be re-checked quietly, so refunded or cancelled keys stop working, and a copied token will not unlock another device.',
   },
 ];
 
@@ -67,8 +69,8 @@ const COMPARISON = [
   },
   {
     label: 'What you pay',
-    them: 'Watermarks, page limits, subscriptions',
-    us: `3 tasks/day free · Pro from $${PRICING.monthly}/mo`,
+    them: 'Watermarks, page limits, forced subscriptions',
+    us: `3 tasks/day free · $${PRICING.day} day pass · $${PRICING.batch} for ${PRICING.batchTasks} tasks`,
   },
 ];
 
@@ -101,7 +103,7 @@ export default function HomePage() {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
-          description: 'Free plan with three tasks per day. Pro from $8 per month.',
+          description: `Free plan with three tasks per day. One-time passes from $${PRICING.day}; no subscription.`,
         },
         featureList: TOOLS.map((tool) => tool.name),
       },
@@ -144,9 +146,9 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
-              Merge, split, organize, number, watermark, convert, and compress PDFs — right here in your
-              browser. Your document is read from your disk, processed on your device, and saved straight
-              back. There is no upload button because there is no upload.
+              Merge, split, rotate, sign, clean, convert, and compress PDFs — right here in your browser.
+              Your document is read from your disk, processed on your device, and saved straight back.
+              There is no upload button because there is no upload.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -154,8 +156,8 @@ export default function HomePage() {
                 Choose a tool
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="#why-local" size="lg" variant="outline">
-                Why local wins
+              <Button href="/tools" size="lg" variant="outline">
+                See all {TOOLS.length} tools
               </Button>
             </div>
 
@@ -248,46 +250,76 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Quick check --------------------------------------------------------- */}
+      <section className="relative overflow-hidden border-y border-line bg-cream/70">
+        <div className="mx-auto max-w-content px-5 py-14 sm:py-16">
+          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
+                A SheafPDF-only extra
+              </p>
+              <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+                Check what a PDF says about you — before you send it.
+              </h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
+                Drop in any PDF and see its page count, author, creating app, and hidden extras without
+                uploading. Then jump straight to cleaning it. Most PDF sites hide this information, and
+                the ones that show it see your file first.
+              </p>
+              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
+                {['Metadata read locally', 'No file leaves the tab', 'One click to clean'].map((item) => (
+                  <li key={item} className="inline-flex items-center gap-1.5">
+                    <Check className="h-3.5 w-3.5 text-mint-600" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <QuickCheck />
+          </div>
+        </div>
+      </section>
+
       {/* Tools --------------------------------------------------------------- */}
-      <section className="border-y border-line bg-cream/70">
+      <section className="border-b border-line">
         <div className="mx-auto max-w-content px-5 py-20">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
-                The toolkit
+                Most-used tools
               </p>
               <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-[2.9rem]">
-                Eight focused tools. One quiet promise.
+                The everyday jobs, first.
               </h2>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
-                No “AI-powered” everything. Just the PDF chores people actually have, done well, in a tab
-                that never phones home with your document.
+                Organized the way people actually work: merge, compress, split, convert. The full
+                toolkit of {TOOLS.length} tools is one click away, grouped by task.
               </p>
             </div>
             <Link
               href="/tools"
               className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
             >
-              Browse all tools
+              Browse all {TOOLS.length} tools
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {TOOLS.map((tool) => (
+          <div className="mt-9 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+            {POPULAR_TOOLS.map((tool) => (
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}`}
-                className="group relative flex flex-col rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+                className="group relative flex min-h-[132px] flex-col rounded-2xl border border-line bg-white p-3.5 transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 sm:p-5"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white">
-                  <ToolIcon name={tool.icon} className="h-5 w-5" />
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white sm:h-11 sm:w-11">
+                  <ToolIcon name={tool.icon} className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </span>
-                <span className="mt-4 font-medium text-ink">{tool.name}</span>
-                <span className="mt-1.5 flex-1 text-[13px] leading-relaxed text-ink-muted">
+                <span className="mt-3 font-medium text-ink sm:mt-4">{tool.name}</span>
+                <span className="mt-1 line-clamp-2 flex-1 text-[11px] leading-relaxed text-ink-muted sm:mt-1.5 sm:text-[13px]">
                   {tool.blurb}
                 </span>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-mint-700">
+                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-mint-700 sm:mt-4 sm:text-xs">
                   Open tool
                   <ArrowRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -299,6 +331,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="mx-auto max-w-content px-5 pt-6">
+        <AdSlot />
+      </div>
 
       {/* Why local ----------------------------------------------------------- */}
       <section id="why-local" className="scroll-mt-20">
@@ -317,7 +353,7 @@ export default function HomePage() {
                 well-run service creates a copy that can be logged, cached, or breached.
               </p>
               <p>
-                Sheaf takes the other path. The entire toolkit is a static Next.js app plus two
+                SheafPDF takes the other path. The entire toolkit is a static Next.js app plus two
                 well-established open-source libraries running in your tab. There is no upload route, no
                 object storage, and no document database. When you close the tab, the working copy is
                 gone.
@@ -329,7 +365,7 @@ export default function HomePage() {
                 'No file-upload endpoint exists in the product.',
                 'No account, email, or document metadata is required.',
                 'Payments are handled by Gumroad, not by us.',
-                'The only customer data involved is an optional license key.',
+                'The only customer data involved is an optional pass key and a random device ID.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3 text-sm text-ink-soft">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-100 text-mint-700">
@@ -342,27 +378,35 @@ export default function HomePage() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
-            <div className="grid grid-cols-[1.15fr_1fr_1fr] gap-3 border-b border-line bg-cream px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:px-6">
+            <div className="hidden grid-cols-[1.15fr_1fr_1fr] gap-3 border-b border-line bg-cream px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
               <span />
               <span>Typical PDF site</span>
-              <span className="text-mint-800">Sheaf</span>
+              <span className="text-mint-800">SheafPDF</span>
             </div>
             {COMPARISON.map((row, index) => (
               <div
                 key={row.label}
-                className={`grid grid-cols-[1.15fr_1fr_1fr] items-start gap-3 px-5 py-4 text-[13px] leading-snug sm:px-6 ${
+                className={`px-5 py-4 text-[13px] leading-snug sm:grid sm:grid-cols-[1.15fr_1fr_1fr] sm:items-start sm:gap-3 sm:px-6 ${
                   index !== COMPARISON.length - 1 ? 'border-b border-line/80' : ''
                 }`}
               >
-                <span className="font-medium text-ink">{row.label}</span>
-                <span className="flex items-start gap-1.5 text-ink-muted">
-                  <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden="true" />
-                  {row.them}
-                </span>
-                <span className="flex items-start gap-1.5 font-medium text-mint-800">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
-                  {row.us}
-                </span>
+                <p className="font-medium text-ink">{row.label}</p>
+                <div className="mt-2 space-y-1.5 sm:mt-0 sm:contents">
+                  <span className="flex items-start gap-1.5 text-ink-muted">
+                    <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden="true" />
+                    <span>
+                      <span className="mr-1 font-medium text-ink-muted/70 sm:hidden">Them:</span>
+                      {row.them}
+                    </span>
+                  </span>
+                  <span className="flex items-start gap-1.5 font-medium text-mint-800">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
+                    <span>
+                      <span className="mr-1 font-medium text-mint-700/70 sm:hidden">SheafPDF:</span>
+                      {row.us}
+                    </span>
+                  </span>
+                </div>
               </div>
             ))}
             <div className="border-t border-line bg-mint-50/60 px-5 py-3.5 text-[11px] leading-relaxed text-mint-800 sm:px-6">
@@ -422,13 +466,14 @@ export default function HomePage() {
               Free for a real workload. Paid only when it isn’t enough.
             </h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
-              Three tasks a day, every tool, no watermark, no sign-up. If you use Sheaf more than that,
-              Pro removes the limit for the price of two coffees a year. No ads, no data brokering, no
-              “engagement” tricks.
+              Three tasks a day, every tool, no watermark, no sign-up — supported by small ads. Need more?
+              A ${PRICING.day} Day Pass, ${PRICING.batch} for {PRICING.batchTasks} tasks, or $
+              {PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. One payment, no subscription,
+              no cancellation maze.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Button href="/pricing" variant="primary">
-                See plans
+                See passes
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button href="/tools" variant="outline">
@@ -437,27 +482,39 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-line bg-white p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Free</p>
               <p className="mt-2 font-display text-4xl text-ink">$0</p>
-              <p className="mt-1 text-xs text-ink-muted">3 tasks a day · all tools · no uploads</p>
+              <p className="mt-1 text-xs text-ink-muted">3 tasks a day · all tools · small ads</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Day Pass</p>
+              <p className="mt-2 font-display text-4xl text-ink">
+                ${PRICING.day}
+                <span className="ml-1 font-sans text-sm font-normal text-ink-muted">/24h</span>
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">unlimited · no ads · no renewal</p>
             </div>
             <div className="rounded-2xl border border-mint-300 bg-mint-50 p-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-800">Pro</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-800">
+                  Batch Pack
+                </p>
                 <span className="rounded-full bg-mint-700 px-2 py-0.5 text-[10px] font-medium text-white">
-                  Launch price
+                  Best value
                 </span>
               </div>
-              <p className="mt-2 font-display text-4xl text-ink">
-                ${PRICING.lifetime}
-                <span className="ml-2 font-sans text-sm font-normal text-ink-muted line-through">
-                  ${PRICING.lifetimeCompareAt}
-                </span>
-              </p>
+              <p className="mt-2 font-display text-4xl text-ink">${PRICING.batch}</p>
               <p className="mt-1 text-xs text-ink-muted">
-                once · or ${PRICING.monthly}/month · 14-day refund
+                {PRICING.batchTasks} tasks · never expire · no ads
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Studio Pack</p>
+              <p className="mt-2 font-display text-4xl text-ink">${PRICING.studio}</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                {PRICING.studioTasks.toLocaleString()} tasks · bulk · no ads
               </p>
             </div>
           </div>

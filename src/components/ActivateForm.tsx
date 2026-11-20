@@ -2,16 +2,45 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, KeyRound, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  KeyRound,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { useLicense } from './LicenseProvider';
 import { Alert, Badge, Button, Card, Field, Input } from './ui';
 import { PRICING } from '@/lib/pricing';
 import { site } from '@/lib/site';
 
+function formatWhen(value: string | null): string {
+  if (!value) return 'not yet';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'not yet';
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
 export function ActivateForm() {
-  const { pro, email, ready, activate, deactivate } = useLicense();
+  const {
+    pro,
+    unlimited,
+    creditsRemaining,
+    creditsTotal,
+    planName,
+    email,
+    ready,
+    lastCheckedAt,
+    activationType,
+    activate,
+    refresh,
+    deactivate,
+  } = useLicense();
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -31,12 +60,23 @@ export function ActivateForm() {
     }
   }
 
+  async function recheck() {
+    if (refreshing) return;
+    setRefreshing(true);
+    setError(null);
+    setSuccess(null);
+    const result = await refresh();
+    setRefreshing(false);
+    if (result.ok) setSuccess('Pass re-checked. Your activation is current.');
+    else setError(result.message);
+  }
+
   if (!ready) {
     return (
       <Card className="p-6 sm:p-8">
         <div className="h-6 w-40 animate-pulse rounded-md bg-line/60" aria-hidden="true" />
         <div className="mt-4 h-11 w-full animate-pulse rounded-xl bg-line/40" aria-hidden="true" />
-        <p className="sr-only">Checking this browser for a saved license…</p>
+        <p className="sr-only">Checking this browser for a saved pass…</p>
       </Card>
     );
   }
@@ -49,16 +89,49 @@ export function ActivateForm() {
             <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <Badge tone="mint">Pro active</Badge>
+            <Badge tone="mint">{planName} active</Badge>
             <h2 className="mt-2 font-display text-2xl tracking-tight text-ink">
               This browser is unlocked.
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-              No daily task limit on any tool.{email ? ` License email: ${email}.` : ''} The license is
-              stored locally in this browser; nothing about your documents is attached to it.
+              {unlimited
+                ? 'No daily task limit on any tool, and ads are off.'
+                : `${creditsRemaining} of ${creditsTotal} pass tasks remaining. Ads are off.`}
+              {email ? ` Pass email: ${email}.` : ''} Your pass is stored locally in this browser;
+              nothing about your documents is attached to it.
             </p>
           </div>
         </div>
+
+        <dl className="mt-6 grid gap-2 rounded-xl border border-line bg-paper/60 p-3 text-xs sm:grid-cols-2">
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Pass</dt>
+            <dd className="mt-0.5 font-medium text-ink">{planName}</dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Tasks</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {unlimited ? 'Unlimited' : `${creditsRemaining} of ${creditsTotal} left`}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Last checked</dt>
+            <dd className="mt-0.5 font-medium text-ink">{formatWhen(lastCheckedAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Proof type</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {activationType === 'signed' ? 'Device-bound token' : 'Saved key (legacy)'}
+            </dd>
+          </div>
+        </dl>
+
+        {activationType === 'legacy' ? (
+          <Alert tone="info" className="mt-3">
+            This activation predates signed tokens. Re-enter your key once to upgrade it; after that,
+            the saved proof is bound to this device.
+          </Alert>
+        ) : null}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <Button href="/tools" variant="secondary">
@@ -72,23 +145,40 @@ export function ActivateForm() {
 
         <div className="mt-7 border-t border-line pt-5">
           <p className="text-xs leading-relaxed text-ink-muted">
-            Moving to another device? Paste the same key there. If you need to remove the license from this
-            browser — for example on a shared computer — deactivate it below. You can reactivate later.
+            Moving to another device? Paste the same key there; each device gets its own signed token.
+            If you need to remove the pass from this browser — for example on a shared computer —
+            deactivate it below. You can reactivate later with the same key.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm('Remove the Pro license from this browser? You can activate it again with the same key.')) {
-                deactivate();
-                setSuccess('License removed from this browser. The free daily limit now applies.');
-              }
-            }}
-            className="mt-3 rounded-lg text-xs font-medium text-rose-600 underline decoration-rose-200 underline-offset-4 hover:decoration-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
-          >
-            Deactivate on this browser
-          </button>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={recheck}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-mint-700 underline decoration-mint-200 underline-offset-4 hover:decoration-mint-500 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Re-check pass now
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    'Remove the pass from this browser? You can activate it again with the same key.',
+                  )
+                ) {
+                  deactivate();
+                  setSuccess('Pass removed from this browser. The free daily limit now applies.');
+                }
+              }}
+              className="rounded-lg text-xs font-medium text-rose-600 underline decoration-rose-200 underline-offset-4 hover:decoration-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+            >
+              Deactivate on this browser
+            </button>
+          </div>
         </div>
 
+        {error ? <Alert tone="error" className="mt-4">{error}</Alert> : null}
         {success ? (
           <Alert tone="success" className="mt-4">
             {success}
@@ -102,21 +192,22 @@ export function ActivateForm() {
     <Card className="p-6 sm:p-8">
       <div className="flex items-center gap-2 text-mint-700">
         <KeyRound className="h-4 w-4" aria-hidden="true" />
-        <span className="text-xs font-semibold uppercase tracking-[0.14em]">License activation</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.14em]">Pass activation</span>
       </div>
       <h2 className="mt-2 font-display text-2xl tracking-tight text-ink">Paste the key from your receipt.</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-        Gumroad emails a key after purchase. It looks like a block of letters and numbers. Activation makes
-        one short request to verify the key with Gumroad, then stores it locally in this browser.
+        Gumroad emails a key after purchase. Activation makes one short request to verify the key with
+        Gumroad, then stores a signed token in this browser. No account, no password, and no document
+        data involved.
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <Field
-          label="License key"
+          label="Pass key"
           htmlFor="license-key"
           hint={
             process.env.NODE_ENV !== 'production'
-              ? 'Development build: SHEAF-PRO-DEMO unlocks Pro without Gumroad.'
+              ? 'Development build: SHEAF-PRO-DEMO unlocks the Studio Pack without Gumroad.'
               : 'Find it in the receipt email from Gumroad. Subject line: “Your Gumroad purchase”.'
           }
         >
@@ -142,7 +233,7 @@ export function ActivateForm() {
 
         <Button type="submit" variant="secondary" size="lg" loading={busy} className="w-full sm:w-auto">
           <KeyRound className="h-4 w-4" aria-hidden="true" />
-          Activate Pro
+          Activate pass
         </Button>
       </form>
 
@@ -153,13 +244,13 @@ export function ActivateForm() {
         </p>
         <p className="flex items-start gap-2">
           <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
-          One license covers the devices you personally work on.
+          One pass covers the devices you personally work on.
         </p>
         <p className="flex items-start gap-2">
           <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
           Key not arriving?{' '}
           <a
-            href={`mailto:${site.contactEmail}?subject=License%20key%20help`}
+            href={`mailto:${site.contactEmail}?subject=Pass%20key%20help`}
             className="font-medium text-mint-700 underline decoration-mint-200 underline-offset-2"
           >
             {site.contactEmail}
@@ -170,10 +261,11 @@ export function ActivateForm() {
       <p className="mt-5 text-xs text-ink-muted">
         No key yet?{' '}
         <Link href="/pricing" className="font-medium text-mint-700 underline decoration-mint-200 underline-offset-4">
-          See the plans
+          See the passes
         </Link>{' '}
-        — lifetime is <span className="font-medium text-ink">${PRICING.lifetime}</span> at launch, with a
-        14-day refund.
+        — ${PRICING.day} for a day, ${PRICING.batch} for {PRICING.batchTasks} tasks, or $
+        {PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. No subscription, and a{' '}
+        {PRICING.refundDays}-day refund.
       </p>
     </Card>
   );

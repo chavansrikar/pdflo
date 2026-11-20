@@ -64,9 +64,9 @@ export async function getPageCount(data: Uint8Array): Promise<number> {
 export async function sealPdf(document: PDFDocument, title: string): Promise<Uint8Array> {
   const now = new Date();
   document.setTitle(title);
-  document.setAuthor('Sheaf');
-  document.setCreator('Sheaf — private PDF tools');
-  document.setProducer('Sheaf (pdf-lib)');
+  document.setAuthor('SheafPDF');
+  document.setCreator('SheafPDF — private PDF tools');
+  document.setProducer('SheafPDF (pdf-lib)');
   document.setCreationDate(now);
   document.setModificationDate(now);
   return document.save({ useObjectStreams: true });

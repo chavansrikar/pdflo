@@ -68,7 +68,7 @@ export type PdfToImagesOptions = {
   /** One-based page numbers. Empty or omitted means every page. */
   pages?: number[];
   dpi: number;
-  format: 'png' | 'jpeg';
+  format: 'png' | 'jpeg' | 'webp';
   quality?: number;
 };
 
@@ -103,8 +103,13 @@ export async function renderPdfToImages(
   }
 
   const dpi = Math.min(400, Math.max(48, Math.round(options.dpi)));
-  const extension = options.format === 'png' ? 'png' : 'jpg';
-  const mime = options.format === 'png' ? 'image/png' : 'image/jpeg';
+  const extension = options.format === 'png' ? 'png' : options.format === 'webp' ? 'webp' : 'jpg';
+  const mime =
+    options.format === 'png'
+      ? 'image/png'
+      : options.format === 'webp'
+        ? 'image/webp'
+        : 'image/jpeg';
   const base = safeBaseName(input.name);
   const outputs: NamedBytes[] = [];
 
@@ -125,7 +130,11 @@ export async function renderPdfToImages(
         blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       } else {
         blob = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, 'image/jpeg', Math.min(0.98, Math.max(0.3, options.quality ?? 0.9))),
+          canvas.toBlob(
+            resolve,
+            mime,
+            Math.min(0.98, Math.max(0.3, options.quality ?? 0.9)),
+          ),
         );
       }
       canvas.width = 0;
@@ -205,9 +214,9 @@ export async function compressPdf(
   }
 
   output.setTitle(`${safeBaseName(input.name)} — compressed`);
-  output.setAuthor('Sheaf');
-  output.setCreator('Sheaf — private PDF tools');
-  output.setProducer('Sheaf (pdf.js + pdf-lib)');
+  output.setAuthor('SheafPDF');
+  output.setCreator('SheafPDF — private PDF tools');
+  output.setProducer('SheafPDF (pdf.js + pdf-lib)');
   output.setModificationDate(new Date());
   return output.save({ useObjectStreams: true });
 }

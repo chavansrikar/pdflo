@@ -1,0 +1,380 @@
+export type ToolAlternative = {
+  name: string;
+  note: string;
+  href?: string;
+};
+
+export type ToolExtra = {
+  advanced: Array<{ title: string; body: string }>;
+  alternatives: ToolAlternative[];
+};
+
+/**
+ * Long-form guidance shown below every tool. Keep this honest: mention the
+ * limits of the in-browser approach and the cases where another route is a
+ * better fit. It also gives each tool page genuinely useful, unique copy
+ * rather than the same FAQ repeated seventeen times.
+ */
+export const TOOL_EXTRAS: Record<string, ToolExtra> = {
+  merge: {
+    advanced: [
+      {
+        title: 'Clean before you combine',
+        body: 'Merge keeps pages as they are, including blank scans and wrong-way-up pages. Run Clean PDF or Delete pages first if the source files are messy.',
+      },
+      {
+        title: 'Order matters more than names',
+        body: 'Drag files into the reading order you want. Prefixes like 01-, 02- are useful on disk, but the tool follows the list on screen, not the filenames.',
+      },
+      {
+        title: 'Keep a master copy',
+        body: 'Interactive forms, bookmarks, and digital signatures may not survive a merge. Archive the originals before combining anything legally important.',
+      },
+    ],
+    alternatives: [
+      { name: 'Split PDF', note: 'If you only need a few pages from each file, extract those pages first.', href: '/tools/split' },
+      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages inside one document before merging.', href: '/tools/organize' },
+      { name: 'Desktop route', note: 'macOS Preview and Windows PDF apps can also combine files, but they usually copy rather than stream them.' },
+    ],
+  },
+  split: {
+    advanced: [
+      {
+        title: 'Ranges beat fixed chunks',
+        body: 'Custom ranges let one run produce chapter files, an invoice, and an appendix in exactly the order you type.',
+      },
+      {
+        title: 'Choose packaging deliberately',
+        body: 'Individual downloads are easier on mobile; ZIP is tidier on desktop. Both contain identical files, so pick whichever your browser handles better.',
+      },
+      {
+        title: 'Duplicate pages are removed',
+        body: 'Overlapping ranges such as 1-3, 3-5 keep page 3 only once. That is intentional, so a typo does not create repeated pages.',
+      },
+    ],
+    alternatives: [
+      { name: 'Extract pages', note: 'When you need one new PDF instead of many files.', href: '/tools/extract-pages' },
+      { name: 'Delete pages', note: 'When the goal is to remove a few pages and keep one document.', href: '/tools/delete-pages' },
+      { name: 'Organize PDF', note: 'Reorder and rotate pages without breaking the file apart.', href: '/tools/organize' },
+    ],
+  },
+  organize: {
+    advanced: [
+      {
+        title: 'Previews are local and capped',
+        body: 'The first 150 pages are rendered with pdf.js so the tab stays responsive. Reordering, rotating, and removing still cover the entire document.',
+      },
+      {
+        title: 'Drag on desktop, arrows on mobile',
+        body: 'Both change the same page order. The arrow buttons are deliberate: they are easier to hit precisely on a phone than a long drag.',
+      },
+      {
+        title: 'Rotation is non-destructive',
+        body: 'Rotating a page changes its display angle, not the pixels. You can rotate again or reset without losing quality.',
+      },
+    ],
+    alternatives: [
+      { name: 'Rotate PDF', note: 'A focused page-angle fixer when order is already correct.', href: '/tools/rotate' },
+      { name: 'Delete pages', note: 'Type page ranges instead of tapping tiles one by one.', href: '/tools/delete-pages' },
+      { name: 'Split PDF', note: 'Break a very large document into manageable parts first.', href: '/tools/split' },
+    ],
+  },
+  'page-numbers': {
+    advanced: [
+      {
+        title: 'Skip the cover, keep the count',
+        body: 'Turn on “Skip the first page” and set the starting number to 1 if the cover should not be numbered but page two should read as page one.',
+      },
+      {
+        title: 'Match an existing document',
+        body: 'Use the same corner, text size, and colour as the rest of the document. “Page {n} of {total}” is clearer for printed packs than a bare number.',
+      },
+      {
+        title: 'Stamp before you merge',
+        body: 'Number each section first when sections use different numbering schemes, then merge the numbered files.',
+      },
+    ],
+    alternatives: [
+      { name: 'Header & footer', note: 'Add a title, date, or confidentiality note alongside page numbers.', href: '/tools/header-footer' },
+      { name: 'Watermark', note: 'A diagonal mark is better for “DRAFT” or “CONFIDENTIAL” than a corner number.', href: '/tools/watermark' },
+      { name: 'Desktop route', note: 'Word and LibreOffice can number exported pages, but they cannot fix a PDF that already exists.' },
+    ],
+  },
+  watermark: {
+    advanced: [
+      {
+        title: 'Lower opacity for readability',
+        body: 'A 10–20% mark is visible without making the page hard to read. Solid stamps are better for drafts that should be obviously unfinished.',
+      },
+      {
+        title: 'Limit it to the pages that matter',
+        body: 'Use “First page only” for a cover warning, or choose a page range when only an appendix is sensitive.',
+      },
+      {
+        title: 'Watermarks are not redaction',
+        body: 'Text underneath a watermark is still selectable. Use real redaction software if you need to remove information permanently.',
+      },
+    ],
+    alternatives: [
+      { name: 'Header & footer', note: 'Small, professional text in the margin instead of a diagonal stamp.', href: '/tools/header-footer' },
+      { name: 'Clean PDF', note: 'Strip hidden metadata and annotations before sharing the marked file.', href: '/tools/clean-pdf' },
+      { name: 'Sign PDF', note: 'Add a signature or initials when approval is the real goal.', href: '/tools/sign' },
+    ],
+  },
+  'images-to-pdf': {
+    advanced: [
+      {
+        title: 'One page per image, by default',
+        body: 'Each image becomes its own page, which is what receipts, whiteboard photos, and scanned contracts usually need.',
+      },
+      {
+        title: 'Choose a page size that matches output',
+        body: 'A4 and Letter are best for printing. “Fit to image” avoids margins when the PDF will be read on screen.',
+      },
+      {
+        title: 'Compress after combining',
+        body: 'Photos make heavy PDFs. Run Compress PDF afterwards; it can dramatically reduce size without changing the page count.',
+      },
+    ],
+    alternatives: [
+      { name: 'Compress PDF', note: 'Shrink a photo-heavy PDF before emailing it.', href: '/tools/compress' },
+      { name: 'PDF to images', note: 'The reverse trip, useful for slides, previews, and thumbnails.', href: '/tools/pdf-to-images' },
+      { name: 'Phone scanner', note: 'iOS Notes and Google Drive can scan paper directly to PDF if the source is not digital yet.' },
+    ],
+  },
+  'pdf-to-images': {
+    advanced: [
+      {
+        title: 'Pick resolution for the destination',
+        body: '72–96 DPI is fine for screen previews. Use 150+ DPI for slides or print, and expect larger files.',
+      },
+      {
+        title: 'WebP saves space',
+        body: 'WebP is usually smaller than PNG for screenshots and scans while keeping good quality. JPEG remains the most compatible choice for photos.',
+      },
+      {
+        title: 'Export only the pages you need',
+        body: 'A page range keeps a 200-page catalogue from becoming 200 downloads. Use the packaging choice to match your device.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to text', note: 'When you need selectable words, not pixels.', href: '/tools/pdf-to-text' },
+      { name: 'PDF to Word', note: 'When the result needs to be edited, not embedded.', href: '/tools/pdf-to-word' },
+      { name: 'Screenshot tool', note: 'For one quick page, your OS screenshot is faster than a full export.' },
+    ],
+  },
+  compress: {
+    advanced: [
+      {
+        title: 'Compression trades quality for size',
+        body: 'Heavy compression rasterizes complex pages. Text may look softer. Keep the original if the file is for print or archival use.',
+      },
+      {
+        title: 'Try the middle setting first',
+        body: 'Balanced is usually enough for email and web forms. Only go stronger when a portal rejects the file size.',
+      },
+      {
+        title: 'Remove pages before compressing',
+        body: 'Deleting blank or duplicate pages is free size savings with no quality loss. Do that first when the document allows it.',
+      },
+    ],
+    alternatives: [
+      { name: 'Delete pages', note: 'Drop blank scans and duplicates before re-encoding anything.', href: '/tools/delete-pages' },
+      { name: 'Clean PDF', note: 'Strip metadata, attachments, and annotations for a smaller, safer share.', href: '/tools/clean-pdf' },
+      { name: 'Ghostscript', note: 'A command-line route for batch jobs, if you are comfortable with a terminal.' },
+    ],
+  },
+  rotate: {
+    advanced: [
+      {
+        title: 'Rotation adds to the existing angle',
+        body: 'A page already stored at 90° plus a 90° rotation becomes 180°. If a page looks wrong after one pass, rotate it again rather than assuming a bug.',
+      },
+      {
+        title: 'Fix only the odd pages',
+        body: 'Scanned duplex documents often have every second page upside down. Choose specific pages or ranges instead of rotating the whole file.',
+      },
+      {
+        title: 'No re-encoding',
+        body: 'Only the page rotation flag changes. Text stays selectable and images keep their original quality.',
+      },
+    ],
+    alternatives: [
+      { name: 'Organize PDF', note: 'Rotate individual tiles visually while reordering pages.', href: '/tools/organize' },
+      { name: 'Crop PDF', note: 'Trim the black scanner edge that often comes with sideways scans.', href: '/tools/crop' },
+      { name: 'Rescan', note: 'If the source is badly skewed, a fresh scan with auto-straighten may beat rotating the result.' },
+    ],
+  },
+  'extract-pages': {
+    advanced: [
+      {
+        title: 'Order follows your input',
+        body: 'Typing 5-7, 1-2 produces those pages in that order. It is a quick way to build a handout without a separate organizer.',
+      },
+      {
+        title: 'One clean output',
+        body: 'Extract creates a single new PDF. If you need every range as its own file, use Split PDF instead.',
+      },
+      {
+        title: 'Pages are copied, not re-rendered',
+        body: 'Page size, rotation, and visible content stay as they were. Links and forms may be dropped because they can point outside the extract.',
+      },
+    ],
+    alternatives: [
+      { name: 'Split PDF', note: 'Produce several files or a ZIP from the same source.', href: '/tools/split' },
+      { name: 'Delete pages', note: 'Keep one document and remove what you do not need.', href: '/tools/delete-pages' },
+      { name: 'Organize PDF', note: 'A visual way to select and reorder pages.', href: '/tools/organize' },
+    ],
+  },
+  'delete-pages': {
+    advanced: [
+      {
+        title: 'Ranges are inclusive',
+        body: '5-7 removes pages 5, 6, and 7. Combine ranges with commas: 2, 5-7, 12.',
+      },
+      {
+        title: 'The original is untouched',
+        body: 'SheafPDF writes a new file. Keep the original until you have checked the result, especially if bookmarks or forms matter.',
+      },
+      {
+        title: 'You cannot empty a document',
+        body: 'A PDF needs at least one page. The tool refuses to create an empty file instead of producing something broken.',
+      },
+    ],
+    alternatives: [
+      { name: 'Extract pages', note: 'Flip the logic and keep only the pages you want.', href: '/tools/extract-pages' },
+      { name: 'Organize PDF', note: 'Remove pages visually with page previews.', href: '/tools/organize' },
+      { name: 'Clean PDF', note: 'Remove annotations and hidden data without removing pages.', href: '/tools/clean-pdf' },
+    ],
+  },
+  crop: {
+    advanced: [
+      {
+        title: 'Crop is a view, not a shredder',
+        body: 'A CropBox hides the margins from view. Content outside it still exists in the file. Use real redaction if hidden content is sensitive.',
+      },
+      {
+        title: 'Use points for precision',
+        body: 'One inch is 72 points and 25.4 mm. Points are the PDF-native unit, so they avoid rounding when you need an exact trim.',
+      },
+      {
+        title: 'One crop for the whole file',
+        body: 'Scanner borders are usually consistent. If pages need different crops, split them into separate files first.',
+      },
+    ],
+    alternatives: [
+      { name: 'Rotate PDF', note: 'Fix orientation before trimming the edge.', href: '/tools/rotate' },
+      { name: 'Clean PDF', note: 'Strip metadata and hidden annotations after the visual trim.', href: '/tools/clean-pdf' },
+      { name: 'Scanner software', note: 'If you still have the paper, rescanning with auto-crop often gives a cleaner result.' },
+    ],
+  },
+  sign: {
+    advanced: [
+      {
+        title: 'Draw once, reuse all day',
+        body: 'Your signature stays in this tab only. Draw it again after a reload; SheafPDF deliberately does not store signature images on disk.',
+      },
+      {
+        title: 'Place it precisely with width and margin',
+        body: 'Start with a width around 25–30% of the page and a 5% edge margin. Increase the margin if the signature line sits further inside.',
+      },
+      {
+        title: 'Visual signatures are not certificates',
+        body: 'This adds ink to the page. It does not prove who signed or detect later edits. Use a certified e-signature service for contracts that need legal proof.',
+      },
+    ],
+    alternatives: [
+      { name: 'Header & footer', note: 'Add “Signed by …” text and a date without drawing a signature.', href: '/tools/header-footer' },
+      { name: 'Clean PDF', note: 'Remove comments and metadata before sending the signed copy.', href: '/tools/clean-pdf' },
+      { name: 'Certified e-signature', note: 'DocuSign, Dropbox Sign, or Adobe Sign when identity and an audit trail are required.' },
+    ],
+  },
+  'header-footer': {
+    advanced: [
+      {
+        title: 'Use tokens, not repeated typing',
+        body: '{page}, {pages}, {title}, and {date} fill themselves in. A footer like “{title} · {page}/{pages}” is enough for most documents.',
+      },
+      {
+        title: 'Number sections independently',
+        body: 'Set a starting number per section before merging. That keeps a chapter’s page numbers aligned with the printed book.',
+      },
+      {
+        title: 'Keep clear of content',
+        body: 'Increase the distance from the edge if the source document already has a footer. The text is a new layer and can overlap existing art.',
+      },
+    ],
+    alternatives: [
+      { name: 'Page numbers', note: 'A simpler tool when numbering is the only goal.', href: '/tools/page-numbers' },
+      { name: 'Watermark', note: 'Use a diagonal mark for status labels such as DRAFT.', href: '/tools/watermark' },
+      { name: 'Word processor', note: 'If you still have the source document, add the header there and export once.' },
+    ],
+  },
+  'clean-pdf': {
+    advanced: [
+      {
+        title: 'Cleaning is not redaction',
+        body: 'Metadata, comments, attachments, and scripts can be removed. Visible text and images cannot. A black box over text does not delete the text underneath.',
+      },
+      {
+        title: 'Choose extras deliberately',
+        body: 'Removing annotations also removes useful review comments. Keep them if the recipient needs the feedback; remove them for a final share.',
+      },
+      {
+        title: 'Check before and after',
+        body: 'PDF Quick Check on the home page shows author and producer fields before you clean. Run it again on the result if the file is going somewhere sensitive.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF Quick Check', note: 'Inspect metadata before deciding what to strip.', href: '/#quick-check' },
+      { name: 'Crop PDF', note: 'Trim visible scanner borders, with the same caveat about hidden content.', href: '/tools/crop' },
+      { name: 'ExifTool', note: 'A power-user route for deep metadata work across many file types.' },
+    ],
+  },
+  'pdf-to-text': {
+    advanced: [
+      {
+        title: 'Page markers help long documents',
+        body: 'Turn them on when you need to cite a source. Turn them off when the text will be pasted into a clean document.',
+      },
+      {
+        title: 'Markdown is intentionally simple',
+        body: 'Headings and line breaks are approximated. Complex tables and multi-column layouts may read in an unexpected order.',
+      },
+      {
+        title: 'Scans need OCR first',
+        body: 'If the PDF is a picture of text, extraction will be empty. SheafPDF does not upload documents to a remote OCR service.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to Word', note: 'Keep paragraphs and page breaks in an editable .docx.', href: '/tools/pdf-to-word' },
+      { name: 'Copy from the viewer', note: 'For a sentence or two, selecting directly in a PDF reader is faster.' },
+      { name: 'OCR tool', note: 'Use a local OCR app such as Tesseract or your scanner software for image-only PDFs.' },
+    ],
+  },
+  'pdf-to-word': {
+    advanced: [
+      {
+        title: 'Text-first is a deliberate trade-off',
+        body: 'Paragraphs and page breaks survive; exact columns, fonts, tables, and images may not. That is what keeps the conversion local and instant.',
+      },
+      {
+        title: 'Keep page breaks for review',
+        body: 'They make it easier to compare the .docx against the PDF. Turn them off when you want the text to reflow naturally.',
+      },
+      {
+        title: 'Expect cleanup, not magic',
+        body: 'Budget a few minutes for headings and spacing. For simple reports and letters, the result is often close. For magazine layouts, it is a starting point.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to text', note: 'Faster when you only need words, not a document.', href: '/tools/pdf-to-text' },
+      { name: 'PDF to images', note: 'Preserve the exact visual layout as images.', href: '/tools/pdf-to-images' },
+      { name: 'Desktop converter', note: 'Adobe Acrobat or LibreOffice can attempt layout-preserving conversion, usually with a larger install.' },
+    ],
+  },
+};
+
+export function getToolExtra(slug: string): ToolExtra | null {
+  return TOOL_EXTRAS[slug] ?? null;
+}

@@ -12,9 +12,20 @@ export type NamedBytes = {
 
 export type ProgressCallback = (completed: number, total: number) => void;
 
+export type OutputFile = {
+  name: string;
+  data: Uint8Array;
+  mime?: string;
+};
+
 export type ToolResult = {
   name: string;
-  blob: Blob;
+  /** Single-file result. Omit when returning multiple outputs. */
+  blob?: Blob;
   meta?: string;
   note?: string;
+  /** Multiple results, offered as individual downloads and an optional ZIP. */
+  outputs?: OutputFile[];
+  /** Which download is presented as the primary action. */
+  outputMode?: 'zip' | 'individual';
 };

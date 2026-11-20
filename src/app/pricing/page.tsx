@@ -1,57 +1,155 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Check, KeyRound, Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import { CheckoutLink } from '@/components/CheckoutLink';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  Check,
+  Coins,
+  KeyRound,
+  Lock,
+  Megaphone,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  Timer,
+  X,
+} from 'lucide-react';
+import { PricingPlans } from '@/components/PricingPlans';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
-import { CHECKOUT, FREE_DAILY_TASKS, hasCheckout, PRICING } from '@/lib/pricing';
+import { FREE_DAILY_TASKS, hasCheckout, PRICING } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Pricing',
-  description: `Sheaf is free for ${FREE_DAILY_TASKS} tasks a day. Pro is $${PRICING.monthly}/month or $${PRICING.lifetime} once, with every tool and no daily limit. Payments handled by Gumroad.`,
+  description: `SheafPDF is free for ${FREE_DAILY_TASKS} tasks a day with small ads. Need more? A $${PRICING.day} Day Pass, $${PRICING.batch} Batch Pack (${PRICING.batchTasks} tasks), or $${PRICING.studio} Studio Pack (${PRICING.studioTasks.toLocaleString()} tasks). One-time payments, no subscription.`,
   alternates: { canonical: '/pricing' },
 };
 
 const PLAN_FAQ = [
   {
     q: 'What counts as a task?',
-    a: 'One completed output: one merged PDF, one split ZIP, one re-numbered PDF, one compressed file. Reading a file and changing settings is free — the count only moves when you download a result. If processing fails, the task is given back automatically.',
+    a: 'One completed output: one merged PDF, one split file or ZIP, one re-numbered PDF, one compressed file. Reading a file and changing settings is free — the count only moves when a result is produced. If processing fails, the task is given back automatically.',
   },
   {
     q: 'How is the free limit tracked if there are no accounts?',
     a: 'A small counter in your browser’s local storage. It resets at midnight in your local time. Clearing site data resets it too. We chose honesty over invasive device fingerprinting — the free plan is for people who want to try the tools, not a DRM puzzle.',
   },
   {
-    q: 'What do I get with Pro?',
-    a: 'No daily task limit on every current tool, plus new tools as they ship. The processing model does not change: files stay in your browser. Pro is about capacity, not about withholding privacy.',
+    q: 'Why ads instead of a subscription?',
+    a: 'Most people need a PDF tool a few times a month, not every day. A subscription punishes them and creates churn. Small, clearly marked ads keep the free tier alive; one-time passes remove ads and add capacity for the weeks when you have real work. No recurring billing, no cancellation maze.',
+  },
+  {
+    q: 'Do ads see my PDFs?',
+    a: 'No. Your file never leaves the browser, so an ad script has nothing to read. Ads are loaded only on free pages such as the home page and tools directory, never inside the processing area. Paid passes remove ads entirely. If ad configuration is absent, no ad script loads at all.',
+  },
+  {
+    q: 'How does a Day Pass work?',
+    a: `A Day Pass is $${PRICING.day} and unlocks unlimited tasks for 24 hours from purchase. It is meant for a single urgent job — a closing, a deadline, a one-off application. There is no renewal and no card on file.`,
+  },
+  {
+    q: 'Do Batch and Studio tasks expire?',
+    a: 'No. Batch Pack tasks and Studio Pack tasks stay in your browser until you use them. There is no monthly reset and no expiry date. The counter is stored locally, so clearing site data or switching browsers will not carry the balance across — activate on the device where you plan to work.',
+  },
+  {
+    q: 'How can paid access work without asking me to log in?',
+    a: 'At activation, SheafPDF verifies your key once with Gumroad, then issues a short signed token bound to this browser. The token proves you paid without a password and without an account. Your browser checks the signature locally; a copied token will not work on a different device. If a pass is refunded or cancelled, SheafPDF re-checks quietly the next time you are online.',
+  },
+  {
+    q: 'Can I use one pass on more than one device?',
+    a: 'A pass is for the person, not a single tab. Activate the same key on the laptop and desktop you actually work on. Each device gets its own signed token. Please do not share the key publicly or resell it.',
   },
   {
     q: 'How does payment work?',
-    a: 'Gumroad handles checkout, receipts, taxes, and license keys. We never see or store your card details. After purchase, Gumroad emails a license key; paste it on the activate page. Monthly subscriptions can be cancelled from your Gumroad receipt.',
-  },
-  {
-    q: 'Can I use one license on more than one device?',
-    a: 'Yes — the license is for the person, not a single tab. Use it on the laptop and desktop you actually work on. Please don’t share the key publicly or resell it.',
+    a: 'Gumroad handles checkout, receipts, taxes, and pass keys. We never see or store your card details. After purchase, Gumroad emails a key; paste it on the activate page. One-time passes have no recurring charge.',
   },
   {
     q: 'What is the refund policy?',
-    a: 'Fourteen days, no interrogation. Email support with your receipt and we will refund you through Gumroad. If the tools did not do what you needed, we would rather have the feedback than your money.',
+    a: `${PRICING.refundDays} days, no interrogation. Email support with your receipt and we will refund you through Gumroad. If the tools did not do what you needed, we would rather have the feedback than your money.`,
   },
   {
-    q: 'Do I need a subscription to keep using files I already processed?',
-    a: 'No. Processed files are ordinary downloads on your disk. Nothing in Sheaf expires, locks, or phones home later. If you stop paying, you simply return to the free daily limit.',
+    q: 'Do I need a pass to keep using files I already processed?',
+    a: 'No. Processed files are ordinary downloads on your disk. Nothing in SheafPDF expires, locks, or phones home later. If a pass runs out, you simply return to the free daily limit.',
+  },
+];
+
+const INCLUDED = [
+  { feature: 'Every PDF tool', free: true, pass: true },
+  { feature: 'No watermarks', free: true, pass: true },
+  { feature: 'Local, no-upload processing', free: true, pass: true },
+  { feature: 'No account or email', free: true, pass: true },
+  { feature: 'Daily tasks', free: `${FREE_DAILY_TASKS} / day`, pass: 'Unlimited or credits' },
+  { feature: 'Ads', free: 'Small, clearly marked', pass: false },
+  { feature: 'Day Pass', free: false, pass: '24 hours unlimited' },
+  { feature: 'Batch / Studio tasks', free: false, pass: 'Never expire' },
+  { feature: 'Priority support', free: false, pass: 'Studio Pack' },
+];
+
+const COMPETITORS = [
+  {
+    name: 'iLovePDF Premium',
+    price: '$6–$11 / month',
+    note: 'Subscription; annual or monthly. Free tier has limits and ads.',
+  },
+  {
+    name: 'Sejda Week Pass',
+    price: '$5 / week',
+    note: 'One-time short pass; monthly and desktop plans also exist.',
+  },
+  {
+    name: 'Smallpdf Pro',
+    price: '$9–$12 / month',
+    note: 'Subscription, region-dependent; yearly plans are discounted.',
+  },
+  {
+    name: 'SheafPDF passes',
+    price: `$${PRICING.day} day · $${PRICING.batch} / ${PRICING.batchTasks} tasks`,
+    note: `No subscription. Studio Pack is $${PRICING.studio} for ${PRICING.studioTasks.toLocaleString()} tasks.`,
   },
 ];
 
 export default function PricingPage() {
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: PLAN_FAQ.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: { '@type': 'Answer', text: faq.a },
-    })),
+    '@graph': [
+      {
+        '@type': 'FAQPage',
+        mainEntity: PLAN_FAQ.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
+      },
+      {
+        '@type': 'Product',
+        name: 'SheafPDF passes',
+        description:
+          'One-time passes for unlimited private PDF tasks in the browser. No subscription, no account, no uploads.',
+        offers: [
+          {
+            '@type': 'Offer',
+            name: 'Day Pass',
+            price: String(PRICING.day),
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+          {
+            '@type': 'Offer',
+            name: 'Batch Pack',
+            price: String(PRICING.batch),
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+          {
+            '@type': 'Offer',
+            name: 'Studio Pack',
+            price: String(PRICING.studio),
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+        ],
+      },
+    ],
   };
 
   return (
@@ -64,120 +162,20 @@ export default function PricingPage() {
       <div className="mx-auto max-w-3xl text-center">
         <Badge tone="mint">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          No lock-in, no surprise renewal
+          Free with small ads · one-time passes · no subscription
         </Badge>
         <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight text-ink sm:text-6xl">
-          A price that fits a small tool.
+          Pay for the job, not another subscription.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-          Three tasks a day are free, forever. Pro removes the limit for ${PRICING.monthly} a month or $
-          {PRICING.lifetime} once. Same local processing, same no-upload promise, no watermark on anything
-          you make.
+          {FREE_DAILY_TASKS} tasks a day are free, supported by small ads. When you need more, buy a $
+          {PRICING.day} Day Pass, a ${PRICING.batch} Batch Pack ({PRICING.batchTasks} tasks), or a $
+          {PRICING.studio} Studio Pack ({PRICING.studioTasks.toLocaleString()} tasks). One payment, no
+          renewal, no account.
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-5xl gap-4 lg:grid-cols-3">
-        {/* Free */}
-        <div className="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-card sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Free</p>
-          <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="font-display text-5xl tracking-tight text-ink">$0</span>
-            <span className="text-sm text-ink-muted">forever</span>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            For the occasional merge, split, or page-number rescue.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {[
-              `${FREE_DAILY_TASKS} tasks every day`,
-              'Every tool, no watermark',
-              'No account or email',
-              'Files stay on your device',
-              'Resets at local midnight',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint-600" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <Button href="/tools" variant="outline" size="lg" className="mt-7 w-full">
-            Start free
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </div>
-
-        {/* Lifetime — featured */}
-        <div className="relative flex flex-col rounded-3xl border border-mint-500 bg-ink p-6 text-cream shadow-lift sm:p-7">
-          <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-mint-700 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white shadow-sm">
-            Best value · launch price
-          </span>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-300">Lifetime</p>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-5xl tracking-tight text-cream">${PRICING.lifetime}</span>
-            <span className="text-sm text-cream/50 line-through">${PRICING.lifetimeCompareAt}</span>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-cream/60">
-            One payment. No renewal, no card on file, no yearly reminder.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-cream/85">
-            {[
-              'Unlimited tasks, every day',
-              'Every current and future tool',
-              'Use it on the devices you work on',
-              '14-day refund, no interrogation',
-              'Priority email support',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7">
-            <CheckoutLink plan="lifetime" href={CHECKOUT.lifetime} variant="secondary" className="w-full">
-              Buy lifetime — ${PRICING.lifetime}
-            </CheckoutLink>
-          </div>
-          <p className="mt-3 text-center text-[11px] text-cream/60">
-            Secure checkout by Gumroad · license key by email
-          </p>
-        </div>
-
-        {/* Monthly */}
-        <div className="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-card sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Monthly</p>
-          <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="font-display text-5xl tracking-tight text-ink">${PRICING.monthly}</span>
-            <span className="text-sm text-ink-muted">/ month</span>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            If you would rather not commit. Cancel from your Gumroad receipt.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {[
-              'Unlimited tasks while active',
-              'Every tool, no watermark',
-              'Cancel anytime in Gumroad',
-              'Same local processing',
-              '14-day refund on your first payment',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint-600" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7">
-            <CheckoutLink plan="monthly" href={CHECKOUT.monthly} variant="outline" className="w-full">
-              Subscribe monthly
-            </CheckoutLink>
-          </div>
-          <p className="mt-3 text-center text-[11px] text-ink-muted">
-            Billed by Gumroad · cancel from your receipt
-          </p>
-        </div>
-      </div>
+      <PricingPlans />
 
       <div className="mx-auto mt-6 flex max-w-5xl flex-col gap-3 text-center">
         <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-ink-muted">
@@ -192,8 +190,8 @@ export default function PricingPage() {
           <span className="inline-flex items-center gap-1.5">
             <KeyRound className="h-3.5 w-3.5 text-mint-600" aria-hidden="true" />
             Already bought?{' '}
-            <Link href="/activate" className="text-mint-700 underline underline-offset-4">
-              Activate your key
+            <Link href="/activate" className="font-medium text-mint-700 underline underline-offset-4">
+              Activate your pass
             </Link>
           </span>
         </p>
@@ -205,43 +203,210 @@ export default function PricingPage() {
         ) : null}
       </div>
 
-      {/* What Pro does not change */}
-      <section className="mx-auto mt-20 max-w-5xl">
-        <div className="grid gap-6 rounded-3xl border border-line bg-cream p-7 sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            <h2 className="font-display text-3xl tracking-tight text-ink">
-              What Pro does not change
+      {/* Why passes */}
+      <section className="mx-auto mt-20 max-w-5xl" aria-labelledby="why-passes">
+        <div className="text-center">
+          <Badge tone="outline">The model</Badge>
+          <h2 id="why-passes" className="mt-3 font-display text-4xl tracking-tight text-ink">
+            How a free PDF site can stay alive.
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            This is the iLovePDF playbook adapted for a starter product: make the free tools genuinely
+            useful, keep the costs near zero by processing locally, and charge a small one-time amount
+            when someone has a real workload. No growth hacks, no forced trial.
+          </p>
+        </div>
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              icon: Megaphone,
+              title: 'Ads on the free tier',
+              body: 'Small, clearly marked placements on public pages. No ads inside the tool workspace, no ad script with access to your file.',
+            },
+            {
+              icon: Timer,
+              title: 'A pass for one urgent day',
+              body: `$${PRICING.day} unlocks everything for 24 hours. The price of a coffee, no renewal, no “cancel before Friday” trap.`,
+            },
+            {
+              icon: Coins,
+              title: 'Bulk packs for real work',
+              body: `${PRICING.batchTasks} tasks for $${PRICING.batch}, or ${PRICING.studioTasks.toLocaleString()} for $${PRICING.studio}. One payment, tasks do not expire.`,
+            },
+          ].map((item) => (
+            <div key={item.title} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+              <item.icon className="h-5 w-5 text-mint-700" aria-hidden="true" />
+              <p className="mt-3 text-sm font-medium text-ink">{item.title}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Feature comparison */}
+      <section className="mx-auto mt-20 max-w-4xl" aria-labelledby="compare-plans">
+        <div className="text-center">
+          <Badge tone="outline">Compare</Badge>
+          <h2 id="compare-plans" className="mt-3 font-display text-4xl tracking-tight text-ink">
+            The same privacy on every plan.
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            Free and paid both run entirely in the browser, both avoid accounts, and both avoid document
+            uploads. A pass buys capacity and removes ads — not permission to handle your files.
+          </p>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <div className="hidden grid-cols-[1.6fr_0.7fr_0.7fr] gap-3 border-b border-line bg-cream px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
+            <span>What you get</span>
+            <span className="text-center">Free</span>
+            <span className="text-center text-mint-800">Pass</span>
+          </div>
+          {INCLUDED.map((row, index) => (
+            <div
+              key={row.feature}
+              className={`grid grid-cols-[1.6fr_0.7fr_0.7fr] items-center gap-2 px-4 py-3 text-xs sm:gap-3 sm:px-5 sm:text-sm ${
+                index !== INCLUDED.length - 1 ? 'border-b border-line/70' : ''
+              }`}
+            >
+              <span className="font-medium text-ink">{row.feature}</span>
+              <span className="flex justify-center text-center text-ink-muted">
+                {row.free === true ? (
+                  <Check className="h-4 w-4 text-mint-600" aria-label="Included" />
+                ) : row.free === false ? (
+                  <X className="h-4 w-4 text-rose-400" aria-label="Not included" />
+                ) : (
+                  row.free
+                )}
+              </span>
+              <span className="flex justify-center text-center font-medium text-mint-800">
+                {row.pass === true ? (
+                  <Check className="h-4 w-4 text-mint-600" aria-label="Included" />
+                ) : row.pass === false ? (
+                  <X className="h-4 w-4 text-rose-400" aria-label="Not included" />
+                ) : (
+                  row.pass
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* How SheafPDF makes money */}
+      <section className="mx-auto mt-20 max-w-4xl" aria-labelledby="business-model">
+        <div className="rounded-3xl border border-mint-200 bg-mint-50/70 p-6 sm:p-9">
+          <div className="max-w-2xl">
+            <Badge tone="mint">
+              <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+              A small, honest business
+            </Badge>
+            <h2 id="business-model" className="mt-3 font-display text-3xl tracking-tight text-ink sm:text-4xl">
+              How SheafPDF makes money
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Privacy is not an upsell. Free and Pro both run entirely in the browser, both avoid
-              accounts, and both avoid document uploads. Pro buys capacity and supports maintenance — not
-              permission to handle your files.
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              There is no venture capital, no ad network reading your documents, and no data broker behind
+              this site. Two simple revenue lines keep the lights on:
             </p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {[
-              'Same no-upload processing',
-              'Same toolset on day one',
-              'No ads on either plan',
-              'No selling analytics data',
-              'No document retention',
-              'No hidden export fees',
-            ].map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2 rounded-xl border border-line bg-white px-3.5 py-3 text-[13px] text-ink-soft"
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-mint-200 bg-white p-4">
+              <Megaphone className="h-4 w-4 text-mint-700" aria-hidden="true" />
+              <p className="mt-2 text-sm font-medium text-ink">Free-tier ads</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                Clearly marked placements on public pages. Ads never see a file, because the file never
+                leaves your device. Paid passes remove them.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-mint-200 bg-white p-4">
+              <Ticket className="h-4 w-4 text-mint-700" aria-hidden="true" />
+              <p className="mt-2 text-sm font-medium text-ink">One-time passes</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                Day Pass, Batch Pack, and Studio Pack. No recurring billing, no card on file, no
+                cancellation maze. You buy capacity when you need it.
+              </p>
+            </div>
+          </div>
+          <p className="mt-5 text-xs leading-relaxed text-ink-muted">
+            We do not sell ads that read document contents, analytics profiles, or “anonymized” file data.
+            There is no document data to sell — it never reaches a server. If that ever changes, the
+            privacy page will change first.
+          </p>
+        </div>
+      </section>
+
+      {/* Competitor context */}
+      <section className="mx-auto mt-20 max-w-4xl" aria-labelledby="price-context">
+        <div className="text-center">
+          <Badge tone="outline">Market check</Badge>
+          <h2 id="price-context" className="mt-3 font-display text-4xl tracking-tight text-ink">
+            What other PDF suites charge.
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            Public list prices checked in November 2026. Regional pricing and promotions vary, so treat
+            this as a rough comparison, not a quote.
+          </p>
+        </div>
+        <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
+          {COMPETITORS.map((item) => {
+            const sheaf = item.name.startsWith('SheafPDF');
+            return (
+              <div
+                key={item.name}
+                className={`rounded-2xl border p-4 ${
+                  sheaf ? 'border-mint-400 bg-mint-50' : 'border-line bg-white'
+                }`}
               >
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className={`text-sm font-medium ${sheaf ? 'text-mint-900' : 'text-ink'}`}>
+                    {item.name}
+                  </p>
+                  <p className={`shrink-0 text-sm font-semibold ${sheaf ? 'text-mint-800' : 'text-ink'}`}>
+                    {item.price}
+                  </p>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{item.note}</p>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-muted">
+          SheafPDF is a focused toolkit, not a direct feature-for-feature replacement for every suite.
+          What it does, it does locally.
+        </p>
+      </section>
+
+      {/* Team / bulk */}
+      <section className="mx-auto mt-20 max-w-4xl" aria-labelledby="team-plans">
+        <div className="flex flex-col gap-5 rounded-3xl border border-line bg-cream p-6 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-ink">
+              <Building2 className="h-5 w-5 text-mint-700" aria-hidden="true" />
+              <h2 id="team-plans" className="font-display text-2xl tracking-tight">
+                Team, school, or firm?
+              </h2>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              Buy Studio Packs for a team in one invoice: 5+ seats at $19 per person, each with{' '}
+              {PRICING.studioTasks.toLocaleString()} tasks and its own key. For 25+ people, ask about a
+              volume rate. No admin console and no document dashboard — because there are no documents on
+              our side.
+            </p>
+          </div>
+          <Button
+            href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('SheafPDF team passes')}`}
+            variant="secondary"
+            className="shrink-0"
+          >
+            <Building2 className="h-4 w-4" aria-hidden="true" />
+            Ask about team passes
+          </Button>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto mt-20 max-w-3xl">
-        <h2 className="text-center font-display text-4xl tracking-tight text-ink">
+      <section className="mx-auto mt-20 max-w-3xl" aria-labelledby="pricing-faq">
+        <h2 id="pricing-faq" className="text-center font-display text-4xl tracking-tight text-ink">
           Pricing questions, answered plainly.
         </h2>
         <div className="mt-8 space-y-3">
@@ -266,6 +431,15 @@ export default function PricingPage() {
             {site.contactEmail}
           </a>
         </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button href="/tools" variant="secondary">
+            Open the toolkit
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button href="/activate" variant="outline">
+            Activate a pass
+          </Button>
+        </div>
       </section>
     </div>
   );

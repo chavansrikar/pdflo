@@ -1,10 +1,24 @@
 'use client';
 
-import { CheckCircle2, Download, RotateCcw } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, Download, FileArchive, FileText, RotateCcw } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { downloadBlob } from '@/lib/pdf/download';
+import { formatBytes } from '@/lib/format';
+import { downloadBlob, makeZip } from '@/lib/pdf/download';
 import type { ToolResult } from '@/types/pdf';
+
+type DisplayFile = {
+  name: string;
+  blob: Blob;
+  data?: Uint8Array;
+  mime: string;
+  size: number;
+};
+
+function isImage(mime: string, name: string): boolean {
+  return /^image\//.test(mime) || /\.(png|jpe?g|webp)$/i.test(name);
+}
 
 export function ResultPanel({
   result,
@@ -17,35 +31,216 @@ export function ResultPanel({
   tool: string;
   title?: string;
 }) {
-  function handleDownload() {
-    downloadBlob(result.blob, result.name);
-    track('download', { tool });
+  const [zipBusy, setZipBusy] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const timer = window.setTimeout(() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const files = useMemo<DisplayFile[]>(() => {
+    if (result.outputs?.length) {
+      return result.outputs.map((output) => {
+        const mime = output.mime ?? 'application/octet-stream';
+        return {
+          name: output.name,
+          blob: new Blob([new Uint8Array(output.data)], { type: mime }),
+          data: output.data,
+          mime,
+          size: output.data.byteLength,
+        };
+      });
+    }
+    if (result.blob) {
+      return [
+        {
+          name: result.name,
+          blob: result.blob,
+          mime: result.blob.type || 'application/octet-stream',
+          size: result.blob.size,
+        },
+      ];
+    }
+    return [];
+  }, [result]);
+
+  const images = useMemo(
+    () => files.filter((file) => isImage(file.mime, file.name)),
+    [files],
+  );
+
+  const previews = useMemo(
+    () => images.map((file) => ({ name: file.name, url: URL.createObjectURL(file.blob) })),
+    [images],
+  );
+
+  useEffect(
+    () => () => {
+      for (const preview of previews) URL.revokeObjectURL(preview.url);
+    },
+    [previews],
+  );
+
+  const multiple = files.length > 1;
+  const firstFile = files[0];
+  const preferZip = multiple && result.outputMode === 'zip';
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+
+  function downloadOne(file: DisplayFile) {
+    downloadBlob(file.blob, file.name);
+    track('download', { tool, output: multiple ? 'individual' : 'single' });
   }
 
+  async function downloadZip() {
+    if (zipBusy) return;
+    setZipError(null);
+    setZipBusy(true);
+    try {
+      const zip = await makeZip(
+        files.map((file) => ({
+          name: file.name,
+          data: file.data ?? new Uint8Array(),
+        })),
+      );
+      downloadBlob(zip, result.name);
+      track('download', { tool, output: 'zip' });
+    } catch {
+      setZipError('The ZIP could not be created. Download the files one by one instead.');
+    } finally {
+      setZipBusy(false);
+    }
+  }
+
+  if (!files.length) return null;
+
   return (
-    <div className="mt-5 rounded-2xl border border-mint-200 bg-mint-50/70 p-5" role="status">
+    <div
+      ref={panelRef}
+      className="mt-5 scroll-mt-24 rounded-2xl border border-mint-200 bg-mint-50/70 p-4 sm:p-5"
+      role="status"
+    >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-mint-600 text-white">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-ink">{title}</p>
+          <p className="font-medium text-ink">
+            {multiple
+              ? `${files.length} ${isImage(files[0]!.mime, files[0]!.name) ? 'images' : 'files'} ready.`
+              : title}
+          </p>
           <p className="mt-0.5 break-all text-sm text-ink-muted">
-            {result.name}
-            {result.meta ? ` · ${result.meta}` : ''}
+            {multiple ? `${formatBytes(totalSize)} total` : `${firstFile!.name}${result.meta ? ` · ${result.meta}` : ''}`}
           </p>
           {result.note ? <p className="mt-2 text-xs leading-relaxed text-ink-muted">{result.note}</p> : null}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" onClick={handleDownload}>
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Download result
-            </Button>
-            <Button type="button" variant="ghost" onClick={onReset}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+
+          {multiple ? (
+            <div className="mt-4 space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {preferZip ? (
+                  <>
+                    <Button type="button" variant="secondary" onClick={downloadZip} loading={zipBusy}>
+                      <FileArchive className="h-4 w-4" aria-hidden="true" />
+                      Download all as ZIP
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => files.forEach(downloadOne)}>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      Download each file
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button type="button" variant="secondary" onClick={() => files.forEach(downloadOne)}>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      Download all files
+                    </Button>
+                    <Button type="button" variant="outline" onClick={downloadZip} loading={zipBusy}>
+                      <FileArchive className="h-4 w-4" aria-hidden="true" />
+                      Download as ZIP
+                    </Button>
+                  </>
+                )}
+              </div>
+              {zipError ? <p className="text-xs text-rose-600">{zipError}</p> : null}
+
+              {images.length ? (
+                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {images.map((file, index) => (
+                    <li key={file.name} className="overflow-hidden rounded-xl border border-line bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previews[index]?.url}
+                        alt={`Preview of ${file.name}`}
+                        className="aspect-[3/4] w-full object-contain"
+                        loading="lazy"
+                      />
+                      <div className="flex items-center justify-between gap-1 border-t border-line px-2 py-1.5">
+                        <span className="min-w-0 truncate text-[10px] text-ink-muted">{file.name}</span>
+                        <IconButton
+                          label={`Download ${file.name}`}
+                          className="h-8 w-8 shrink-0"
+                          onClick={() => downloadOne(file)}
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        </IconButton>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                  {files.map((file) => (
+                    <li key={file.name} className="flex items-center gap-3 px-3 py-2.5">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-medium text-ink">{file.name}</span>
+                        <span className="text-[10px] text-ink-muted">{formatBytes(file.size)}</span>
+                      </span>
+                      <IconButton
+                        label={`Download ${file.name}`}
+                        className="h-8 w-8 shrink-0"
+                        onClick={() => downloadOne(file)}
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      </IconButton>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" onClick={() => downloadOne(firstFile!)}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download result
+              </Button>
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button type="button" variant="ghost" size="sm" onClick={onReset}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Start over
             </Button>
+            {multiple ? (
+              <p className="text-[11px] text-ink-muted">
+                {result.outputMode === 'zip'
+                  ? 'The ZIP is one download. Individual files are also available above.'
+                  : 'Files download one by one. Choose ZIP if your browser prefers a single download.'}
+              </p>
+            ) : (
+              <p className="text-[11px] text-ink-muted">Saved to your device. Nothing was uploaded.</p>
+            )}
           </div>
-          <p className="mt-3 text-[11px] text-ink-muted">Saved to your device. Nothing was uploaded.</p>
         </div>
       </div>
     </div>

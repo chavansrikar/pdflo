@@ -6,7 +6,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Privacy',
   description:
-    'How Sheaf handles privacy: PDFs never leave your device, there are no accounts, and the only customer data involved is an optional license key.',
+    'How SheafPDF handles privacy: PDFs never leave your device, there are no accounts, and the only customer data involved is an optional pass key and a random device identifier.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -26,23 +26,24 @@ export default function PrivacyPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em]">The short version</p>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Your documents never leave your device. Sheaf has no file-upload endpoint and no document
-            storage. The only customer data we can receive is a license key if you choose to activate Pro,
-            plus ordinary web-server logs from our hosting provider. There are no accounts, no tracking
-            cookies, and no document analytics.
+            Your documents never leave your device. SheafPDF has no file-upload endpoint and no document
+            storage. The only customer data we can receive is a pass key and a random local device
+            identifier if you choose to activate a pass, plus ordinary web-server logs from our hosting
+            provider. There are no accounts and no document analytics. Free pages may show ads served by
+            Google AdSense when the operator enables them; pass holders see no ads.
           </p>
         </div>
 
         <div className="prose-legal mt-10">
           <h2>1. Who we are</h2>
           <p>
-            Sheaf (“Sheaf”, “we”, “us”) is an independent software product that provides browser-based PDF
+            SheafPDF (“SheafPDF”, “we”, “us”) is an independent software product that provides browser-based PDF
             tools. This policy explains what happens when you use the website at{' '}
             <a href={site.url}>{site.url.replace(/^https?:\/\//, '')}</a> and the tools on it. You can reach
             us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
           </p>
           <p>
-            Sheaf is designed so that the privacy answer is mostly structural rather than a promise. If the
+            SheafPDF is designed so that the privacy answer is mostly structural rather than a promise. If the
             data is never collected, it cannot be misused.
           </p>
 
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
             When you choose a file, your browser reads it from your device using the standard File API. The
             PDF or image is held in the memory of the browser tab while a tool processes it. Processing is
             performed by JavaScript libraries running on your device (pdf-lib and pdf.js). The result is
-            created in memory and offered to you as a download. Nothing is transmitted to Sheaf.
+            created in memory and offered to you as a download. Nothing is transmitted to SheafPDF.
           </p>
           <p>
             There is no upload route in the application. Document work happens entirely on your device, and
@@ -70,34 +71,57 @@ export default function PrivacyPage() {
 
           <h3>Browser storage</h3>
           <p>
-            Sheaf uses <strong>localStorage</strong> in your browser for two things: a daily free-task
-            counter, and a Pro license key if you activate one. This data stays on your device and is not
-            transmitted to us by the tools. Clearing site data removes it. The usage counter resets daily in
-            your local time.
+            SheafPDF uses <strong>localStorage</strong> in your browser for a few small things: a daily
+            free-task counter, the number of pass tasks you have used, a random device identifier, and your
+            pass key plus a signed activation token if you activate one. This data stays on your device and
+            is not transmitted to us by the tools. Clearing site data removes it; the usage counter resets
+            daily in your local time.
           </p>
 
-          <h3>License activation</h3>
+          <h3>Pass activation</h3>
           <p>
-            If you activate Pro, your browser sends the license key to Sheaf’s server endpoint, which
-            forwards it to Gumroad for verification. Gumroad returns whether the license is valid and, if
-            available, the purchase email. Sheaf does not store that email in a database; it is kept in the
-            browser’s local storage so the activation screen can show it. License verification requests may
-            be rate-limited and may be logged briefly for abuse prevention.
+            If you activate a pass, your browser sends the pass key and a random device identifier to
+            SheafPDF’s server endpoint, which forwards the key to Gumroad for verification. Gumroad returns
+            whether the key is valid and, if available, the purchase email. SheafPDF then issues a signed
+            activation token bound to that device identifier. The token lets your browser prove the pass
+            without an account; it cannot be copied to another device. SheafPDF does not store the email or
+            key in a database; they are kept in the browser’s local storage so the activation screen can
+            show them. Activation requests may be rate-limited and may be logged briefly for abuse
+            prevention.
+          </p>
+          <p>
+            The device identifier is a random value generated in your browser. It is not a fingerprint: it
+            does not read browser details, canvas data, fonts, or anything cross-site. It exists only to
+            bind the signed token to this browser.
           </p>
 
           <h3>Payments</h3>
           <p>
             Purchases are processed by Gumroad, which acts as the merchant of record. Your payment details
-            are provided directly to Gumroad and are never seen or stored by Sheaf. Gumroad’s own privacy
+            are provided directly to Gumroad and are never seen or stored by SheafPDF. Gumroad’s own privacy
             policy governs that processing. We receive purchase status and the email associated with the
-            license only insofar as needed to support activation and customer service.
+            pass only insofar as needed to support activation and customer service.
+          </p>
+
+          <h3>Advertising</h3>
+          <p>
+            Free pages may show ads. When the operator configures Google AdSense, Google and its partners may
+            use cookies or similar technologies to serve and measure ads, including personalized ads where
+            permitted. Those cookies are set by Google, not by SheafPDF, and can be controlled through your
+            browser settings or Google’s ad settings. Ad code is loaded only on public pages such as the home
+            page and tools directory — never inside a tool’s processing workspace — and it has no access to
+            your files. Pass holders see no ads and no ad script is loaded for them.
+          </p>
+          <p>
+            If no ad network is configured, no ad script loads at all. In that case a house message about
+            passes may be shown instead.
           </p>
 
           <h3>Optional analytics</h3>
           <p>
-            If analytics is enabled in a deployment, Sheaf uses Umami — a cookieless, privacy-oriented
+            If analytics is enabled in a deployment, SheafPDF uses Umami — a cookieless, privacy-oriented
             analytics tool. It records aggregate events such as page views, the tool used, and whether a
-            download happened. Event properties never include file names, document contents, license keys, or
+            download happened. Event properties never include file names, document contents, pass keys, or
             email addresses. When no analytics configuration is present, no analytics script is loaded at
             all.
           </p>
@@ -106,16 +130,21 @@ export default function PrivacyPage() {
           <ul>
             <li>Document contents, page images, extracted text, or file names.</li>
             <li>Accounts, passwords, or social profiles — there are none.</li>
-            <li>Advertising identifiers or cross-site tracking cookies.</li>
+            <li>Fingerprints of your browser, device, fonts, or screen.</li>
             <li>Precise location, contacts, camera, or microphone data.</li>
             <li>Your files, at any point, in any form.</li>
           </ul>
+          <p>
+            Third-party ad and analytics providers may collect their own data under their policies, as
+            described above. SheafPDF does not feed them document data, because it never has any.
+          </p>
 
           <h2>5. Cookies</h2>
           <p>
-            Sheaf itself sets no cookies. The Gumroad checkout is a separate hosted page and may set its own
-            cookies under Gumroad’s policy. Your hosting provider may use strictly necessary technical
-            measures to serve and protect the site.
+            SheafPDF itself sets no cookies. The Gumroad checkout is a separate hosted page and may set its
+            own cookies under Gumroad’s policy. If Google AdSense is enabled, Google may set advertising
+            cookies on free pages as described above; pass holders do not load ad code. Your hosting provider
+            may use strictly necessary technical measures to serve and protect the site.
           </p>
 
           <h2>6. Third parties</h2>
@@ -125,8 +154,12 @@ export default function PrivacyPage() {
               logs.
             </li>
             <li>
-              <strong>Gumroad</strong> — checkout, payment processing, receipts, and license verification.
+              <strong>Gumroad</strong> — checkout, payment processing, receipts, and pass verification.
               See Gumroad’s privacy policy for their practices.
+            </li>
+            <li>
+              <strong>Google AdSense (optional)</strong> — ad serving on free pages, only when configured by
+              the site operator. See Google’s privacy policy and ad settings.
             </li>
             <li>
               <strong>Umami (optional)</strong> — cookieless analytics, only when configured by the site
@@ -139,38 +172,42 @@ export default function PrivacyPage() {
 
           <h2>7. Retention</h2>
           <p>
-            Documents: not retained, because they are never received. License keys: retained in your
-            browser’s local storage until you deactivate or clear site data. Support emails: retained only as
-            long as needed to resolve the request. Hosting logs: retained by the hosting provider under its
-            standard policy. There is no Sheaf customer database to delete.
+            Documents: not retained, because they are never received. Pass keys and signed activation
+            tokens: retained in your browser’s local storage until you deactivate or clear site data.
+            Support emails: retained only as long as needed to resolve the request. Hosting logs: retained
+            by the hosting provider under its standard policy. There is no SheafPDF customer database to
+            delete.
           </p>
 
           <h2>8. Your rights</h2>
           <p>
             Depending on where you live, you may have rights to access, correct, delete, or restrict the use
-            of personal data, and to object to processing. Because Sheaf does not maintain accounts or
-            document records, we often hold no personal data about you beyond a support email or a license
+            of personal data, and to object to processing. Because SheafPDF does not maintain accounts or
+            document records, we often hold no personal data about you beyond a support email or a pass
             verification log. To make a request, email{' '}
             <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. We will respond within the
             period required by applicable law, typically within 30 days.
           </p>
           <p>
             If you are in the European Economic Area or the United Kingdom, our legal bases for the limited
-            processing described above are legitimate interests (security and reliability of the service)
-            and performance of a contract (license verification and support). If you are in California, we do
-            not sell or share personal information as those terms are defined by the CCPA/CPRA.
+            processing described above are legitimate interests (security and reliability of the service),
+            performance of a contract (pass verification and support), and, where applicable, consent for
+            advertising cookies collected by Google. If you are in California, we do not sell personal
+            information as that term is defined by the CCPA/CPRA; third-party ad providers act under their
+            own policies.
           </p>
 
           <h2>9. Security</h2>
           <p>
-            The site is served over HTTPS. License verification happens server-side so that the Gumroad
-            product identifier is not exposed to the browser. No system is perfectly secure, but the
-            strongest security measure here is architectural: your documents stay on hardware you control.
+            The site is served over HTTPS. Pass verification happens server-side so that the Gumroad product
+            identifier is not exposed to the browser, and activation tokens are signed so they cannot be
+            forged by editing local storage. No system is perfectly secure, but the strongest security
+            measure here is architectural: your documents stay on hardware you control.
           </p>
 
           <h2>10. Children</h2>
           <p>
-            Sheaf is a general-purpose productivity tool and is not directed at children under 13 (or the
+            SheafPDF is a general-purpose productivity tool and is not directed at children under 13 (or the
             equivalent minimum age in your jurisdiction). We do not knowingly collect personal information
             from children.
           </p>
@@ -185,7 +222,8 @@ export default function PrivacyPage() {
           <h2>12. Changes to this policy</h2>
           <p>
             If this policy changes, the “last updated” date above will change and the revised policy will be
-            posted on this page. Material changes affecting how license data is handled will be highlighted.
+            posted on this page. Material changes affecting how pass or advertising data is handled will be
+            highlighted.
           </p>
 
           <h2>13. Contact</h2>

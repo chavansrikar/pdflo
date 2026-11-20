@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { issueLicenseToken } from '@/lib/server/license-token';
 import { verifyLicenseKey } from '@/lib/server/verify-license';
 
 export const runtime = 'nodejs';
@@ -6,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 12;
+const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
 
 type Bucket = { count: number; resetAt: number };
 
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json(
-      { valid: false, message: 'Send a JSON body with a license key.' },
+      { valid: false, message: 'Send a JSON body with a pass key.' },
       { status: 400 },
     );
   }
@@ -72,21 +74,58 @@ export async function POST(request: Request) {
     body && typeof body === 'object' && 'key' in body
       ? (body as { key?: unknown }).key
       : undefined;
+  const deviceId =
+    body && typeof body === 'object' && 'deviceId' in body
+      ? (body as { deviceId?: unknown }).deviceId
+      : undefined;
 
   if (typeof key !== 'string' || key.trim().length < 6 || key.length > 256) {
     return NextResponse.json(
-      { valid: false, message: 'Enter the full license key from your receipt.' },
+      { valid: false, message: 'Enter the full pass key from your receipt.' },
       { status: 200 },
     );
   }
 
   const result = await verifyLicenseKey(key);
 
+  if (!result.valid) {
+    return NextResponse.json(
+      { valid: false, message: result.message },
+      { status: result.status, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  // A signed token is optional so existing deployments keep working while
+  // LICENSE_SIGNING_PRIVATE_KEY is unconfigured. Once configured, the client
+  // requires a verified token for the persisted pass state.
+  const signed =
+    typeof deviceId === 'string' && DEVICE_ID_PATTERN.test(deviceId)
+      ? issueLicenseToken({
+          plan: result.plan ?? 'pro',
+          kind: result.kind ?? 'unlimited',
+          credits: result.credits,
+          deviceId,
+          email: result.email,
+          expiresAt: result.expiresAt,
+        })
+      : null;
+
   return NextResponse.json(
     {
-      valid: result.valid,
-      email: result.valid ? result.email : undefined,
+      valid: true,
+      email: result.email,
+      plan: result.plan ?? 'pro',
+      kind: result.kind ?? 'unlimited',
+      credits: result.credits,
       message: result.message,
+      ...(signed
+        ? {
+            token: signed.token,
+            issuedAt: signed.issuedAt,
+            expiresAt: signed.expiresAt,
+            signature: 'ecdsa-p256-sha256',
+          }
+        : {}),
     },
     {
       status: result.status,
@@ -99,7 +138,7 @@ export async function POST(request: Request) {
 
 export function GET() {
   return NextResponse.json(
-    { message: 'Use POST with a license key.' },
+    { message: 'Use POST with a pass key.' },
     { status: 405, headers: { Allow: 'POST' } },
   );
 }

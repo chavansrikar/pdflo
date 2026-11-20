@@ -10,12 +10,12 @@ import { RunBar } from '@/components/tools/RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, padNumber, safeBaseName } from '@/lib/format';
-import { bytesToBlob, makeZip } from '@/lib/pdf/download';
 import { parsePageRanges, rangesToPageIndices } from '@/lib/pdf/ranges';
 import { renderPdfToImages } from '@/lib/pdf/render';
 
-type ImageFormat = 'png' | 'jpeg';
+type ImageFormat = 'png' | 'jpeg' | 'webp';
 type PageChoice = 'all' | 'custom';
+type PackageMode = 'individual' | 'zip';
 
 export function PdfToImagesTool() {
   const single = useSinglePdf();
@@ -26,6 +26,7 @@ export function PdfToImagesTool() {
   const [quality, setQuality] = useState(88);
   const [pageChoice, setPageChoice] = useState<PageChoice>('all');
   const [pageInput, setPageInput] = useState('1-');
+  const [packageMode, setPackageMode] = useState<PackageMode>('individual');
 
   const selection = useMemo(() => {
     if (!single.file) return null;
@@ -63,7 +64,11 @@ export function PdfToImagesTool() {
     const pages = selection.pages;
     const chosenFormat = format;
     const chosenDpi = Math.min(400, Math.max(72, Number(dpi) || 150));
+    const chosenPackage = packageMode;
     const base = safeBaseName(file.name);
+    const mime =
+      chosenFormat === 'png' ? 'image/png' : chosenFormat === 'webp' ? 'image/webp' : 'image/jpeg';
+    const label = chosenFormat === 'png' ? 'PNG' : chosenFormat === 'webp' ? 'WebP' : 'JPG';
     single.setFileError(null);
 
     await run('pdf-to-images', async () => {
@@ -78,22 +83,22 @@ export function PdfToImagesTool() {
         (done, total) => setProgress({ done, total, label: `Rendering page ${done} of ${total}…` }),
       );
 
-      if (outputs.length === 1) {
-        const only = outputs[0]!;
-        return {
-          name: only.name,
-          blob: bytesToBlob(only.data, chosenFormat === 'png' ? 'image/png' : 'image/jpeg'),
-          meta: `${chosenDpi} DPI · ${formatBytes(only.data.byteLength)}`,
-          note: 'One page was exported, so you get a single image instead of a ZIP.',
-        };
-      }
+      const files = outputs.map((output) => ({
+        name: output.name,
+        data: output.data,
+        mime,
+      }));
+      const totalBytes = files.reduce((sum, item) => sum + item.data.byteLength, 0);
 
-      const zip = await makeZip(outputs);
       return {
-        name: `${base}-images.zip`,
-        blob: zip,
-        meta: `${outputs.length} ${chosenFormat === 'png' ? 'PNGs' : 'JPEGs'} · ${formatBytes(zip.size)}`,
-        note: 'The ZIP holds one image per page, numbered in document order.',
+        name: `${base}-${label.toLowerCase()}-pages.zip`,
+        outputs: files,
+        outputMode: chosenPackage,
+        meta: `${files.length} ${label}${files.length === 1 ? '' : 's'} · ${formatBytes(totalBytes)}`,
+        note:
+          chosenPackage === 'zip'
+            ? 'The ZIP is ready when you click download. Every image is also listed below.'
+            : 'Download images one by one, or use the ZIP button if your browser prefers a single download.',
       };
     });
   }
@@ -134,6 +139,9 @@ export function PdfToImagesTool() {
                 <RadioPill name="image-format" value="jpeg" checked={format === 'jpeg'} onChange={(value) => setFormat(value as ImageFormat)}>
                   JPG
                 </RadioPill>
+                <RadioPill name="image-format" value="webp" checked={format === 'webp'} onChange={(value) => setFormat(value as ImageFormat)}>
+                  WebP
+                </RadioPill>
               </SegmentedControl>
             </Field>
 
@@ -152,8 +160,8 @@ export function PdfToImagesTool() {
             </Field>
           </div>
 
-          {format === 'jpeg' ? (
-            <Field label="JPG quality" htmlFor="image-quality" hint={`${quality}% — lower is smaller`}>
+          {format !== 'png' ? (
+            <Field label={`${format === 'webp' ? 'WebP' : 'JPG'} quality`} htmlFor="image-quality" hint={`${quality}% — lower is smaller`}>
               <input
                 id="image-quality"
                 type="range"
@@ -207,6 +215,30 @@ export function PdfToImagesTool() {
               </p>
             ) : null}
           </fieldset>
+
+          <Field label="How should results be packaged?">
+            <SegmentedControl label="Packaging">
+              <RadioPill
+                name="image-package"
+                value="individual"
+                checked={packageMode === 'individual'}
+                onChange={(value) => setPackageMode(value as PackageMode)}
+              >
+                Individual downloads
+              </RadioPill>
+              <RadioPill
+                name="image-package"
+                value="zip"
+                checked={packageMode === 'zip'}
+                onChange={(value) => setPackageMode(value as PackageMode)}
+              >
+                One ZIP archive
+              </RadioPill>
+            </SegmentedControl>
+            <p className="mt-2 text-xs text-ink-muted">
+              Both options stay available after processing — this only chooses the primary button.
+            </p>
+          </Field>
         </div>
       )}
 

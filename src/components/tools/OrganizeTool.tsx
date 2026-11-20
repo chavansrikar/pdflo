@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, LayoutGrid, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, LayoutGrid, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
 import { Alert, Button, Card, IconButton } from '@/components/ui';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
+import { usePageThumbnails } from '@/hooks/use-page-thumbnails';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { cx, formatBytes, safeBaseName } from '@/lib/format';
@@ -19,6 +20,14 @@ export function OrganizeTool() {
   const single = useSinglePdf();
   const { busy, error, result, run, reset } = useTaskRunner('organize');
   const [pages, setPages] = useState<PageState[]>([]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const {
+    thumbs,
+    loading: thumbsLoading,
+    renderedCount,
+    totalPages,
+    error: thumbsError,
+  } = usePageThumbnails(single.file, { maxPages: 150, width: 150 });
 
   useEffect(() => {
     if (!single.file) {
@@ -58,6 +67,20 @@ export function OrganizeTool() {
       if (moved) next.splice(target, 0, moved);
       return next;
     });
+  }
+
+  function dropPage(targetIndex: number) {
+    if (dragIndex === null || dragIndex === targetIndex) {
+      setDragIndex(null);
+      return;
+    }
+    setPages((current) => {
+      const next = [...current];
+      const [moved] = next.splice(dragIndex, 1);
+      if (moved) next.splice(targetIndex, 0, moved);
+      return next;
+    });
+    setDragIndex(null);
   }
 
   function rotatePage(index: number) {
@@ -160,29 +183,73 @@ export function OrganizeTool() {
                 </div>
               </div>
 
-              <div className="max-h-[560px] overflow-y-auto pr-1">
+              <p className="text-[11px] text-ink-muted" aria-live="polite">
+                {thumbsError
+                  ? thumbsError
+                  : thumbsLoading
+                    ? `Rendering page previews ${renderedCount}/${Math.min(totalPages || single.file?.pages || 0, 150)}…`
+                    : totalPages > 150
+                      ? 'Previews are shown for the first 150 pages. Page order still covers the whole document.'
+                      : 'Previews are rendered on this device. Drag a tile, or use the arrows, to reorder.'}
+              </p>
+
+              <div className="max-h-[58vh] overflow-y-auto pr-1 sm:max-h-[560px]">
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Pages">
                   {pages.map((page, index) => {
                     const rotation = ((page.rotation % 360) + 360) % 360;
+                    const thumb = thumbs[page.source];
                     return (
                       <li
                         key={`${page.source}-${index}`}
+                        draggable={!busy}
+                        onDragStart={() => setDragIndex(index)}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={() => dropPage(index)}
+                        onDragEnd={() => setDragIndex(null)}
                         className={cx(
                           'rounded-xl border p-2 transition-colors',
                           page.deleted ? 'border-dashed border-line bg-cream/60' : 'border-line bg-white',
+                          dragIndex === index && 'border-mint-500 opacity-60',
+                          !busy && 'cursor-grab active:cursor-grabbing',
                         )}
                       >
                         <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-lg border border-line/70 bg-paper">
-                          <span
-                            className={cx(
-                              'font-display text-2xl tabular-nums',
-                              page.deleted ? 'text-ink-muted/40' : 'text-ink-muted/70',
-                            )}
-                          >
-                            {page.source + 1}
-                          </span>
+                          {thumb ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={thumb}
+                              alt={`Page ${page.source + 1} preview`}
+                              draggable={false}
+                              loading="lazy"
+                              className={cx(
+                                'max-h-full max-w-full object-contain transition-transform',
+                                page.deleted && 'opacity-40 grayscale',
+                              )}
+                              style={{
+                                transform: `rotate(${rotation}deg) scale(${rotation === 90 || rotation === 270 ? 0.72 : 1})`,
+                              }}
+                            />
+                          ) : thumbsLoading ? (
+                            <span
+                              className="h-full w-full animate-pulse bg-gradient-to-b from-line/40 to-line/10"
+                              aria-label={`Rendering preview for page ${page.source + 1}`}
+                            />
+                          ) : (
+                            <span
+                              className={cx(
+                                'font-display text-2xl tabular-nums',
+                                page.deleted ? 'text-ink-muted/40' : 'text-ink-muted/70',
+                              )}
+                            >
+                              {page.source + 1}
+                            </span>
+                          )}
+                          <GripVertical
+                            className="absolute left-1 top-1 h-4 w-4 rounded bg-white/80 text-ink-muted shadow-sm"
+                            aria-hidden="true"
+                          />
                           {rotation !== 0 ? (
-                            <span className="absolute left-1.5 top-1.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[9px] font-medium text-cream">
+                            <span className="absolute right-1.5 top-1.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[9px] font-medium text-cream">
                               {rotation}°
                             </span>
                           ) : null}
@@ -201,7 +268,7 @@ export function OrganizeTool() {
                           <div className="flex items-center">
                             <IconButton
                               label={`Rotate page ${page.source + 1}`}
-                              className="h-7 w-7"
+                              className="h-8 w-8"
                               disabled={busy || page.deleted}
                               onClick={() => rotatePage(index)}
                             >
@@ -209,7 +276,7 @@ export function OrganizeTool() {
                             </IconButton>
                             <IconButton
                               label={`Move page ${page.source + 1} earlier`}
-                              className="h-7 w-7"
+                              className="h-8 w-8"
                               disabled={busy || index === 0}
                               onClick={() => movePage(index, -1)}
                             >
@@ -217,7 +284,7 @@ export function OrganizeTool() {
                             </IconButton>
                             <IconButton
                               label={`Move page ${page.source + 1} later`}
-                              className="h-7 w-7"
+                              className="h-8 w-8"
                               disabled={busy || index === pages.length - 1}
                               onClick={() => movePage(index, 1)}
                             >
@@ -226,7 +293,7 @@ export function OrganizeTool() {
                             <IconButton
                               label={page.deleted ? `Restore page ${page.source + 1}` : `Remove page ${page.source + 1}`}
                               tone={page.deleted ? 'neutral' : 'danger'}
-                              className="h-7 w-7"
+                              className="h-8 w-8"
                               disabled={busy}
                               onClick={() => togglePage(index)}
                             >

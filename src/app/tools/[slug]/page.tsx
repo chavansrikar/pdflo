@@ -2,11 +2,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { CompressTool } from '@/components/tools/CompressTool';
+import { CropTool } from '@/components/tools/CropTool';
+import { HeaderFooterTool } from '@/components/tools/HeaderFooterTool';
 import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
 import { MergeTool } from '@/components/tools/MergeTool';
 import { OrganizeTool } from '@/components/tools/OrganizeTool';
 import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
+import { DeletePagesTool, ExtractPagesTool } from '@/components/tools/PageSelectionTool';
 import { PdfToImagesTool } from '@/components/tools/PdfToImagesTool';
+import { PdfToTextTool } from '@/components/tools/PdfToTextTool';
+import { PdfToWordTool } from '@/components/tools/PdfToWordTool';
+import { RotateTool } from '@/components/tools/RotateTool';
+import { SanitizeTool } from '@/components/tools/SanitizeTool';
+import { SignTool } from '@/components/tools/SignTool';
 import { SplitTool } from '@/components/tools/SplitTool';
 import { ToolGuide } from '@/components/tools/ToolGuide';
 import { ToolShell } from '@/components/tools/ToolShell';
@@ -27,6 +35,15 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'images-to-pdf': ImagesToPdfTool,
   'pdf-to-images': PdfToImagesTool,
   compress: CompressTool,
+  rotate: RotateTool,
+  'extract-pages': ExtractPagesTool,
+  'delete-pages': DeletePagesTool,
+  crop: CropTool,
+  sign: SignTool,
+  'header-footer': HeaderFooterTool,
+  'clean-pdf': SanitizeTool,
+  'pdf-to-text': PdfToTextTool,
+  'pdf-to-word': PdfToWordTool,
 };
 
 export const dynamicParams = false;

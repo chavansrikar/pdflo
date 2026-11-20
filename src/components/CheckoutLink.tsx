@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button, type ButtonVariant } from './ui';
 import { track } from '@/lib/analytics';
 import { site } from '@/lib/site';
+import type { PaidPlan } from '@/lib/pricing';
 
 /**
  * Sends buyers to the hosted Gumroad checkout. When the environment has no
@@ -17,16 +18,18 @@ export function CheckoutLink({
   variant = 'primary',
   className,
 }: {
-  plan: 'monthly' | 'lifetime';
+  plan: PaidPlan;
   href: string;
   children: ReactNode;
   variant?: ButtonVariant;
   className?: string;
 }) {
+  const planName =
+    plan === 'day' ? 'Day Pass' : plan === 'batch' ? 'Batch Pack' : plan === 'studio' ? 'Studio Pack' : plan;
   const fallback = `mailto:${site.contactEmail}?subject=${encodeURIComponent(
-    `Sheaf Pro — ${plan} plan`,
+    `SheafPDF — ${planName}`,
   )}&body=${encodeURIComponent(
-    `Hi Sheaf,\n\nI would like to buy the ${plan} plan. Please send me a checkout link.\n\nThanks!`,
+    `Hi SheafPDF,\n\nI would like to buy the ${planName}. Please send me a checkout link.\n\nThanks!`,
   )}`;
 
   const target = href || fallback;

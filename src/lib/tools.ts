@@ -1,4 +1,4 @@
-export type ToolCategory = 'organize' | 'edit' | 'convert' | 'optimize';
+export type ToolCategory = 'organize' | 'edit' | 'convert' | 'optimize' | 'secure';
 
 export type ToolIconName =
   | 'merge'
@@ -8,7 +8,16 @@ export type ToolIconName =
   | 'watermark'
   | 'images-to-pdf'
   | 'pdf-to-images'
-  | 'compress';
+  | 'compress'
+  | 'rotate'
+  | 'extract-pages'
+  | 'delete-pages'
+  | 'crop'
+  | 'sign'
+  | 'header-footer'
+  | 'clean-pdf'
+  | 'pdf-to-text'
+  | 'pdf-to-word';
 
 export type Faq = {
   q: string;
@@ -48,6 +57,10 @@ export const TOOL_CATEGORIES: Record<ToolCategory, { label: string; description:
     label: 'Optimize',
     description: 'Make heavy files easier to send.',
   },
+  secure: {
+    label: 'Privacy & safety',
+    description: 'Strip metadata, hidden extras, and prepare a file for sharing.',
+  },
 };
 
 export const TOOLS: Tool[] = [
@@ -71,7 +84,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Merge them',
-        body: 'Sheaf copies every page, in order, into a single new PDF. Nothing is re-rendered, so page quality stays intact.',
+        body: 'SheafPDF copies every page, in order, into a single new PDF. Nothing is re-rendered, so page quality stays intact.',
       },
       {
         title: 'Download and go',
@@ -114,7 +127,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Split locally',
-        body: 'Sheaf copies the selected pages into new PDFs. Original page quality and page size are preserved.',
+        body: 'SheafPDF copies the selected pages into new PDFs. Original page quality and page size are preserved.',
       },
       {
         title: 'Download the ZIP',
@@ -132,7 +145,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Can I split a password-protected PDF?',
-        a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through Sheaf.',
+        a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through SheafPDF.',
       },
     ],
     related: ['merge', 'organize', 'pdf-to-images'],
@@ -161,7 +174,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Save a fresh copy',
-        body: 'Sheaf writes the new page order and rotation into a new PDF. Your original file is untouched.',
+        body: 'SheafPDF writes the new page order and rotation into a new PDF. Your original file is untouched.',
       },
     ],
     faqs: [
@@ -174,8 +187,8 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Tiles marked for removal stay visible and can be restored until you click Save. Nothing is written to disk before then.',
       },
       {
-        q: 'Why are there no page previews?',
-        a: 'Sheaf deliberately avoids rendering every page. It keeps the tool fast on large documents and avoids loading a full preview engine for a simple reorder. Page numbers and rotation are shown on each tile.',
+        q: 'Why do previews take a moment to appear?',
+        a: 'Every visible thumbnail is rendered on your device with pdf.js, not downloaded from a server. Large documents are capped at 150 previews so the tab stays responsive; page order and saving still cover every page.',
       },
     ],
     related: ['merge', 'split', 'page-numbers'],
@@ -189,14 +202,14 @@ export const TOOLS: Tool[] = [
       'Add clean page numbers to any PDF in your browser. Pick the corner, format, starting number, and size. No uploads, no account, free to use.',
     blurb: 'Add clean, consistent numbering to any PDF. Pick the corner, format, and starting number.',
     intro:
-      'Put a number on every page — bottom center, top right, wherever it belongs. Choose a format and Sheaf stamps it on top of the existing page.',
+      'Put a number on every page — bottom center, top right, wherever it belongs. Choose a format and SheafPDF stamps it on top of the existing page.',
     category: 'edit',
     icon: 'page-numbers',
     keywords: ['add page numbers to pdf', 'pdf page numbering', 'number pdf pages', 'pdf page numbers without upload'],
     steps: [
       {
         title: 'Load one PDF',
-        body: 'Drop the document into the tool. Sheaf reads its page count and shows you the options.',
+        body: 'Drop the document into the tool. SheafPDF reads its page count and shows you the options.',
       },
       {
         title: 'Style the numbering',
@@ -247,7 +260,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Download the marked copy',
-        body: 'Sheaf draws the watermark into a new copy of the PDF. The original file is never modified.',
+        body: 'SheafPDF draws the watermark into a new copy of the PDF. The original file is never modified.',
       },
     ],
     faqs: [
@@ -325,7 +338,7 @@ export const TOOLS: Tool[] = [
     steps: [
       {
         title: 'Load the PDF',
-        body: 'Drop in one document and tell Sheaf which pages you want, or leave the field blank for all of them.',
+        body: 'Drop in one document and tell SheafPDF which pages you want, or leave the field blank for all of them.',
       },
       {
         title: 'Pick a format and resolution',
@@ -361,7 +374,7 @@ export const TOOLS: Tool[] = [
       'Shrink image-heavy PDFs in your browser. Choose a compression level and see the size before and after. Private, free to start, no uploads.',
     blurb: 'Shrink image-heavy scans and slide exports. Choose how much quality to trade.',
     intro:
-      'Reduce the size of scans, photo-heavy reports, and slide exports. Sheaf re-renders each page as a compressed image and rebuilds the PDF locally.',
+      'Reduce the size of scans, photo-heavy reports, and slide exports. SheafPDF re-renders each page as a compressed image and rebuilds the PDF locally.',
     category: 'optimize',
     icon: 'compress',
     keywords: ['compress pdf', 'reduce pdf size', 'shrink pdf without upload', 'pdf compressor private'],
@@ -376,7 +389,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Compare and download',
-        body: 'Sheaf shows the before and after size. If the result is not smaller, keep your original — the tool tells you.',
+        body: 'SheafPDF shows the before and after size. If the result is not smaller, keep your original — the tool tells you.',
       },
     ],
     faqs: [
@@ -386,7 +399,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Why did my file get bigger?',
-        a: 'A PDF that is already optimized may not benefit from re-rendering at the chosen settings. Try a stronger level, or keep the original. Sheaf will tell you when the output is larger.',
+        a: 'A PDF that is already optimized may not benefit from re-rendering at the chosen settings. Try a stronger level, or keep the original. SheafPDF will tell you when the output is larger.',
       },
       {
         q: 'Is compression done on your servers?',
@@ -395,9 +408,412 @@ export const TOOLS: Tool[] = [
     ],
     related: ['merge', 'pdf-to-images', 'organize'],
   },
+  {
+    slug: 'rotate',
+    name: 'Rotate PDF',
+    h1: 'Rotate PDF pages',
+    metaTitle: 'Rotate PDF pages without uploading',
+    metaDescription:
+      'Turn sideways scans and upside-down pages the right way up in your browser. Rotate every page or just a few, then download. No uploads, no account.',
+    blurb: 'Turn a sideways scan or an upside-down page the right way up, in one pass.',
+    intro:
+      'Choose 90° right, 180°, or 90° left. Rotate the whole document or only the pages that saved the wrong way. The PDF is rebuilt locally.',
+    category: 'organize',
+    icon: 'rotate',
+    keywords: ['rotate pdf', 'turn pdf page', 'fix sideways pdf', 'rotate pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document that needs rotating. Page count loads locally.',
+      },
+      {
+        title: 'Pick a rotation',
+        body: 'Rotate every page or enter specific page numbers. Rotation is added to each page’s existing angle.',
+      },
+      {
+        title: 'Download the fixed copy',
+        body: 'A new PDF is saved to your device. Your original file is never changed.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does rotating reduce PDF quality?',
+        a: 'No. Only the page rotation flag is changed. Text and images are not re-encoded.',
+      },
+      {
+        q: 'Can I rotate only one page?',
+        a: 'Yes. Choose “Choose pages” and enter page numbers or ranges such as 2, 5-7. Everything else is left alone.',
+      },
+      {
+        q: 'Will this work on a password-protected PDF?',
+        a: 'Not yet. Remove the password with the app that created it, then rotate the unlocked file.',
+      },
+    ],
+    related: ['organize', 'crop', 'merge'],
+  },
+  {
+    slug: 'extract-pages',
+    name: 'Extract pages',
+    h1: 'Extract pages from a PDF',
+    metaTitle: 'Extract PDF pages into a new file',
+    metaDescription:
+      'Keep only the pages you need from a PDF. Enter page ranges, reorder them, and download a clean new file — all in your browser without uploads.',
+    blurb: 'Keep only the pages that matter and build a clean new PDF, in your chosen order.',
+    intro:
+      'Enter pages or ranges and SheafPDF copies them into a new PDF. Useful for pulling a chapter, an invoice, or a signed page out of a larger file.',
+    category: 'organize',
+    icon: 'extract-pages',
+    keywords: ['extract pdf pages', 'save pdf pages', 'pull pages from pdf', 'extract pages without upload'],
+    steps: [
+      {
+        title: 'Add the source PDF',
+        body: 'Drop in the document you want to take pages from.',
+      },
+      {
+        title: 'List the pages to keep',
+        body: 'Use ranges like 1-3, 7, 10-. The output follows the order you type.',
+      },
+      {
+        title: 'Download the extract',
+        body: 'You get one new PDF with only those pages. Nothing is uploaded or queued.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is extracting the same as splitting?',
+        a: 'Extracting makes one new PDF containing selected pages. Split PDF creates several separate files or a ZIP. Extract is faster when you only need one output.',
+      },
+      {
+        q: 'Can I put the pages in a different order?',
+        a: 'Yes. Write the ranges in the order you want, for example 5-7, 1-2. Duplicate pages are removed automatically.',
+      },
+      {
+        q: 'Does it change page quality?',
+        a: 'No. Pages are copied as-is, including page size and rotation. There is no re-rendering.',
+      },
+    ],
+    related: ['split', 'delete-pages', 'organize'],
+  },
+  {
+    slug: 'delete-pages',
+    name: 'Delete pages',
+    h1: 'Delete pages from a PDF',
+    metaTitle: 'Remove pages from a PDF privately',
+    metaDescription:
+      'Remove blank, duplicate, or unwanted pages from a PDF. Enter page ranges and download a clean copy. Processed entirely in your browser.',
+    blurb: 'Drop blank scans and unwanted pages from a PDF without touching the rest.',
+    intro:
+      'Name the pages to remove and SheafPDF keeps everything else in the original order. A new copy is saved to your device.',
+    category: 'organize',
+    icon: 'delete-pages',
+    keywords: ['delete pdf pages', 'remove pages from pdf', 'delete blank page pdf', 'remove pdf pages without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document. SheafPDF shows its page count right away.',
+      },
+      {
+        title: 'Enter pages to remove',
+        body: 'Use ranges like 2, 5-7. Everything else is preserved in order.',
+      },
+      {
+        title: 'Download the clean copy',
+        body: 'The new PDF excludes those pages. The original stays untouched.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I undo a deletion?',
+        a: 'The original file on your disk is never modified, so keep it until you are happy with the new copy. Inside SheafPDF, simply adjust the page ranges and run it again.',
+      },
+      {
+        q: 'Can I remove every page?',
+        a: 'A PDF needs at least one page. SheafPDF refuses to create an empty document and tells you before processing.',
+      },
+      {
+        q: 'Are bookmarks updated?',
+        a: 'Pages are copied without re-rendering, but bookmarks pointing to removed pages may be dropped. Check the result if navigation matters.',
+      },
+    ],
+    related: ['extract-pages', 'organize', 'split'],
+  },
+  {
+    slug: 'crop',
+    name: 'Crop PDF',
+    h1: 'Crop PDF margins',
+    metaTitle: 'Crop PDF margins without uploading',
+    metaDescription:
+      'Trim scanner borders and excessive white space from every PDF page. Choose margins in mm, inches, or points and download instantly. No uploads.',
+    blurb: 'Trim scanner borders and dead white space so the page is all content.',
+    intro:
+      'Set a margin for each side and SheafPDF applies it to every page. Margins are available in millimetres, inches, or PDF points.',
+    category: 'edit',
+    icon: 'crop',
+    keywords: ['crop pdf', 'trim pdf margins', 'crop pdf without upload', 'remove white border pdf'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document with scanner borders or wide margins.',
+      },
+      {
+        title: 'Set the crop',
+        body: 'Choose a unit, then enter top, right, bottom, and left margins. Presets speed up common trims.',
+      },
+      {
+        title: 'Download the trimmed file',
+        body: 'The page’s visible area is reduced with a CropBox. Content is not re-encoded.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does cropping delete the hidden content?',
+        a: 'No. A CropBox changes the visible page area. Content outside the box still exists in the file. Use Clean PDF if you need to strip metadata, not for redaction.',
+      },
+      {
+        q: 'Will it work on rotated pages?',
+        a: 'Yes. SheafPDF accounts for page rotation so the margin you type is the margin you see.',
+      },
+      {
+        q: 'Can I crop different pages differently?',
+        a: 'This tool applies one margin set to every page, which is what scanner borders usually need. Split the PDF first if pages require different crops.',
+      },
+    ],
+    related: ['rotate', 'clean-pdf', 'organize'],
+  },
+  {
+    slug: 'header-footer',
+    name: 'Header & footer',
+    h1: 'Add a header or footer to a PDF',
+    metaTitle: 'Add headers, footers, and page numbers to a PDF',
+    metaDescription:
+      'Add a document title, date, confidentiality note, and page numbers to every PDF page. Use simple tokens, pick a position, and download privately.',
+    blurb: 'Put a title, date, or page numbering in the margins — with smart tokens.',
+    intro:
+      'Add text to the top or bottom margin of every page. Tokens such as {page}, {pages}, {title}, and {date} fill themselves in.',
+    category: 'edit',
+    icon: 'header-footer',
+    keywords: ['pdf header footer', 'add header to pdf', 'add footer to pdf', 'pdf page numbers footer'],
+    steps: [
+      {
+        title: 'Load one PDF',
+        body: 'Drop in the document and decide whether you need a header, a footer, or both.',
+      },
+      {
+        title: 'Write the text',
+        body: 'Use tokens for page numbers, total pages, the document title, and today’s date. Choose left, center, or right.',
+      },
+      {
+        title: 'Download the marked copy',
+        body: 'Text is drawn as a new layer. Existing page content is untouched.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What tokens are available?',
+        a: '{page} is the current number, {pages} is the total, {title} is the PDF filename, and {date} is today’s date in your browser locale.',
+      },
+      {
+        q: 'Can I start numbering at a different number?',
+        a: 'Yes. Set the starting number in the options. This is useful when the PDF is one chapter of a larger document.',
+      },
+      {
+        q: 'Can I skip the cover page?',
+        a: 'Yes. Turn on “Skip the first page”. The header and footer are omitted from page one and numbering continues on the rest.',
+      },
+    ],
+    related: ['page-numbers', 'watermark', 'clean-pdf'],
+  },
+  {
+    slug: 'sign',
+    name: 'Sign PDF',
+    h1: 'Sign a PDF',
+    metaTitle: 'Sign a PDF in your browser — no upload',
+    metaDescription:
+      'Draw or type a signature and place it on a PDF page. Choose the page, corner, and size. The signature is added locally, with no upload or account.',
+    blurb: 'Draw or type a signature and place it on the page — locally and in seconds.',
+    intro:
+      'Draw with a finger, stylus, or mouse, or type your name. Place the signature on the first, last, or every page, with full control of size and corner.',
+    category: 'edit',
+    icon: 'sign',
+    keywords: ['sign pdf', 'add signature to pdf', 'fill and sign pdf', 'sign pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document that needs a signature.',
+      },
+      {
+        title: 'Make your signature',
+        body: 'Draw inside the box or type your name. Trimmed transparent ink is added to the page, not a screenshot of the whole pad.',
+      },
+      {
+        title: 'Place and download',
+        body: 'Choose the page, corner, width, and margin. Download the signed copy.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is this a legally certified e-signature?',
+        a: 'No. This is a visual signature. It does not include a certificate, identity check, or audit trail. Use a dedicated e-signature service where legal proof of identity is required.',
+      },
+      {
+        q: 'Does my signature get uploaded?',
+        a: 'No. It is drawn on a canvas in your browser and embedded into the PDF with pdf-lib. The document and signature never leave the tab.',
+      },
+      {
+        q: 'Can I sign every page?',
+        a: 'Yes. Choose “Every page”. Most people use the last page or a specific signature line; placement controls let you get close without a visual drag editor.',
+      },
+    ],
+    related: ['header-footer', 'extract-pages', 'clean-pdf'],
+  },
+  {
+    slug: 'clean-pdf',
+    name: 'Clean PDF',
+    h1: 'Remove PDF metadata and hidden extras',
+    metaTitle: 'Clean PDF metadata, annotations, and attachments',
+    metaDescription:
+      'See what hidden data a PDF carries and strip author metadata, annotations, attachments, scripts, and bookmarks. All locally in your browser.',
+    blurb: 'See the author, app, and annotations hiding in a PDF — then strip them.',
+    intro:
+      'Check what the file says about you, then remove metadata, comments, attachments, scripts, and navigation extras before sending it on.',
+    category: 'secure',
+    icon: 'clean-pdf',
+    keywords: ['remove pdf metadata', 'pdf author metadata', 'sanitize pdf', 'clean pdf before sharing'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'SheafPDF shows the title, author, creator app, producer, and annotation count it can see.',
+      },
+      {
+        title: 'Choose what to remove',
+        body: 'Metadata is always removed. Toggle annotations, attachments and scripts, bookmarks, or form fields.',
+      },
+      {
+        title: 'Download the clean copy',
+        body: 'Visible page content stays intact. The new file is written locally.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is this the same as redaction?',
+        a: 'No. Cleaning removes metadata and optional extras. It does not remove text or images from the visible page. A black rectangle drawn over text does not hide the text underneath.',
+      },
+      {
+        q: 'Why remove PDF metadata?',
+        a: 'Author names, company names, software versions, and original file paths can travel with a PDF. Removing them reduces accidental information sharing.',
+      },
+      {
+        q: 'Will removing annotations delete visible content?',
+        a: 'Comment, highlight, and note annotations are removed. Page content, including any text those annotations covered, remains.',
+      },
+    ],
+    related: ['crop', 'watermark', 'sign'],
+  },
+  {
+    slug: 'pdf-to-text',
+    name: 'PDF to text',
+    h1: 'Convert a PDF to text or Markdown',
+    metaTitle: 'PDF to text and Markdown without uploads',
+    metaDescription:
+      'Extract selectable text from a PDF into TXT or Markdown. Choose pages, preview the result, and copy or download. Everything runs in your browser.',
+    blurb: 'Pull clean text or Markdown out of a PDF, with a preview and copy button.',
+    intro:
+      'Extract the text layer into plain text or Markdown. Keep page markers if you need them, preview the result, and copy without downloading.',
+    category: 'convert',
+    icon: 'pdf-to-text',
+    keywords: ['pdf to text', 'pdf to markdown', 'extract text from pdf', 'pdf text converter private'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a PDF with selectable text. Scans need OCR first.',
+      },
+      {
+        title: 'Pick TXT or Markdown',
+        body: 'Choose pages, add page markers if useful, and decide on the output format.',
+      },
+      {
+        title: 'Preview, copy, or download',
+        body: 'The text is read locally with pdf.js. Copy a preview or save the file.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Why is the text empty?',
+        a: 'The PDF is probably a scan. Scanned pages are images without a text layer. SheafPDF does not send your document to a remote OCR service.',
+      },
+      {
+        q: 'Does it preserve columns and tables?',
+        a: 'It groups text by visual lines, but complex columns and tables may not keep their exact structure. Markdown output is intentionally simple.',
+      },
+      {
+        q: 'Can I copy the text without downloading?',
+        a: 'Yes. After extraction, a quick preview appears with a Copy button for the first part of the result. Download the file for everything.',
+      },
+    ],
+    related: ['pdf-to-word', 'pdf-to-images', 'clean-pdf'],
+  },
+  {
+    slug: 'pdf-to-word',
+    name: 'PDF to Word',
+    h1: 'Convert a PDF to an editable Word file',
+    metaTitle: 'PDF to Word converter that runs in your browser',
+    metaDescription:
+      'Turn the text layer of a PDF into an editable .docx. Choose pages and keep page breaks. Text-first, honest about layout, and never uploaded.',
+    blurb: 'Create an editable .docx from a PDF text layer — no upload, no account.',
+    intro:
+      'Build a clean Word document from the PDF’s text layer. Paragraphs and page breaks are preserved; complex layouts and images are not.',
+    category: 'convert',
+    icon: 'pdf-to-word',
+    keywords: ['pdf to word', 'pdf to docx', 'convert pdf to editable word', 'pdf to word without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a text-based PDF. Scans without OCR will not produce editable text.',
+      },
+      {
+        title: 'Choose pages',
+        body: 'Convert the whole document or only the pages you need. Keep page breaks if it helps.',
+      },
+      {
+        title: 'Download the .docx',
+        body: 'Word or Google Docs can open the file. Review formatting before sharing.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will the layout match the PDF exactly?',
+        a: 'No. This is a text-first converter. It preserves reading order, paragraphs, and optional page breaks. Columns, tables, images, and exact fonts may differ. That trade-off keeps the conversion private and instant.',
+      },
+      {
+        q: 'Can it convert scanned PDFs?',
+        a: 'Not without OCR. If there is no text layer, SheafPDF tells you instead of creating an empty document.',
+      },
+      {
+        q: 'Is the .docx editable?',
+        a: 'Yes. It is a real Office Open XML document, not a renamed HTML file. Word, LibreOffice, Pages, and Google Docs can open it.',
+      },
+    ],
+    related: ['pdf-to-text', 'pdf-to-images', 'clean-pdf'],
+  },
 ];
 
+/** Order used on the home page and the top of the tools directory. */
+export const POPULAR_SLUGS = [
+  'merge',
+  'compress',
+  'split',
+  'pdf-to-word',
+  'pdf-to-text',
+  'images-to-pdf',
+  'pdf-to-images',
+  'organize',
+] as const;
+
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(TOOLS.map((tool) => [tool.slug, tool]));
+
+export const POPULAR_TOOLS: Tool[] = POPULAR_SLUGS.map((slug) => TOOL_MAP[slug]).filter(
+  (tool): tool is Tool => Boolean(tool),
+);
 
 export function getTool(slug: string): Tool | undefined {
   return TOOL_MAP[slug];

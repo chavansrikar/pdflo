@@ -1,6 +1,6 @@
 # Security policy
 
-Sheaf processes documents entirely in the browser. There is no upload endpoint and no server-side
+SheafPDF processes documents entirely in the browser. There is no upload endpoint and no server-side
 document storage. The only data the server handles is a license key sent to `/api/license`, which is
 forwarded to Gumroad for verification and is not logged by the application.
 
@@ -10,7 +10,7 @@ Only the latest commit on `main` is supported. There are no maintained release b
 
 ## Reporting a vulnerability
 
-Please email **chavansrikar@gmail.com** with the subject **"Sheaf security"**.
+Please email **chavansrikar@gmail.com** with the subject **"SheafPDF security"**.
 
 Include:
 
@@ -43,8 +43,12 @@ There is no paid bug bounty.
 
 - Documents never enter a `fetch` body, `FormData`, or server storage. If you find a path that sends
   document bytes to a server, that is a critical report.
-- A Pro license is a key in `localStorage`, not an account. Clearing site data removes it locally; the
-  key can be reactivated on another device. There is no server-side device registry to attack.
+- A pass is a key plus a signed, device-bound token in `localStorage`, not an account. Clearing site data
+  removes it locally; the key can be reactivated on another device. There is no server-side device
+  registry or customer database to attack.
+- The signed token uses ECDSA P-256. The private key is server-only; the public key is safe to ship. The
+  token is bound to a random local device ID, so copying it to another browser fails verification.
+- Day Pass expiry is based on Gumroad's sale timestamp, not on a local clock the user can reset.
 - `/api/license` uses best-effort in-memory rate limiting. Distributed abuse resistance is not claimed.
 - The PDF worker is served from the same origin at `/pdf.worker.min.mjs`.
 - The app sets `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a strict referrer policy, and a

@@ -9,10 +9,11 @@ import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
-import { datedName, formatBytes, safeBaseName } from '@/lib/format';
-import { makeZip } from '@/lib/pdf/download';
+import { formatBytes, safeBaseName } from '@/lib/format';
 import { buildSplitGroups, describeSplitGroups, type SplitMode } from '@/lib/pdf/ranges';
 import { splitPdf } from '@/lib/pdf/split';
+
+type PackageMode = 'individual' | 'zip';
 
 export function SplitTool() {
   const single = useSinglePdf();
@@ -20,6 +21,7 @@ export function SplitTool() {
   const [mode, setMode] = useState<SplitMode>('each');
   const [everyN, setEveryN] = useState('2');
   const [ranges, setRanges] = useState('1-');
+  const [packageMode, setPackageMode] = useState<PackageMode>('zip');
 
   const preview = useMemo(() => {
     if (!single.file) return null;
@@ -58,11 +60,20 @@ export function SplitTool() {
 
     await run('split', async () => {
       const outputs = await splitPdf(file, groups);
-      const zip = await makeZip(outputs);
+      const totalBytes = outputs.reduce((sum, output) => sum + output.data.byteLength, 0);
       return {
         name: `${safeBaseName(file.name)}-split.zip`,
-        blob: zip,
-        meta: `${outputs.length} ${outputs.length === 1 ? 'PDF' : 'PDFs'} · ${formatBytes(zip.size)}`,
+        outputs: outputs.map((output) => ({
+          name: output.name,
+          data: output.data,
+          mime: 'application/pdf',
+        })),
+        outputMode: packageMode,
+        meta: `${outputs.length} ${outputs.length === 1 ? 'PDF' : 'PDFs'} · ${formatBytes(totalBytes)}`,
+        note:
+          packageMode === 'zip'
+            ? 'The ZIP is ready when you download. Individual PDFs are also listed below.'
+            : 'Download each PDF separately, or grab them all in one ZIP.',
       };
     });
   }
@@ -95,7 +106,7 @@ export function SplitTool() {
           />
 
           <fieldset className="space-y-3" disabled={busy}>
-            <legend className="text-sm font-medium text-ink">How should Sheaf split it?</legend>
+            <legend className="text-sm font-medium text-ink">How should SheafPDF split it?</legend>
             <SegmentedControl label="Split mode">
               <RadioPill name="split-mode" value="each" checked={mode === 'each'} onChange={(value) => setMode(value as SplitMode)}>
                 Every page
@@ -159,6 +170,30 @@ export function SplitTool() {
               </p>
             ) : null}
           </fieldset>
+
+          <Field label="How should results be packaged?">
+            <SegmentedControl label="Packaging">
+              <RadioPill
+                name="split-package"
+                value="zip"
+                checked={packageMode === 'zip'}
+                onChange={(value) => setPackageMode(value as PackageMode)}
+              >
+                One ZIP archive
+              </RadioPill>
+              <RadioPill
+                name="split-package"
+                value="individual"
+                checked={packageMode === 'individual'}
+                onChange={(value) => setPackageMode(value as PackageMode)}
+              >
+                Individual PDFs
+              </RadioPill>
+            </SegmentedControl>
+            <p className="mt-2 text-xs text-ink-muted">
+              Both options stay available after processing — this only chooses the primary button.
+            </p>
+          </Field>
         </div>
       )}
 

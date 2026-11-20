@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Lock, Mail, ShieldCheck } from 'lucide-react';
 import { Logo } from './Logo';
-import { TOOLS } from '@/lib/tools';
+import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
 import { site } from '@/lib/site';
 
 const LEGAL_LINKS = [
@@ -20,7 +20,7 @@ export function Footer() {
             <Link
               href="/"
               className="inline-block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-              aria-label="Sheaf home"
+              aria-label="SheafPDF home"
             >
               <Logo />
             </Link>
@@ -37,7 +37,7 @@ export function Footer() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Tools</p>
             <ul className="mt-4 space-y-2.5">
-              {TOOLS.slice(0, 5).map((tool) => (
+              {POPULAR_TOOLS.slice(0, 5).map((tool) => (
                 <li key={tool.slug}>
                   <Link
                     href={`/tools/${tool.slug}`}
@@ -49,7 +49,7 @@ export function Footer() {
               ))}
               <li>
                 <Link href="/tools" className="text-sm font-medium text-mint-700 hover:text-mint-800">
-                  All 8 tools →
+                  All {TOOLS.length} tools →
                 </Link>
               </li>
             </ul>
@@ -65,7 +65,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/activate" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
-                  Activate a license
+                  Activate a pass
                 </Link>
               </li>
               <li>
@@ -113,7 +113,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Sheaf. PDF tools that stay on your device.</p>
+          <p>© {year} SheafPDF. PDF tools that stay on your device.</p>
           <p>
             Questions?{' '}
             <a href={`mailto:${site.contactEmail}`} className="underline decoration-line underline-offset-4 hover:text-ink">

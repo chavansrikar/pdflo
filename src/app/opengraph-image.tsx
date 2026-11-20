@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Sheaf — private PDF tools that never upload your files';
+export const alt = 'SheafPDF — private PDF tools that never upload your files';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -62,7 +62,7 @@ export default function OpengraphImage() {
             S
           </div>
           <div style={{ fontSize: 34, fontWeight: 600, color: '#151814', letterSpacing: -1 }}>
-            Sheaf
+            SheafPDF
           </div>
         </div>
 

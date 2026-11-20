@@ -1,4 +1,4 @@
-# Launching Sheaf
+# Launching SheafPDF
 
 This is a distribution plan, not a growth fantasy. A new PDF utility with no audience usually earns
 **$0–$150 in its first month**, even with a good launch. The product is priced and built to be useful
@@ -8,14 +8,14 @@ already have the problem.
 The honest goal for the first 30 days is:
 
 1. 100–500 real tool runs,
-2. 20–50 activated Pro trials or purchases,
+2. 20–50 pass activations or checkout attempts,
 3. 5–20 paying customers,
 4. a list of the three tools people actually use, so you can improve those instead of adding features.
 
 ## Positioning
 
-**One sentence:** Sheaf is a PDF toolkit that runs entirely in your browser — merge, split, organize,
-number, watermark, convert, and compress without uploading your files.
+**One sentence:** SheafPDF is a PDF toolkit that runs entirely in your browser — merge, split, organize,
+sign, clean, convert, and compress without uploading your files.
 
 **Who it is for:** people who handle contracts, invoices, applications, scans, or client documents and do
 not want them sitting on a random PDF website. Freelancers, small offices, students, privacy-conscious
@@ -25,9 +25,9 @@ professionals, and anyone on a locked-down work laptop.
 
 - The privacy claim is architectural, not a policy promise. There is no upload endpoint.
 - No account, no email wall, no watermark on the output.
-- A genuinely usable free plan: 3 tasks a day.
+- A genuinely usable free plan: 3 tasks a day, supported by small clearly marked ads.
 - Fast, focused tools instead of a bloated suite.
-- A one-time lifetime option for people who hate subscriptions.
+- One-time passes for people who hate subscriptions: $2 for a day, $6 for 100 tasks, $24 for 1,000.
 
 **What not to claim:** HIPAA, GDPR certification, "military-grade", "bank-level", "unhackable", "Adobe
 killer", or that files are "deleted from our servers" (they never arrive). Claims like these invite
@@ -37,27 +37,36 @@ scrutiny the product cannot survive.
 
 | Plan | Price | Notes |
 | --- | --- | --- |
-| Free | $0 | 3 tasks/day, all tools, no account. |
-| Pro monthly | $8/month | Gumroad membership. Cancel anytime. |
-| Pro lifetime | $29 launch price | Normally $59. One payment; 14-day refund. |
+| Free | $0 | 3 tasks/day, all tools, no account, small ads. |
+| Day Pass | $2 | Unlimited tasks for 24 hours. No ads, no renewal. |
+| Batch Pack | $6 | 100 tasks, no expiry, no ads. About 6¢ per task. |
+| Studio Pack | $24 | 1,000 tasks, no expiry, no ads, priority support. About 2.4¢ per task. |
 
 Why this structure:
 
-- $29 is an impulse purchase for a professional tool and avoids the "another subscription" objection.
-- The $59 compare-at price is real only if you intend to charge it later. Raise it after the launch
-  cohort, and grandfather early customers. Do not fake a countdown.
-- Monthly exists for people who prefer subscriptions and for future recurring revenue. It will be the
-  minority at launch.
-- Gumroad takes a per-sale fee plus processing. At $29, plan on roughly $3–$4 in fees; net is about $25.
-  Forty lifetime sales is roughly $1,000 gross, not $1,000 profit.
+- It matches the iLovePDF/Sejda mental model but removes the recurring charge. A person with one urgent
+  PDF job can pay $2 without thinking about next month's bill.
+- The Batch Pack is the anchor: 100 tasks for $6 is cheap enough to be an impulse buy and large enough to
+  cover a real project. The Studio Pack exists for freelancers and offices who batch work.
+- Ads keep the free tier alive without punishing casual users. They are placed only on public pages and
+  never inside the processing workspace.
+- Gumroad takes a per-sale fee plus processing. At $6, plan on roughly $1 in fees; at $24, roughly $2–$3.
+  Price accordingly rather than pretending fees do not exist.
+- Do not discount below $4 for the Batch Pack in the first month. Deep discounts attract refunds and make
+  the regular price look fake.
 
-Do not discount below $19 in the first month. A $9 lifetime price attracts refunds and anchor problems.
+**No subscription is promoted.** Legacy monthly/annual/lifetime products still work for customers who
+bought them before the pass model, but new checkout links point only at the three passes.
 
 ## Week 1: make the storefront real
 
-- [ ] Gumroad monthly and lifetime products created, license keys enabled, checkout URLs set.
-- [ ] Real purchase tested end-to-end with a 100%-off code; key activates Pro.
+- [ ] Gumroad Day Pass, Batch Pack, and Studio Pack created, license keys enabled.
+- [ ] Checkout URLs and product IDs set in Vercel.
+- [ ] `LICENSE_SIGNING_PRIVATE_KEY` and `NEXT_PUBLIC_LICENSE_PUBLIC_KEY` generated and set.
+- [ ] Real purchase tested end-to-end with a 100%-off code; key activates the right pass.
+- [ ] Day Pass expiry tested with a backdated sale; Batch credits tested by running 3+ tasks.
 - [ ] Refund tested; the key stops working after Gumroad marks it refunded.
+- [ ] Ads verified: visible on free pages, hidden for pass holders, absent inside tools.
 - [ ] Support email monitored; reply within one business day.
 - [ ] Privacy and terms reviewed by a lawyer for your jurisdiction.
 - [ ] Custom domain connected (optional but recommended).
@@ -75,17 +84,18 @@ Reddit later the same morning, spaced by at least an hour so you can reply thoug
 ### Product Hunt
 
 - **Tagline:** PDF tools that never upload your files.
-- **Description:** Merge, split, organize, number, watermark, convert, and compress PDFs in your browser.
-  No uploads, no account, 3 free tasks a day.
+- **Description:** Merge, split, organize, sign, clean, convert, and compress PDFs in your browser. No
+  uploads, no account, 3 free tasks a day. Need more? $2 for a day or $6 for 100 tasks.
 - **First comment:** explain the architectural choice (pdf-lib + pdf.js, no upload route), the
-  compression trade-off, the pricing, and ask which tool people want next. Include the free plan.
+  compression trade-off, the pass pricing, and ask which tool people want next. Include the free plan and
+  be explicit that there is no subscription.
 - Reply to every comment. Do not ask for upvotes, buy upvotes, or coordinate voting rings.
 
 ### Show HN
 
-- **Title:** Show HN: Sheaf – PDF tools that run entirely in your browser
+- **Title:** Show HN: SheafPDF – PDF tools that run entirely in your browser
 - **Body:** short, technical, and honest. Mention the client-side design, the limits, what is not built
-  (OCR, signing), the free plan, and the lifetime price. Link the site, not a landing-page wrapper.
+  (OCR, redaction), the free plan, and the one-time passes. Link the site, not a landing-page wrapper.
 - Expect skepticism about the privacy claim. Answer with the architecture, not marketing copy.
 
 ### Reddit
@@ -94,7 +104,7 @@ Post only where self-promotion is allowed and read each community's rules first.
 
 - r/SideProject: "I built a PDF toolkit that never uploads your files" — include what you learned.
 - r/privacy: focus on the no-upload architecture and the lack of accounts; disclose that it is your
-  product and that Pro exists.
+  product and that passes exist.
 - r/productivity or r/freelance: lead with the workflow ("merge client PDFs without uploading them"),
   not the price.
 - r/InternetIsBeautiful: only if the site genuinely fits; many utility posts are removed.
@@ -105,24 +115,28 @@ Post only where self-promotion is allowed and read each community's rules first.
 
 Free listings only: AlternativeTo, SaaSHub, Uneed, Tiny Startups, Indie Hackers products, MicroSaaS
 directories, privacy tool lists that accept submissions. Skip paid "launch packages"; they rarely pay
-back for a $29 product.
+back for a $6 product.
 
 ### Build in public
 
 Post the demo GIF on X/LinkedIn/Bluesky with a concrete workflow, not a generic "excited to launch".
-Example: "Merging 12 client PDFs used to mean uploading them to a random site. I built Sheaf so it happens
-in the tab. Free, 3 tasks a day." Include one screenshot, the link, and a reply with the technical detail.
+Example: "Merging 12 client PDFs used to mean uploading them to a random site. I built SheafPDF so it
+happens in the tab. Free, 3 tasks a day, and a $2 day pass if you have a pile of them." Include one
+screenshot, the link, and a reply with the technical detail.
 
 ## Weeks 2–4: search and repetition
 
 Launch traffic decays in 48–72 hours. Search traffic is the only channel that compounds for a utility.
 
-The site already has one page per tool with FAQs and related links. Improve them based on real queries:
+The site already has one page per tool with FAQs, advanced moves, alternatives, and related links.
+Improve them based on real queries:
 
 - "merge PDF without uploading"
 - "split PDF offline"
 - "add page numbers to PDF without Adobe"
 - "watermark PDF free no upload"
+- "sign PDF without account"
+- "clean PDF metadata"
 - "JPG to PDF no email"
 - "PDF to JPG 150 dpi"
 - "compress scanned PDF on Chromebook"
@@ -137,7 +151,7 @@ Other repeatable channels:
 - Answer real questions in PDF, freelancing, and privacy communities. Link only when the tool is the
   answer; disclose that you built it.
 - Offer a free team demo to one small law/accounting office per week. Do not claim compliance.
-- Add Sheaf to your email signature and every relevant profile.
+- Add SheafPDF to your email signature and every relevant profile.
 - Ask every paying customer which document workflow brought them in. Build the next tool for that, not
   for a feature list.
 
@@ -149,34 +163,44 @@ Other repeatable channels:
 2. Open Organize, delete a page and rotate another, save.
 3. Open Compress, show the "this file is already efficient" message, and explain the rasterizing
    trade-off. Honesty is the differentiator.
+4. Optional: open a pass and show that ads disappear and the task counter changes.
 
 ### Short description (directories)
 
-> Sheaf is a private PDF toolkit that runs entirely in your browser. Merge, split, organize, number,
-> watermark, convert, and compress PDFs without uploading them. No account, no file storage, 3 free tasks
-> per day. Pro is $8/month or $29 lifetime at launch.
+> SheafPDF is a private PDF toolkit that runs entirely in your browser. Merge, split, organize, sign,
+> clean, convert, and compress PDFs without uploading them. No account, no file storage, 3 free tasks per
+> day. Need more? A $2 Day Pass or a $6 pack of 100 tasks. One payment, no subscription.
 
 ### Support macros
 
-**"Activation says the license server is unavailable."**
+**"Activation says the pass server is unavailable."**
 > Thanks for the key. Gumroad's verification API occasionally rate-limits. Wait two minutes, then try
 > once more on /activate. If it still fails, reply with the error text (not the key) and I will check the
 > product configuration.
 
+**"My Day Pass says it expired immediately."**
+> Day Passes run for 24 hours from the Gumroad purchase time, not from first use. If you bought it more
+> than a day ago, that is expected. A Batch Pack gives you 100 tasks with no expiry if you need more time.
+
+**"How do I know how many tasks I have left?"**
+> The header and the activation page show your remaining pass tasks. Each completed output uses one task;
+> failed runs are refunded automatically. Batch and Studio tasks do not expire.
+
 **"The compressed file is larger."**
-> That can happen with text-heavy or vector PDFs. Sheaf rebuilds each page as a JPEG to shrink scans and
+> That can happen with text-heavy or vector PDFs. SheafPDF rebuilds each page as a JPEG to shrink scans and
 > photos; rebuilding clean vector pages usually makes them bigger. The result panel warns you when that
 > happens. Keep the original for searchable text.
 
 **"Can I get a refund?"**
-> Yes — the lifetime license has a 14-day refund window. Reply with the Gumroad receipt email and I will
-> process it. No interrogation.
+> Yes — passes have a 14-day refund window. Reply with the Gumroad receipt email and I will process it.
+> No interrogation.
 
 **"Does this work with confidential client documents?"**
 > The document never leaves your browser. There is no upload route in the application; processing uses
 > your device's memory and CPU. The only network request during normal use is loading the page itself.
-> Activation sends only the license key to verify it with Gumroad. That said, Sheaf is not certified
-> HIPAA or SOC 2, so check your own obligations before using it for regulated data.
+> Activation sends only the pass key and a random device ID to verify the key with Gumroad. That said,
+> SheafPDF is not certified HIPAA or SOC 2, so check your own obligations before using it for regulated
+> data.
 
 ## Metrics to watch
 
@@ -191,17 +215,18 @@ No file names or contents are sent.
 | Upgrade dialog views | Are people hitting the free limit? | 20–35% of active users |
 | Checkout click → purchase | Is the price/checkout working? | 5–15% |
 | Refund rate | Is the promise honest? | under 5% |
+| Day Pass → Batch Pack upgrade | Does the short pass lead to a bigger pack? | 5–15% |
 
 Do not optimize conversion before the success rate is solid. A refund is more expensive than a slow
 checkout.
 
 ## Realistic revenue scenarios
 
-| Month | Scenario | Lifetime sales | Monthly subscribers | Gross |
-| --- | --- | --- | --- | --- |
-| 1 | Quiet launch, no audience | 3–10 | 0–2 | $87–$306 |
-| 2 | Search pages indexed, repeat posts | 8–20 | 2–5 | $248–$620 |
-| 3 | One post or directory hits | 15–40 | 5–12 | $475–$1,256 |
+| Month | Scenario | Day Passes | Batch Packs | Studio Packs | Gross |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Quiet launch, no audience | 5–15 | 3–8 | 0–2 | $28–$126 |
+| 2 | Search pages indexed, repeat posts | 10–30 | 8–20 | 1–4 | $92–$276 |
+| 3 | One post or directory hits | 20–60 | 15–40 | 3–10 | $202–$600 |
 
 These are gross, before Gumroad fees and before your time. Most launches land at the low end. If the
 numbers are lower, the fix is distribution and a sharper niche, not a new feature.
@@ -212,16 +237,17 @@ Build only what customers ask for repeatedly:
 
 1. Better compression for scans (the current rasterizer is honest but blunt).
 2. Batch page numbering and watermarking across multiple files.
-3. PDF → Word or PDF → text, if users ask; this needs a different technical approach.
-4. OCR, e-signature, and redaction are separate products with real compliance weight. Do not bolt them on
-   as marketing checkboxes.
-5. A desktop wrapper only if offline use becomes a repeated request; the web app already works offline
+3. OCR and redaction are separate products with real compliance weight. Do not bolt them on as marketing
+   checkboxes.
+4. A desktop wrapper only if offline use becomes a repeated request; the web app already works offline
    after load in many cases.
 
 ## Guardrails
 
 - No fake reviews, fake scarcity, or astroturfing. They are easy to detect and impossible to unwind.
-- Honor the 14-day refund without argument; the goodwill is worth more than $29.
+- Honor the 14-day refund without argument; the goodwill is worth more than a single sale.
 - Keep the free plan useful. A crippled free tier kills word of mouth for a utility.
 - Never add an upload route without changing the privacy page, terms, architecture, and claims together.
+- Do not let ads become the product. If an ad placement makes the tool slower or less trustworthy, remove
+  it.
 - Have the legal pages reviewed before scaling paid traffic. "It is just a PDF tool" is not legal advice.
