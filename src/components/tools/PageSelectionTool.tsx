@@ -5,13 +5,14 @@ import { FileStack, Trash2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
 import { Alert, Card, Field, Input } from '@/components/ui';
+import { PageThumbnailPicker } from '@/components/tools/PageThumbnailPicker';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
-import { parsePageRanges, rangesToPageIndices } from '@/lib/pdf/ranges';
+import { formatPageIndices, parsePageRanges, rangesToPageIndices } from '@/lib/pdf/ranges';
 import { deletePdfPages, extractPdfPages } from '@/lib/pdf/transform';
 
 function PageSelectionTool({ mode }: { mode: 'extract' | 'delete' }) {
@@ -22,8 +23,16 @@ function PageSelectionTool({ mode }: { mode: 'extract' | 'delete' }) {
 
   const selection = useMemo(() => {
     if (!single.file) return null;
+    const trimmed = pageInput.trim();
+    if (!trimmed) {
+      return {
+        pages: [] as number[],
+        kept: mode === 'extract' ? 0 : single.file.pages,
+        error: null as string | null,
+      };
+    }
     try {
-      const pages = rangesToPageIndices(parsePageRanges(pageInput, single.file.pages));
+      const pages = rangesToPageIndices(parsePageRanges(trimmed, single.file.pages));
       return {
         pages,
         kept: mode === 'extract' ? pages.length : single.file.pages - pages.length,
@@ -49,6 +58,25 @@ function PageSelectionTool({ mode }: { mode: 'extract' | 'delete' }) {
   function startOver() {
     reset();
     single.clear();
+  }
+
+  function togglePage(index: number) {
+    const current = selection?.pages ?? [];
+    const next = current.includes(index)
+      ? current.filter((page) => page !== index)
+      : [...current, index];
+    setPageInput(formatPageIndices(next));
+  }
+
+  function selectAllPages() {
+    if (!single.file) return;
+    setPageInput(
+      formatPageIndices(Array.from({ length: single.file.pages }, (_, index) => index)),
+    );
+  }
+
+  function clearPages() {
+    setPageInput('');
   }
 
   async function apply() {
@@ -105,8 +133,8 @@ function PageSelectionTool({ mode }: { mode: 'extract' | 'delete' }) {
             htmlFor={`${mode}-pages`}
             hint={
               mode === 'extract'
-                ? 'Use ranges like 1-3, 7, 10-. The output follows this order.'
-                : 'Use ranges like 2, 5-7. Everything else is kept in the original order.'
+                ? 'Use ranges like 1-3, 7, 10- — or click thumbnails below. The output follows this order.'
+                : 'Use ranges like 2, 5-7 — or click thumbnails below. Everything else is kept in the original order.'
             }
           >
             <Input
@@ -124,10 +152,26 @@ function PageSelectionTool({ mode }: { mode: 'extract' | 'delete' }) {
             <Alert tone="warning">{selection.error}</Alert>
           ) : selection ? (
             <p className="text-xs text-ink-muted">
-              {mode === 'extract'
-                ? `${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'} selected. The new PDF will have ${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'}.`
-                : `${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'} will be removed. ${selection.kept} ${selection.kept === 1 ? 'page' : 'pages'} will remain.`}
+              {selection.pages.length === 0
+                ? mode === 'extract'
+                  ? 'No pages selected yet. Click a page below or type a range.'
+                  : 'No pages selected. Every page will be kept.'
+                : mode === 'extract'
+                  ? `${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'} selected. The new PDF will have ${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'}.`
+                  : `${selection.pages.length} ${selection.pages.length === 1 ? 'page' : 'pages'} will be removed. ${selection.kept} ${selection.kept === 1 ? 'page' : 'pages'} will remain.`}
             </p>
+          ) : null}
+
+          {single.file ? (
+            <PageThumbnailPicker
+              input={single.file}
+              totalPages={single.file.pages}
+              selected={selection?.pages ?? []}
+              onToggle={togglePage}
+              onSelectAll={selectAllPages}
+              onClear={clearPages}
+              disabled={busy}
+            />
           ) : null}
 
           {mode === 'delete' && selection && selection.kept === 0 && !selection.error ? (

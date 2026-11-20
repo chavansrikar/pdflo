@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSplitGroups,
   describeSplitGroups,
+  formatPageIndices,
   parsePageRanges,
   rangesToPageIndices,
 } from '@/lib/pdf/ranges';
@@ -46,6 +47,27 @@ describe('rangesToPageIndices', () => {
         { start: 1, end: 3 },
       ]),
     ).toEqual([2, 3, 0, 1]);
+  });
+});
+
+describe('formatPageIndices', () => {
+  it('collapses consecutive runs into ranges', () => {
+    expect(formatPageIndices([0, 1, 2, 4, 7, 8, 9])).toBe('1-3, 5, 8-10');
+  });
+
+  it('keeps a single page as a bare number and an empty list as empty', () => {
+    expect(formatPageIndices([3])).toBe('4');
+    expect(formatPageIndices([])).toBe('');
+  });
+
+  it('preserves a custom order instead of sorting', () => {
+    expect(formatPageIndices([4, 0, 1])).toBe('5, 1-2');
+  });
+
+  it('round-trips through the range parser', () => {
+    const indices = [0, 1, 2, 5, 8, 9];
+    const formatted = formatPageIndices(indices);
+    expect(rangesToPageIndices(parsePageRanges(formatted, 10))).toEqual(indices);
   });
 });
 
