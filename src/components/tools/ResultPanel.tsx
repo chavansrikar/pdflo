@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Download, FileArchive, FileText, RotateCcw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui';
+import { PdfThumbnail } from '@/components/tools/PdfThumbnail';
 import { track } from '@/lib/analytics';
 import { formatBytes } from '@/lib/format';
 import { downloadBlob, makeZip } from '@/lib/pdf/download';
@@ -19,6 +20,12 @@ type DisplayFile = {
 function isImage(mime: string, name: string): boolean {
   return /^image\//.test(mime) || /\.(png|jpe?g|webp)$/i.test(name);
 }
+
+function isPdf(mime: string, name: string): boolean {
+  return mime === 'application/pdf' || /\.pdf$/i.test(name);
+}
+
+const PDF_PREVIEW_LIMIT = 12;
 
 export function ResultPanel({
   result,
@@ -92,6 +99,7 @@ export function ResultPanel({
   const firstFile = files[0];
   const preferZip = multiple && result.outputMode === 'zip';
   const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+  const pdfCount = files.filter((file) => isPdf(file.mime, file.name)).length;
 
   function downloadOne(file: DisplayFile) {
     downloadBlob(file.blob, file.name);
@@ -196,10 +204,20 @@ export function ResultPanel({
                 </ul>
               ) : (
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-                  {files.map((file) => (
+                  {files.map((file, index) => (
                     <li key={file.name} className="flex items-center gap-3 px-3 py-2.5">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
-                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint-50 text-mint-700">
+                        {isPdf(file.mime, file.name) && index < PDF_PREVIEW_LIMIT ? (
+                          <PdfThumbnail
+                            data={file.data ?? file.blob}
+                            alt={`First page of ${file.name}`}
+                            width={80}
+                            className="h-full w-full object-cover"
+                            fallbackClassName="h-full w-full"
+                          />
+                        ) : (
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                        )}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-medium text-ink">{file.name}</span>
@@ -216,14 +234,38 @@ export function ResultPanel({
                   ))}
                 </ul>
               )}
+              {pdfCount > PDF_PREVIEW_LIMIT ? (
+                <p className="text-[10px] text-ink-muted">
+                  Previews are shown for the first {PDF_PREVIEW_LIMIT} PDFs. Every file still downloads
+                  individually or as a ZIP.
+                </p>
+              ) : null}
             </div>
           ) : (
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button type="button" variant="secondary" onClick={() => downloadOne(firstFile!)}>
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download result
-              </Button>
-            </div>
+            <>
+              {isPdf(firstFile!.mime, firstFile!.name) ? (
+                <div className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
+                  <div className="flex items-center justify-center bg-paper/60 p-3">
+                    <PdfThumbnail
+                      data={firstFile!.data ?? firstFile!.blob}
+                      alt={`First page of ${firstFile!.name}`}
+                      width={260}
+                      className="max-h-64 w-auto rounded-md object-contain shadow-sm"
+                      fallbackClassName="h-40 w-32 rounded-md"
+                    />
+                  </div>
+                  <p className="border-t border-line px-3 py-2 text-[10px] text-ink-muted">
+                    First page preview · download to see every page
+                  </p>
+                </div>
+              ) : null}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button type="button" variant="secondary" onClick={() => downloadOne(firstFile!)}>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download result
+                </Button>
+              </div>
+            </>
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
