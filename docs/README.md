@@ -1,0 +1,37 @@
+# SheafPDF feature documentation
+
+This folder documents individual product features: what they do, why they exist, how they are built, how
+they behave on different screen sizes, which tools they use, and where the code lives.
+
+## Index
+
+| Feature | Branch | Doc |
+| --- | --- | --- |
+| Openable Organize page cards | `feature/organize-page-preview` | [organize-page-preview.md](features/organize-page-preview.md) |
+
+## How features are shipped
+
+1. One branch per feature: `feature/<short-name>`.
+2. The feature is implemented with the existing design system, not a parallel one.
+3. Typecheck, tests, and a production build must pass before commit.
+4. The feature gets a document in `docs/features/` covering behavior and trade-offs.
+5. Merge to `main` only after the checks pass; Vercel deploys `main` automatically.
+
+## Verification commands
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+## Design rules
+
+- **Local first:** document bytes never enter a `fetch` body, `FormData`, or server storage.
+- **Mobile first:** every interactive control must be usable with a thumb; hover-only affordances are
+  decoration, never the only way to do something.
+- **Honest states:** loading, empty, removed, and error states are visible and explain what happened.
+- **No dead ends:** if a feature cannot run, the UI says why and offers the next step.
+- **Consistent surfaces:** use `Card`, `Button`, `IconButton`, `Alert`, and the existing color tokens.
+- **Accessible by default:** real buttons, labels, focus rings, keyboard paths, and `aria-live` status
+  text.
