@@ -6,6 +6,7 @@ import { CropTool } from '@/components/tools/CropTool';
 import { HeaderFooterTool } from '@/components/tools/HeaderFooterTool';
 import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
 import { MergeTool } from '@/components/tools/MergeTool';
+import { NUpTool } from '@/components/tools/NUpTool';
 import { OrganizeTool } from '@/components/tools/OrganizeTool';
 import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
 import { DeletePagesTool, ExtractPagesTool } from '@/components/tools/PageSelectionTool';
@@ -44,6 +45,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'clean-pdf': SanitizeTool,
   'pdf-to-text': PdfToTextTool,
   'pdf-to-word': PdfToWordTool,
+  'n-up': NUpTool,
 };
 
 export const dynamicParams = false;
