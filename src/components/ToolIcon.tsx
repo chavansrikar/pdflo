@@ -12,6 +12,7 @@ import {
   Minimize2,
   PanelTop,
   RotateCw,
+  Scaling,
   Scissors,
   ShieldCheck,
   Signature,
@@ -42,6 +43,7 @@ const ICONS: Record<ToolIconName, LucideIcon> = {
   'pdf-to-word': FileType2,
   'n-up': Grid2X2,
   metadata: Tags,
+  'page-size': Scaling,
 };
 
 export function ToolIcon({

@@ -14,6 +14,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Full PDF output inspector | `feature/output-inspector` | [output-inspector.md](features/output-inspector.md) |
 | N-up PDF (multiple pages per sheet) | `feature/n-up-pdf` | [n-up-pdf.md](features/n-up-pdf.md) |
 | PDF metadata editor | `feature/metadata-editor` | [metadata-editor.md](features/metadata-editor.md) |
+| Page size / resize PDF | `feature/page-size` | [page-size.md](features/page-size.md) |
 
 ## How features are shipped
 

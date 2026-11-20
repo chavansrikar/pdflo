@@ -1,4 +1,4 @@
-import { PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { loadPdf } from './io';
 
@@ -109,6 +109,29 @@ export async function writePdfMetadata(
   document.catalog.delete(PDFName.of('Metadata'));
 
   return document.save({ useObjectStreams: true });
+}
+
+/**
+ * Copies the readable Info fields and dates from one document to another. Used
+ * by layout tools that rebuild pages but should not invent new authorship.
+ */
+export function copyPdfMetadata(source: PDFDocument, target: PDFDocument): void {
+  const title = safeString(() => source.getTitle());
+  if (title) target.setTitle(title);
+  const author = safeString(() => source.getAuthor());
+  if (author) target.setAuthor(author);
+  const subject = safeString(() => source.getSubject());
+  if (subject) target.setSubject(subject);
+  const keywords = safeString(() => source.getKeywords());
+  if (keywords) target.setKeywords([keywords]);
+  const creator = safeString(() => source.getCreator());
+  if (creator) target.setCreator(creator);
+  const producer = safeString(() => source.getProducer());
+  if (producer) target.setProducer(producer);
+  const created = safeDate(() => source.getCreationDate());
+  if (created) target.setCreationDate(created);
+  const modified = safeDate(() => source.getModificationDate());
+  if (modified) target.setModificationDate(modified);
 }
 
 /** True when the fields differ from the values read from the source PDF. */

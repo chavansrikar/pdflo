@@ -423,6 +423,31 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Printer driver', note: 'Most desktop print dialogs offer “pages per sheet”. Use this tool when you need a saved PDF or a phone-friendly workflow.' },
     ],
   },
+  'page-size': {
+    advanced: [
+      {
+        title: 'Fit is the safe default',
+        body: 'Fit keeps proportions and centers the page inside the margin. Stretch fills the target exactly, which is useful for fixed-size forms but visibly distorts photos and wide tables.',
+      },
+      {
+        title: 'Match the first page for mixed documents',
+        body: 'If a scan mixes A4 and Letter, “Match first page” makes every page follow the first one. It is the least surprising choice when the original size is already correct for the destination.',
+      },
+      {
+        title: 'Leave room for the printer',
+        body: 'Most printers cannot print to the physical edge. A 12–24 pt margin avoids clipped headers and footers without wasting much space.',
+      },
+      {
+        title: 'Resize before N-up or booklets',
+        body: 'A consistent source size makes the grid cells and handout previews predictable. Resize first, then use N-up or Organize for the final layout.',
+      },
+    ],
+    alternatives: [
+      { name: 'Crop PDF', note: 'Trim scanner borders instead of scaling the whole page.', href: '/tools/crop' },
+      { name: 'N-up PDF', note: 'Put several pages on one printed sheet after resizing.', href: '/tools/n-up' },
+      { name: 'Printer dialog', note: 'A desktop print dialog can scale to paper size for a one-off print, but it does not save a resized PDF.' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

@@ -3,6 +3,7 @@ import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
+import { placePageInBox, type PagePlacement, type PlacementBox } from './placement';
 
 export const N_UP_PRESETS = [2, 4, 6, 9] as const;
 export type NUpPreset = (typeof N_UP_PRESETS)[number];
@@ -23,24 +24,9 @@ export type GridLayout = {
   rows: number;
 };
 
-export type NUpCell = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+export type NUpCell = PlacementBox;
 
-export type NUpPlacement = {
-  /** Draw anchor passed to pdf-lib. */
-  x: number;
-  y: number;
-  /** Draw size before rotation. */
-  width: number;
-  height: number;
-  rotation: 0 | 90 | 180 | 270;
-  /** Visible bounding box after rotation, used for borders. */
-  box: NUpCell;
-};
+export type NUpPlacement = PagePlacement;
 
 const PORTRAIT_GRIDS: Record<NUpPreset, GridLayout> = {
   2: { columns: 1, rows: 2 },
@@ -125,16 +111,9 @@ export function buildCells({
   return cells;
 }
 
-function normalizeRotation(value: number): 0 | 90 | 180 | 270 {
-  const normalized = ((Math.round(value / 90) * 90) % 360 + 360) % 360;
-  return normalized as 0 | 90 | 180 | 270;
-}
-
 /**
  * Fits a source page inside a cell, preserving aspect ratio, and returns the
- * anchor pdf-lib needs when the page has a non-zero rotation. Rotating a page
- * with pdf-lib happens around the draw anchor, so the anchor shifts to keep the
- * visible box inside the cell.
+ * anchor pdf-lib needs when the page has a non-zero rotation.
  */
 export function placePageInCell({
   cell,
@@ -149,57 +128,14 @@ export function placePageInCell({
   rotation?: number;
   padding?: number;
 }): NUpPlacement {
-  const angle = normalizeRotation(rotation);
-  const swapped = angle === 90 || angle === 270;
-  const displayWidth = Math.max(1, swapped ? sourceHeight : sourceWidth);
-  const displayHeight = Math.max(1, swapped ? sourceWidth : sourceHeight);
-  const availableWidth = Math.max(1, cell.width - padding * 2);
-  const availableHeight = Math.max(1, cell.height - padding * 2);
-  const scale = Math.min(availableWidth / displayWidth, availableHeight / displayHeight);
-  const boxWidth = displayWidth * scale;
-  const boxHeight = displayHeight * scale;
-  const offsetX = cell.x + (cell.width - boxWidth) / 2;
-  const offsetY = cell.y + (cell.height - boxHeight) / 2;
-  const box = { x: offsetX, y: offsetY, width: boxWidth, height: boxHeight };
-
-  switch (angle) {
-    case 90:
-      return {
-        x: offsetX + boxWidth,
-        y: offsetY,
-        width: boxHeight,
-        height: boxWidth,
-        rotation: 90,
-        box,
-      };
-    case 180:
-      return {
-        x: offsetX + boxWidth,
-        y: offsetY + boxHeight,
-        width: boxWidth,
-        height: boxHeight,
-        rotation: 180,
-        box,
-      };
-    case 270:
-      return {
-        x: offsetX,
-        y: offsetY + boxHeight,
-        width: boxHeight,
-        height: boxWidth,
-        rotation: 270,
-        box,
-      };
-    default:
-      return {
-        x: offsetX,
-        y: offsetY,
-        width: boxWidth,
-        height: boxHeight,
-        rotation: 0,
-        box,
-      };
-  }
+  return placePageInBox({
+    box: cell,
+    sourceWidth,
+    sourceHeight,
+    rotation,
+    padding,
+    mode: 'fit',
+  });
 }
 
 /**
@@ -237,6 +173,8 @@ export async function nUpPdf(input: PdfInput, options: NUpOptions): Promise<Uint
       if (sourceIndex >= pageCount) break;
 
       const sourcePage = source.getPage(sourceIndex);
+      // Blank pages have no content stream to embed; leave the cell empty.
+      if (!sourcePage.node.Contents()) continue;
       const crop = sourcePage.getCropBox();
       const embedded = await output.embedPage(sourcePage, {
         left: crop.x,

@@ -19,7 +19,8 @@ export type ToolIconName =
   | 'pdf-to-text'
   | 'pdf-to-word'
   | 'n-up'
-  | 'metadata';
+  | 'metadata'
+  | 'page-size';
 
 export type Faq = {
   q: string;
@@ -904,6 +905,60 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ['organize', 'rotate', 'crop'],
+  },
+  {
+    slug: 'page-size',
+    name: 'Page Size',
+    h1: 'Change PDF page size to A4, Letter, or Legal',
+    metaTitle: 'Resize PDF pages to A4, Letter, or Legal — free and local',
+    metaDescription:
+      'Give every PDF page the same size for printing or submission. Choose A4, Letter, Legal, A3, A5, or match the first page, with fit or stretch scaling. Runs in your browser.',
+    blurb: 'Give every page the same size for printing, forms, or a document portal.',
+    intro:
+      'Pick a target paper size and scale the content to fit. SheafPDF rebuilds the PDF on your device and keeps text selectable.',
+    category: 'organize',
+    icon: 'page-size',
+    keywords: [
+      'change pdf page size',
+      'resize pdf',
+      'pdf to a4',
+      'pdf to letter',
+      'scale pdf pages',
+      'fit pdf to page',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a file with mixed page sizes or a size that does not match your printer.',
+      },
+      {
+        title: 'Choose the target',
+        body: 'Pick A4, Letter, Legal, A3, A5, or match the first page. Choose orientation, scaling, and margin.',
+      },
+      {
+        title: 'Save the resized PDF',
+        body: 'Inspect the result, then download a copy. The original file is unchanged.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does resizing change the text?',
+        a: 'No. Pages are embedded as vector content and scaled, so text stays selectable and searchable. Stretch mode can distort the proportions of images and text.',
+      },
+      {
+        q: 'What is the difference between Fit and Stretch?',
+        a: 'Fit keeps the source proportions and centers the page inside the margins. Stretch fills the target page exactly, which can make a portrait page look wide or a landscape page look tall.',
+      },
+      {
+        q: 'Can I resize only some pages?',
+        a: 'Not in one run. Extract the pages you want to resize, process them, then merge them back with the untouched pages.',
+      },
+      {
+        q: 'Is the file uploaded?',
+        a: 'No. The PDF is rebuilt with pdf-lib inside your browser tab. There is no upload endpoint.',
+      },
+    ],
+    related: ['crop', 'n-up', 'rotate'],
   },
 ];
 
