@@ -5,6 +5,7 @@ import {
   FileStack,
   FileText,
   FileType2,
+  Grid2X2,
   Hash,
   Images,
   LayoutGrid,
@@ -38,6 +39,7 @@ const ICONS: Record<ToolIconName, LucideIcon> = {
   'clean-pdf': ShieldCheck,
   'pdf-to-text': FileText,
   'pdf-to-word': FileType2,
+  'n-up': Grid2X2,
 };
 
 export function ToolIcon({

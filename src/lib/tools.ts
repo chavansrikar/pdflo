@@ -17,7 +17,8 @@ export type ToolIconName =
   | 'header-footer'
   | 'clean-pdf'
   | 'pdf-to-text'
-  | 'pdf-to-word';
+  | 'pdf-to-word'
+  | 'n-up';
 
 export type Faq = {
   q: string;
@@ -794,6 +795,60 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ['pdf-to-text', 'pdf-to-images', 'clean-pdf'],
+  },
+  {
+    slug: 'n-up',
+    name: 'N-up PDF',
+    h1: 'Print multiple PDF pages per sheet',
+    metaTitle: 'N-up PDF: 2, 4, 6, or 9 pages per sheet',
+    metaDescription:
+      'Combine multiple PDF pages onto one sheet for handouts and printing. Choose 2, 4, 6, or 9-up, A4 or Letter, orientation, margins, and borders. Runs locally in your browser.',
+    blurb: 'Turn a long PDF into compact handouts with 2, 4, 6, or 9 pages per sheet.',
+    intro:
+      'Choose a grid, paper size, and margin. SheafPDF builds a new print-ready PDF on your device — the original file is untouched.',
+    category: 'organize',
+    icon: 'n-up',
+    keywords: [
+      'n-up pdf',
+      'multiple pages per sheet',
+      'pdf handout',
+      'print 2 pages per sheet',
+      'pdf 4 up',
+      'pdf n-up without upload',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document you want to print more compactly.',
+      },
+      {
+        title: 'Pick the layout',
+        body: 'Choose pages per sheet, paper size, orientation, margin, and whether to draw borders.',
+      },
+      {
+        title: 'Download the sheets',
+        body: 'Inspect the result, then print it or save it for later.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does N-up change the page order?',
+        a: 'No. Pages are placed left to right, top to bottom in their original order. Use Organize first if you need to reorder or rotate pages.',
+      },
+      {
+        q: 'Will links, forms, or comments survive?',
+        a: 'Pages are embedded as visual content. Links, form fields, comments, and digital signatures may not carry over. The visible page content is preserved.',
+      },
+      {
+        q: 'What paper sizes are supported?',
+        a: 'A4, US Letter, or the first page’s dimensions. Portrait and landscape orientations are available for each.',
+      },
+      {
+        q: 'Is the file uploaded?',
+        a: 'No. The new PDF is built with pdf-lib inside your browser tab. There is no upload endpoint.',
+      },
+    ],
+    related: ['organize', 'rotate', 'crop'],
   },
 ];
 

@@ -373,6 +373,31 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Desktop converter', note: 'Adobe Acrobat or LibreOffice can attempt layout-preserving conversion, usually with a larger install.' },
     ],
   },
+  'n-up': {
+    advanced: [
+      {
+        title: 'Choose the grid for the reading distance',
+        body: '2-up is comfortable for handouts and contracts. 4-up suits lecture notes and reference sheets. 6-up and 9-up are best for checklists you will read up close, not for dense body text.',
+      },
+      {
+        title: 'Portrait and landscape change the grid',
+        body: 'Portrait 2-up stacks pages vertically; landscape 2-up places them side by side. The sheet preview shows the exact arrangement before you run it.',
+      },
+      {
+        title: 'Fix order and rotation first',
+        body: 'N-up preserves the document’s page order and page rotation. Use Organize or Rotate first if pages are out of order or sideways; the layout will then be print-ready in one pass.',
+      },
+      {
+        title: 'Embedded, not screenshotted',
+        body: 'Pages are embedded as PDF content, so text stays sharp and the output is usually much smaller than a JPG-based handout. Links and form fields still do not carry over.',
+      },
+    ],
+    alternatives: [
+      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages before building the handout.', href: '/tools/organize' },
+      { name: 'Rotate PDF', note: 'Fix sideways scans in one pass when the order is already correct.', href: '/tools/rotate' },
+      { name: 'Printer driver', note: 'Most desktop print dialogs offer “pages per sheet”. Use this tool when you need a saved PDF or a phone-friendly workflow.' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {
