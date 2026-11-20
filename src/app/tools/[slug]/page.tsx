@@ -10,6 +10,7 @@ import { MetadataTool } from '@/components/tools/MetadataTool';
 import { NUpTool } from '@/components/tools/NUpTool';
 import { OrganizeTool } from '@/components/tools/OrganizeTool';
 import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
+import { PageSizeTool } from '@/components/tools/PageSizeTool';
 import { DeletePagesTool, ExtractPagesTool } from '@/components/tools/PageSelectionTool';
 import { PdfToImagesTool } from '@/components/tools/PdfToImagesTool';
 import { PdfToTextTool } from '@/components/tools/PdfToTextTool';
@@ -48,6 +49,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'pdf-to-word': PdfToWordTool,
   'n-up': NUpTool,
   metadata: MetadataTool,
+  'page-size': PageSizeTool,
 };
 
 export const dynamicParams = false;
