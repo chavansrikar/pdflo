@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
   ArrowUp,
   ChevronLeft,
   ChevronRight,
+  Copy,
   GripVertical,
   LayoutGrid,
   Maximize2,
+  Redo2,
   RotateCcw,
   RotateCw,
   Trash2,
@@ -26,16 +28,31 @@ import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { cx, formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
-import { organizePdf, type PageState } from '@/lib/pdf/organize';
+import { organizePdf } from '@/lib/pdf/organize';
+import {
+  buildOrganizePages,
+  duplicatePageAt,
+  pageHistoryReducer,
+  type OrganizePage,
+} from '@/lib/pdf/page-history';
 
 const MAX_ORGANIZE_PAGES = 500;
+
+function pageTitle(page: OrganizePage): string {
+  return `page ${page.source + 1}${page.copy ? ' copy' : ''}`;
+}
 
 export function OrganizeTool() {
   const single = useSinglePdf();
   const { busy, error, result, run, reset } = useTaskRunner('organize');
-  const [pages, setPages] = useState<PageState[]>([]);
+  const [history, dispatch] = useReducer(pageHistoryReducer, {
+    past: [],
+    present: [],
+    future: [],
+  });
+  const pages = history.present;
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [previewSource, setPreviewSource] = useState<number | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const draggedRef = useRef(false);
   const {
     thumbs,
@@ -47,26 +64,35 @@ export function OrganizeTool() {
 
   useEffect(() => {
     if (!single.file) {
-      setPages([]);
-      setPreviewSource(null);
+      dispatch({ type: 'load', pages: [] });
+      setPreviewId(null);
       return;
     }
-    setPages(
-      Array.from({ length: single.file.pages }, (_, index) => ({
-        source: index,
-        rotation: 0,
-        deleted: false,
-      })),
-    );
-    setPreviewSource(null);
+    dispatch({ type: 'load', pages: buildOrganizePages(single.file.pages) });
+    setPreviewId(null);
   }, [single.file]);
 
   const keptCount = pages.filter((page) => !page.deleted).length;
   const oversized = Boolean(single.file && single.file.pages > MAX_ORGANIZE_PAGES);
+  const atPageLimit = pages.length >= MAX_ORGANIZE_PAGES;
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
   const errorMessage = error ?? single.fileError;
   const previewIndex =
-    previewSource === null ? -1 : pages.findIndex((page) => page.source === previewSource);
+    previewId === null ? -1 : pages.findIndex((page) => page.id === previewId);
   const previewPage = previewIndex >= 0 ? pages[previewIndex] : null;
+
+  function commit(next: OrganizePage[]) {
+    dispatch({ type: 'commit', pages: next });
+  }
+
+  function undo() {
+    if (!busy) dispatch({ type: 'undo' });
+  }
+
+  function redo() {
+    if (!busy) dispatch({ type: 'redo' });
+  }
 
   function addFiles(files: File[]) {
     reset();
@@ -76,25 +102,23 @@ export function OrganizeTool() {
   function startOver() {
     reset();
     single.clear();
-    setPages([]);
-    setPreviewSource(null);
+    dispatch({ type: 'load', pages: [] });
+    setPreviewId(null);
   }
 
   function previewNeighbor(direction: -1 | 1) {
     if (previewIndex < 0) return;
     const next = pages[previewIndex + direction];
-    if (next) setPreviewSource(next.source);
+    if (next) setPreviewId(next.id);
   }
 
   function movePage(index: number, direction: -1 | 1) {
     const target = index + direction;
     if (target < 0 || target >= pages.length) return;
-    setPages((current) => {
-      const next = [...current];
-      const [moved] = next.splice(index, 1);
-      if (moved) next.splice(target, 0, moved);
-      return next;
-    });
+    const next = [...pages];
+    const [moved] = next.splice(index, 1);
+    if (moved) next.splice(target, 0, moved);
+    commit(next);
   }
 
   function dropPage(targetIndex: number) {
@@ -102,45 +126,70 @@ export function OrganizeTool() {
       setDragIndex(null);
       return;
     }
-    setPages((current) => {
-      const next = [...current];
-      const [moved] = next.splice(dragIndex, 1);
-      if (moved) next.splice(targetIndex, 0, moved);
-      return next;
-    });
+    const next = [...pages];
+    const [moved] = next.splice(dragIndex, 1);
+    if (moved) next.splice(targetIndex, 0, moved);
+    commit(next);
     setDragIndex(null);
   }
 
   function rotatePage(index: number) {
-    setPages((current) =>
-      current.map((page, position) =>
+    commit(
+      pages.map((page, position) =>
         position === index ? { ...page, rotation: (page.rotation + 90) % 360 } : page,
       ),
     );
   }
 
   function togglePage(index: number) {
-    setPages((current) =>
-      current.map((page, position) =>
+    commit(
+      pages.map((page, position) =>
         position === index ? { ...page, deleted: !page.deleted } : page,
       ),
     );
   }
 
+  function duplicatePage(index: number) {
+    if (busy || atPageLimit) return;
+    const duplicated = duplicatePageAt(pages, index);
+    if (!duplicated) return;
+    commit(duplicated.pages);
+    setPreviewId(duplicated.copy.id);
+  }
+
   function rotateAll() {
-    setPages((current) => current.map((page) => ({ ...page, rotation: (page.rotation + 90) % 360 })));
+    commit(pages.map((page) => ({ ...page, rotation: (page.rotation + 90) % 360 })));
   }
 
   function resetPages() {
     if (!single.file) return;
-    setPages(
-      Array.from({ length: single.file.pages }, (_, index) => ({
-        source: index,
-        rotation: 0,
-        deleted: false,
-      })),
-    );
+    commit(buildOrganizePages(single.file.pages));
   }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === 'z') {
+        event.preventDefault();
+        if (!busy) dispatch({ type: event.shiftKey ? 'redo' : 'undo' });
+      } else if (key === 'y') {
+        event.preventDefault();
+        if (!busy) dispatch({ type: 'redo' });
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [busy]);
 
   async function save() {
     if (!single.file || oversized) return;
@@ -159,32 +208,49 @@ export function OrganizeTool() {
   }
 
   useEffect(() => {
-    if (previewSource === null) return;
+    if (previewId !== null && !pages.some((page) => page.id === previewId)) {
+      setPreviewId(null);
+    }
+  }, [previewId, pages]);
+
+  useEffect(() => {
+    if (!previewPage) return;
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setPreviewSource(null);
+        setPreviewId(null);
         return;
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         const direction = event.key === 'ArrowRight' ? 1 : -1;
-        setPreviewSource((current) => {
+        setPreviewId((current) => {
           if (current === null) return null;
-          const currentIndex = pages.findIndex((page) => page.source === current);
+          const currentIndex = pages.findIndex((page) => page.id === current);
           if (currentIndex < 0) return current;
-          return pages[currentIndex + direction]?.source ?? current;
+          return pages[currentIndex + direction]?.id ?? current;
         });
         return;
       }
       if (event.key.toLowerCase() === 'r') {
         event.preventDefault();
-        setPages((current) =>
-          current.map((page, index) =>
+        if (busy || previewPage?.deleted) return;
+        dispatch({
+          type: 'commit',
+          pages: pages.map((page, index) =>
             index === previewIndex ? { ...page, rotation: (page.rotation + 90) % 360 } : page,
           ),
-        );
+        });
+        return;
+      }
+      if (event.key.toLowerCase() === 'd') {
+        event.preventDefault();
+        if (busy || atPageLimit || previewIndex < 0) return;
+        const duplicated = duplicatePageAt(pages, previewIndex);
+        if (!duplicated) return;
+        dispatch({ type: 'commit', pages: duplicated.pages });
+        setPreviewId(duplicated.copy.id);
       }
     }
 
@@ -195,7 +261,7 @@ export function OrganizeTool() {
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [previewSource, previewIndex, pages]);
+  }, [previewId, previewIndex, previewPage, pages, busy, atPageLimit]);
 
   return (
     <Card className="p-4 sm:p-6">
@@ -238,7 +304,29 @@ export function OrganizeTool() {
                     {keptCount} kept · {pages.length - keptCount} removed · {pages.length} total
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={undo}
+                    disabled={busy || !canUndo}
+                    aria-keyshortcuts="Control+Z Meta+Z"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Undo
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={redo}
+                    disabled={busy || !canRedo}
+                    aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+                  >
+                    <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Redo
+                  </Button>
                   <Button type="button" variant="outline" size="sm" onClick={rotateAll} disabled={busy}>
                     <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                     Rotate all
@@ -257,8 +345,14 @@ export function OrganizeTool() {
                     ? `Rendering page previews ${renderedCount}/${Math.min(totalPages || single.file?.pages || 0, 150)}…`
                     : totalPages > 150
                       ? 'Previews are shown for the first 150 pages. Page order still covers the whole document.'
-                      : 'Previews are rendered on this device. Drag a tile, or use the arrows, to reorder.'}
+                      : 'Previews are rendered on this device. Drag a tile to reorder, or open one to rotate, duplicate, or remove it.'}
               </p>
+
+              {atPageLimit ? (
+                <p className="text-[11px] text-ink-muted">
+                  {MAX_ORGANIZE_PAGES} page limit reached. Remove a page before duplicating.
+                </p>
+              ) : null}
 
               <div className="max-h-[58vh] overflow-y-auto pr-1 sm:max-h-[560px]">
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Pages">
@@ -267,7 +361,7 @@ export function OrganizeTool() {
                     const thumb = thumbs[page.source];
                     return (
                       <li
-                        key={`${page.source}-${index}`}
+                        key={page.id}
                         draggable={!busy}
                         onDragStart={() => {
                           draggedRef.current = true;
@@ -291,14 +385,14 @@ export function OrganizeTool() {
                         <div
                           role="button"
                           tabIndex={0}
-                          aria-label={`Open larger preview of page ${page.source + 1}`}
+                          aria-label={`Open larger preview of ${pageTitle(page)} at position ${index + 1}`}
                           onClick={() => {
-                            if (!busy && !draggedRef.current) setPreviewSource(page.source);
+                            if (!busy && !draggedRef.current) setPreviewId(page.id);
                           }}
                           onKeyDown={(event) => {
                             if ((event.key === 'Enter' || event.key === ' ') && !busy) {
                               event.preventDefault();
-                              setPreviewSource(page.source);
+                              setPreviewId(page.id);
                             }
                           }}
                           className={cx(
@@ -310,7 +404,7 @@ export function OrganizeTool() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={thumb}
-                              alt={`Page ${page.source + 1} preview`}
+                              alt={`${pageTitle(page)} preview`}
                               draggable={false}
                               loading="lazy"
                               className={cx(
@@ -324,7 +418,7 @@ export function OrganizeTool() {
                           ) : thumbsLoading ? (
                             <span
                               className="h-full w-full animate-pulse bg-gradient-to-b from-line/40 to-line/10"
-                              aria-label={`Rendering preview for page ${page.source + 1}`}
+                              aria-label={`Rendering preview for ${pageTitle(page)}`}
                             />
                           ) : (
                             <span
@@ -359,10 +453,13 @@ export function OrganizeTool() {
                         </div>
 
                         <div className="mt-1.5 flex items-center justify-between gap-0.5">
-                          <span className="text-[10px] text-ink-muted">p. {page.source + 1}</span>
+                          <span className="text-[10px] text-ink-muted">
+                            p. {page.source + 1}
+                            {page.copy ? ' · copy' : ''}
+                          </span>
                           <div className="flex items-center">
                             <IconButton
-                              label={`Rotate page ${page.source + 1}`}
+                              label={`Rotate ${pageTitle(page)}`}
                               className="h-8 w-8"
                               disabled={busy || page.deleted}
                               onClick={() => rotatePage(index)}
@@ -370,7 +467,7 @@ export function OrganizeTool() {
                               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                             </IconButton>
                             <IconButton
-                              label={`Move page ${page.source + 1} earlier`}
+                              label={`Move ${pageTitle(page)} earlier`}
                               className="h-8 w-8"
                               disabled={busy || index === 0}
                               onClick={() => movePage(index, -1)}
@@ -378,7 +475,7 @@ export function OrganizeTool() {
                               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                             </IconButton>
                             <IconButton
-                              label={`Move page ${page.source + 1} later`}
+                              label={`Move ${pageTitle(page)} later`}
                               className="h-8 w-8"
                               disabled={busy || index === pages.length - 1}
                               onClick={() => movePage(index, 1)}
@@ -386,7 +483,7 @@ export function OrganizeTool() {
                               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                             </IconButton>
                             <IconButton
-                              label={page.deleted ? `Restore page ${page.source + 1}` : `Remove page ${page.source + 1}`}
+                              label={page.deleted ? `Restore ${pageTitle(page)}` : `Remove ${pageTitle(page)}`}
                               tone={page.deleted ? 'neutral' : 'danger'}
                               className="h-8 w-8"
                               disabled={busy}
@@ -407,8 +504,8 @@ export function OrganizeTool() {
               </div>
 
               <p className="text-[11px] leading-relaxed text-ink-muted">
-                Rotation is added to each page’s existing rotation. Removed pages can be restored until you
-                save.
+                Rotation is added to each page’s existing rotation. Duplicate a page from its larger
+                preview. Undo and redo cover every change until you save.
               </p>
             </>
           )}
@@ -447,7 +544,7 @@ export function OrganizeTool() {
             <div
               className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center sm:p-4"
               onMouseDown={(event) => {
-                if (event.target === event.currentTarget) setPreviewSource(null);
+                if (event.target === event.currentTarget) setPreviewId(null);
               }}
             >
               <div
@@ -459,7 +556,8 @@ export function OrganizeTool() {
                 <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
                   <div>
                     <p id="page-preview-title" className="text-sm font-medium text-ink">
-                      Page {previewPage.source + 1} preview
+                      Page {previewPage.source + 1}
+                      {previewPage.copy ? ' copy' : ''} preview
                     </p>
                     <p className="mt-0.5 text-[11px] text-ink-muted">
                       Position {previewIndex + 1} of {pages.length} · {keptCount} kept
@@ -469,7 +567,7 @@ export function OrganizeTool() {
                   <IconButton
                     label="Close page preview"
                     autoFocus
-                    onClick={() => setPreviewSource(null)}
+                    onClick={() => setPreviewId(null)}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </IconButton>
@@ -481,7 +579,7 @@ export function OrganizeTool() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={thumbs[previewPage.source]}
-                        alt={`Large preview of page ${previewPage.source + 1}`}
+                        alt={`Large preview of ${pageTitle(previewPage)}`}
                         draggable={false}
                         className={cx(
                           'max-h-[46vh] w-auto max-w-full rounded-lg bg-white object-contain shadow-card sm:max-h-[52vh]',
@@ -541,8 +639,23 @@ export function OrganizeTool() {
                       <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                       Rotate 90°
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => duplicatePage(previewIndex)}
+                      disabled={busy || atPageLimit}
+                      title={
+                        atPageLimit
+                          ? `Organize supports up to ${MAX_ORGANIZE_PAGES} pages at a time.`
+                          : 'Add another copy of this page after it'
+                      }
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Duplicate
+                    </Button>
                     <IconButton
-                      label={`Move page ${previewPage.source + 1} earlier`}
+                      label={`Move ${pageTitle(previewPage)} earlier`}
                       className="h-9 w-9 border border-line bg-white"
                       disabled={busy || previewIndex <= 0}
                       onClick={() => movePage(previewIndex, -1)}
@@ -550,7 +663,7 @@ export function OrganizeTool() {
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     </IconButton>
                     <IconButton
-                      label={`Move page ${previewPage.source + 1} later`}
+                      label={`Move ${pageTitle(previewPage)} later`}
                       className="h-9 w-9 border border-line bg-white"
                       disabled={busy || previewIndex >= pages.length - 1}
                       onClick={() => movePage(previewIndex, 1)}
@@ -558,11 +671,7 @@ export function OrganizeTool() {
                       <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </IconButton>
                     <IconButton
-                      label={
-                        previewPage.deleted
-                          ? `Restore page ${previewPage.source + 1}`
-                          : `Remove page ${previewPage.source + 1}`
-                      }
+                      label={previewPage.deleted ? `Restore ${pageTitle(previewPage)}` : `Remove ${pageTitle(previewPage)}`}
                       tone={previewPage.deleted ? 'neutral' : 'danger'}
                       className="h-9 w-9 border border-line bg-white"
                       disabled={busy}
@@ -579,15 +688,15 @@ export function OrganizeTool() {
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={() => setPreviewSource(null)}
+                        onClick={() => setPreviewId(null)}
                       >
                         Done
                       </Button>
                     </div>
                   </div>
                   <p className="mt-2 hidden text-[10px] text-ink-muted sm:block">
-                    Arrow keys change page · R rotates · Esc closes. Changes apply only when you save a
-                    new PDF.
+                    Arrow keys change page · R rotates · D duplicates · Esc closes. Changes apply only when
+                    you save a new PDF.
                   </p>
                 </div>
               </div>

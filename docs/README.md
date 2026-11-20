@@ -10,6 +10,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Openable Organize page cards | `feature/organize-page-preview` | [organize-page-preview.md](features/organize-page-preview.md) |
 | Visual page picker (Extract, Delete, Rotate) | `feature/visual-page-picker` | [visual-page-picker.md](features/visual-page-picker.md) |
 | PDF output previews | `feature/pdf-output-previews` | [pdf-output-previews.md](features/pdf-output-previews.md) |
+| Duplicate pages and undo/redo in Organize | `feature/organize-undo-duplicate` | [organize-undo-duplicate.md](features/organize-undo-duplicate.md) |
 
 ## How features are shipped
 
