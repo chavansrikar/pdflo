@@ -93,6 +93,33 @@ export function rangesToPageIndices(ranges: PageRange[]): number[] {
   return indices;
 }
 
+/**
+ * Formats zero-based page indices back into the same compact range syntax the
+ * tool inputs accept: [0, 1, 2, 4] becomes "1-3, 5". Consecutive runs are
+ * collapsed in the order they appear, so a custom extract order is preserved.
+ */
+export function formatPageIndices(indices: number[]): string {
+  if (!indices.length) return '';
+
+  const parts: string[] = [];
+  let start = indices[0]!;
+  let previous = start;
+
+  for (let index = 1; index < indices.length; index += 1) {
+    const current = indices[index]!;
+    if (current === previous + 1) {
+      previous = current;
+      continue;
+    }
+    parts.push(start === previous ? String(start + 1) : `${start + 1}-${previous + 1}`);
+    start = current;
+    previous = current;
+  }
+
+  parts.push(start === previous ? String(start + 1) : `${start + 1}-${previous + 1}`);
+  return parts.join(', ');
+}
+
 export function rangeLabel(range: PageRange): string {
   return range.start === range.end ? `page-${range.start}` : `pages-${range.start}-${range.end}`;
 }

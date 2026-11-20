@@ -5,13 +5,14 @@ import { RotateCcw, RotateCw } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
 import { Alert, Card, Field, Input, RadioPill, SegmentedControl } from '@/components/ui';
+import { PageThumbnailPicker } from '@/components/tools/PageThumbnailPicker';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
-import { parsePageRanges, rangesToPageIndices } from '@/lib/pdf/ranges';
+import { formatPageIndices, parsePageRanges, rangesToPageIndices } from '@/lib/pdf/ranges';
 import { rotatePdf } from '@/lib/pdf/transform';
 
 type Rotation = 90 | 180 | 270;
@@ -29,8 +30,12 @@ export function RotateTool() {
     if (target === 'all') {
       return { pages: 'all' as const, count: single.file.pages, error: null };
     }
+    const trimmed = pageInput.trim();
+    if (!trimmed) {
+      return { pages: [] as number[], count: 0, error: null };
+    }
     try {
-      const pages = rangesToPageIndices(parsePageRanges(pageInput, single.file.pages));
+      const pages = rangesToPageIndices(parsePageRanges(trimmed, single.file.pages));
       return { pages, count: pages.length, error: null };
     } catch (caught) {
       return {
@@ -51,6 +56,26 @@ export function RotateTool() {
   function startOver() {
     reset();
     single.clear();
+  }
+
+  function togglePage(index: number) {
+    if (!selection || selection.pages === 'all') return;
+    const current = selection.pages;
+    const next = current.includes(index)
+      ? current.filter((page) => page !== index)
+      : [...current, index];
+    setPageInput(formatPageIndices(next));
+  }
+
+  function selectAllPages() {
+    if (!single.file) return;
+    setPageInput(
+      formatPageIndices(Array.from({ length: single.file.pages }, (_, index) => index)),
+    );
+  }
+
+  function clearPages() {
+    setPageInput('');
   }
 
   async function rotate() {
@@ -151,21 +176,35 @@ export function RotateTool() {
           </Field>
 
           {target === 'selected' ? (
-            <Field
-              label="Pages"
-              htmlFor="rotate-pages"
-              hint="Use ranges like 1-3, 7, 10-. Duplicates are removed."
-            >
-              <Input
-                id="rotate-pages"
-                value={pageInput}
-                onChange={(event) => setPageInput(event.target.value)}
-                placeholder="1-3, 7"
-                spellCheck={false}
-                autoCapitalize="off"
-                disabled={busy}
-              />
-            </Field>
+            <>
+              <Field
+                label="Pages"
+                htmlFor="rotate-pages"
+                hint="Use ranges like 1-3, 7, 10- — or click thumbnails below. Duplicates are removed."
+              >
+                <Input
+                  id="rotate-pages"
+                  value={pageInput}
+                  onChange={(event) => setPageInput(event.target.value)}
+                  placeholder="1-3, 7"
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  disabled={busy}
+                />
+              </Field>
+
+              {single.file ? (
+                <PageThumbnailPicker
+                  input={single.file}
+                  totalPages={single.file.pages}
+                  selected={selection && selection.pages !== 'all' ? selection.pages : []}
+                  onToggle={togglePage}
+                  onSelectAll={selectAllPages}
+                  onClear={clearPages}
+                  disabled={busy}
+                />
+              ) : null}
+            </>
           ) : null}
 
           {selection?.error ? <Alert tone="warning">{selection.error}</Alert> : null}
