@@ -331,6 +331,31 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'ExifTool', note: 'A power-user route for deep metadata work across many file types.' },
     ],
   },
+  'metadata': {
+    advanced: [
+      {
+        title: 'Info dictionary versus XMP',
+        body: 'PDFs can carry metadata in two places: the classic Info dictionary and an XMP XML stream. Readers disagree about which one wins. This tool rewrites the Info fields and removes the stale XMP stream so one set of values remains.',
+      },
+      {
+        title: 'Metadata is a claim, not proof',
+        body: 'A title or author field is not verified. Anyone can type anything, and anyone can remove it again. Do not treat document properties as an identity check or a signature.',
+      },
+      {
+        title: 'Signatures and metadata edits conflict',
+        body: 'Changing metadata changes the bytes of the file. A digital signature covers those bytes, so editing a signed PDF invalidates the signature. Sign last, after the metadata is final.',
+      },
+      {
+        title: 'Useful for accessibility and filing',
+        body: 'A clear title and subject make browser tabs, search results, and document libraries easier to scan. Keywords help local search and records systems; they do not improve ranking on the web by themselves.',
+      },
+    ],
+    alternatives: [
+      { name: 'Clean PDF', note: 'Strip metadata plus comments, attachments, scripts, and bookmarks.', href: '/tools/clean-pdf' },
+      { name: 'PDF Quick Check', note: 'Inspect author and producer fields without changing anything.', href: '/#quick-check' },
+      { name: 'ExifTool', note: 'A command-line route for batch metadata edits across PDFs and other formats.' },
+    ],
+  },
   'pdf-to-text': {
     advanced: [
       {

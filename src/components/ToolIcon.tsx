@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Signature,
   Stamp,
+  Tags,
   Trash2,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,6 +41,7 @@ const ICONS: Record<ToolIconName, LucideIcon> = {
   'pdf-to-text': FileText,
   'pdf-to-word': FileType2,
   'n-up': Grid2X2,
+  metadata: Tags,
 };
 
 export function ToolIcon({
