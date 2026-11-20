@@ -11,6 +11,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Visual page picker (Extract, Delete, Rotate) | `feature/visual-page-picker` | [visual-page-picker.md](features/visual-page-picker.md) |
 | PDF output previews | `feature/pdf-output-previews` | [pdf-output-previews.md](features/pdf-output-previews.md) |
 | Duplicate pages and undo/redo in Organize | `feature/organize-undo-duplicate` | [organize-undo-duplicate.md](features/organize-undo-duplicate.md) |
+| Full PDF output inspector | `feature/output-inspector` | [output-inspector.md](features/output-inspector.md) |
 
 ## How features are shipped
 

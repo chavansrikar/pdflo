@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Download, FileArchive, FileText, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Download, FileArchive, FileText, Maximize2, RotateCcw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui';
+import { PdfInspector } from '@/components/tools/PdfInspector';
 import { PdfThumbnail } from '@/components/tools/PdfThumbnail';
 import { track } from '@/lib/analytics';
 import { formatBytes } from '@/lib/format';
@@ -40,6 +41,7 @@ export function ResultPanel({
 }) {
   const [zipBusy, setZipBusy] = useState(false);
   const [zipError, setZipError] = useState<string | null>(null);
+  const [inspectFile, setInspectFile] = useState<DisplayFile | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -94,6 +96,10 @@ export function ResultPanel({
     },
     [previews],
   );
+
+  useEffect(() => {
+    setInspectFile(null);
+  }, [result]);
 
   const multiple = files.length > 1;
   const firstFile = files[0];
@@ -206,8 +212,14 @@ export function ResultPanel({
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
                   {files.map((file, index) => (
                     <li key={file.name} className="flex items-center gap-3 px-3 py-2.5">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint-50 text-mint-700">
-                        {isPdf(file.mime, file.name) && index < PDF_PREVIEW_LIMIT ? (
+                      {isPdf(file.mime, file.name) && index < PDF_PREVIEW_LIMIT ? (
+                        <button
+                          type="button"
+                          onClick={() => setInspectFile(file)}
+                          aria-label={`Preview all pages of ${file.name}`}
+                          title="Preview all pages"
+                          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint-50 text-mint-700 ring-1 ring-transparent transition-colors hover:ring-mint-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+                        >
                           <PdfThumbnail
                             data={file.data ?? file.blob}
                             alt={`First page of ${file.name}`}
@@ -215,10 +227,12 @@ export function ResultPanel({
                             className="h-full w-full object-cover"
                             fallbackClassName="h-full w-full"
                           />
-                        ) : (
+                        </button>
+                      ) : (
+                        <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint-50 text-mint-700">
                           <FileText className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </span>
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-medium text-ink">{file.name}</span>
                         <span className="text-[10px] text-ink-muted">{formatBytes(file.size)}</span>
@@ -245,7 +259,12 @@ export function ResultPanel({
             <>
               {isPdf(firstFile!.mime, firstFile!.name) ? (
                 <div className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
-                  <div className="flex items-center justify-center bg-paper/60 p-3">
+                  <button
+                    type="button"
+                    onClick={() => setInspectFile(firstFile!)}
+                    aria-label={`Preview all pages of ${firstFile!.name}`}
+                    className="group relative flex w-full items-center justify-center bg-paper/60 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mint-500"
+                  >
                     <PdfThumbnail
                       data={firstFile!.data ?? firstFile!.blob}
                       alt={`First page of ${firstFile!.name}`}
@@ -253,9 +272,13 @@ export function ResultPanel({
                       className="max-h-64 w-auto rounded-md object-contain shadow-sm"
                       fallbackClassName="h-40 w-32 rounded-md"
                     />
-                  </div>
+                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-1 text-[10px] font-medium text-cream shadow-sm">
+                      <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                      Inspect
+                    </span>
+                  </button>
                   <p className="border-t border-line px-3 py-2 text-[10px] text-ink-muted">
-                    First page preview · download to see every page
+                    Click the preview to inspect every page · download to save
                   </p>
                 </div>
               ) : null}
@@ -285,6 +308,15 @@ export function ResultPanel({
           </div>
         </div>
       </div>
+
+      {inspectFile ? (
+        <PdfInspector
+          data={inspectFile.data ?? inspectFile.blob}
+          name={inspectFile.name}
+          onClose={() => setInspectFile(null)}
+          onDownload={() => downloadOne(inspectFile)}
+        />
+      ) : null}
     </div>
   );
 }
