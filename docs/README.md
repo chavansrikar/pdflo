@@ -13,6 +13,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Duplicate pages and undo/redo in Organize | `feature/organize-undo-duplicate` | [organize-undo-duplicate.md](features/organize-undo-duplicate.md) |
 | Full PDF output inspector | `feature/output-inspector` | [output-inspector.md](features/output-inspector.md) |
 | N-up PDF (multiple pages per sheet) | `feature/n-up-pdf` | [n-up-pdf.md](features/n-up-pdf.md) |
+| PDF metadata editor | `feature/metadata-editor` | [metadata-editor.md](features/metadata-editor.md) |
 
 ## How features are shipped
 

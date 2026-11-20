@@ -18,7 +18,8 @@ export type ToolIconName =
   | 'clean-pdf'
   | 'pdf-to-text'
   | 'pdf-to-word'
-  | 'n-up';
+  | 'n-up'
+  | 'metadata';
 
 export type Faq = {
   q: string;
@@ -193,6 +194,60 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ['merge', 'split', 'page-numbers'],
+  },
+  {
+    slug: 'metadata',
+    name: 'Edit Metadata',
+    h1: 'View and edit PDF metadata',
+    metaTitle: 'Edit PDF metadata: title, author, subject, and keywords',
+    metaDescription:
+      'See and change the title, author, subject, keywords, creator, and producer stored in a PDF. Remove stale XMP metadata. Runs locally in your browser.',
+    blurb: 'Fix the title, author, and keywords inside a PDF before sharing it.',
+    intro:
+      'See what the file says about itself, then correct it. The new metadata is written into a copy on your device — the original is untouched.',
+    category: 'edit',
+    icon: 'metadata',
+    keywords: [
+      'edit pdf metadata',
+      'change pdf title',
+      'pdf author',
+      'pdf properties editor',
+      'pdf keywords',
+      'remove xmp metadata',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the file and read the metadata it currently carries.',
+      },
+      {
+        title: 'Correct the fields',
+        body: 'Edit the title, author, subject, keywords, creator, and producer. Clear a field to remove that value.',
+      },
+      {
+        title: 'Save a copy',
+        body: 'Download the updated PDF. Page content and page order are unchanged.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does this remove metadata?',
+        a: 'It rewrites the editable fields, so clearing a field removes that value. The stale XMP stream is also removed so readers show one set of values. To strip comments, attachments, scripts, and bookmarks too, use Clean PDF.',
+      },
+      {
+        q: 'Is the file uploaded?',
+        a: 'No. The PDF is read and rewritten with pdf-lib inside your browser tab. There is no upload endpoint.',
+      },
+      {
+        q: 'Why does my reader still show the old author?',
+        a: 'Some readers cache document properties or prefer a preview generated earlier. Close and reopen the file. If the PDF is digitally signed, changing metadata also invalidates the signature by design.',
+      },
+      {
+        q: 'Can I edit a password-protected PDF?',
+        a: 'No. Remove the password with the app that created it first, then edit the metadata here.',
+      },
+    ],
+    related: ['clean-pdf', 'pdf-to-word', 'sign'],
   },
   {
     slug: 'page-numbers',

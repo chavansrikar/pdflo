@@ -6,6 +6,7 @@ import { CropTool } from '@/components/tools/CropTool';
 import { HeaderFooterTool } from '@/components/tools/HeaderFooterTool';
 import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
 import { MergeTool } from '@/components/tools/MergeTool';
+import { MetadataTool } from '@/components/tools/MetadataTool';
 import { NUpTool } from '@/components/tools/NUpTool';
 import { OrganizeTool } from '@/components/tools/OrganizeTool';
 import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
@@ -46,6 +47,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'pdf-to-text': PdfToTextTool,
   'pdf-to-word': PdfToWordTool,
   'n-up': NUpTool,
+  metadata: MetadataTool,
 };
 
 export const dynamicParams = false;
