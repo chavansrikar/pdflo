@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   FileCheck2,
   Fingerprint,
@@ -584,6 +586,65 @@ export default function HomePage() {
                 <p className="mt-3 text-sm leading-relaxed text-ink-muted">{faq.a}</p>
               </details>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Community ----------------------------------------------------------- */}
+      <section className="border-t border-line bg-white">
+        <div className="mx-auto max-w-content px-5 py-16">
+          <div className="relative overflow-hidden rounded-4xl border border-line bg-cream px-6 py-8 sm:px-10 sm:py-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-mint-200/50 blur-2xl" />
+            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <Image
+                  src="/community-logo.png"
+                  alt="AIML Dashers Community logo"
+                  width={160}
+                  height={160}
+                  className="h-16 w-16 shrink-0 rounded-full border border-line shadow-sm"
+                />
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
+                    {site.communityName}
+                  </p>
+                  <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+                    Learn with us, not alone.
+                  </h2>
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                    We also run a free community for new tech aspirants. Get curated AI/ML updates,
+                    free certification courses, hackathon alerts, and honest guidance — no
+                    gatekeeping.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {['Free courses', 'AI/ML updates', 'Hackathon alerts', 'Career guidance'].map(
+                      (item) => (
+                        <span
+                          key={item}
+                          className="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-ink-soft"
+                        >
+                          {item}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
+                <Button
+                  href={site.communityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  size="lg"
+                  variant="secondary"
+                >
+                  Join the WhatsApp community
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <p className="text-[11px] text-ink-muted">50+ members · free to join</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

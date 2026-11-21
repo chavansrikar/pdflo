@@ -10,6 +10,10 @@ export const site = {
       : 'https://sheaf-eight.vercel.app')
   ).replace(/\/+$/, ''),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'chavansrikar@gmail.com',
+  communityName: 'AIML Dashers Community',
+  communityUrl:
+    process.env.NEXT_PUBLIC_COMMUNITY_URL ||
+    'https://chat.whatsapp.com/KeZZ1kEpmWN4BMtMHZdMMt',
   lastUpdated: 'November 20, 2026',
 } as const;
 

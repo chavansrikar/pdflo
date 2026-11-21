@@ -17,6 +17,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Page size / resize PDF | `feature/page-size` | [page-size.md](features/page-size.md) |
 | PDFNest SEO rebrand, 10-task free tier, Pro plans | `feature/seo-rebrand` | [seo-rebrand.md](features/seo-rebrand.md) |
 | Canonical subdomain and wildcard redirects | `feature/subdomain-redirects` | [subdomain-redirects.md](features/subdomain-redirects.md) |
+| WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
 
 ## How features are shipped
 

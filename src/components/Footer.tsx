@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Lock, Mail, ShieldCheck, Users } from 'lucide-react';
 import { Logo } from './Logo';
 import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
 import { site } from '@/lib/site';
@@ -32,6 +32,16 @@ export function Footer() {
               <ShieldCheck className="h-4 w-4 text-mint-600" aria-hidden="true" />
               No uploads. No accounts. No nonsense.
             </div>
+            <a
+              href={site.communityUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-mint-200 bg-mint-50 px-3.5 py-1.5 text-xs font-semibold text-mint-800 transition-colors hover:border-mint-300 hover:bg-mint-100"
+            >
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              Join the AIML Dashers community
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </a>
           </div>
 
           <div>
@@ -72,6 +82,17 @@ export function Footer() {
                 <Link href="/#why-local" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
                   Why local processing
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={site.communityUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-mint-700"
+                >
+                  Community
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </li>
               <li>
                 <a
