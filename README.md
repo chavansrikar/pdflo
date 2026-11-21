@@ -154,10 +154,14 @@ Legacy `NEXT_PUBLIC_CHECKOUT_LIFETIME_URL`, `GUMROAD_LIFETIME_PRODUCT_IDS`, `GUM
 
 ### Custom domain
 
-The current live URL is the Vercel project URL. For search, set `NEXT_PUBLIC_SITE_URL` to a real domain
-once one is purchased. At the time of the rebrand audit, `pdfnest.tools` and `pdfnest.co` appeared to be
-available while `pdfnest.com`, `pdfnest.app`, and `pdfnest.io` were registered. A custom domain is not
-required for the app to work, but it is required for canonical URLs and a clean brand in search results.
+Production uses `https://sheaf.aimldashers.design` as the canonical host. Every other subdomain under
+`aimldashers.design` redirects there with a 301, except `docnudge.aimldashers.design`, which belongs to a
+separate project. The wildcard setup is documented in
+[`docs/features/subdomain-redirects.md`](docs/features/subdomain-redirects.md).
+
+Set `NEXT_PUBLIC_SITE_URL=https://sheaf.aimldashers.design` in Vercel and redeploy so canonical tags,
+the sitemap, robots, JSON-LD, and Open Graph URLs use the custom host. DNS needs two CNAME records at the
+registrar: `sheaf` and `*`, both pointing at `cname.vercel-dns.com`.
 
 If checkout URLs are empty, pricing buttons open a pre-filled email instead of a dead link. If Gumroad
 product IDs are empty, activation returns a clear "not open yet" message and the free plan keeps working.
