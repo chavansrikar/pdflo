@@ -24,8 +24,8 @@ export default function ToolsPage() {
           Every PDF job, one quiet place.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-muted sm:mt-5 sm:text-[17px]">
-          Start with the everyday jobs below, or search for the exact task. Every tool runs with pdf-lib
-          and pdf.js inside your browser tab. No account, no file transfer, no queue.
+          Browse by category, search by name, or follow a ready-made workflow. Every tool runs with
+          pdf-lib and pdf.js inside your browser tab. No account, no file transfer, no queue.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
