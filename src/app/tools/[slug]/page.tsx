@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { CompressTool } from '@/components/tools/CompressTool';
 import { CropTool } from '@/components/tools/CropTool';
+import { DocxToPdfTool } from '@/components/tools/DocxToPdfTool';
 import { HeaderFooterTool } from '@/components/tools/HeaderFooterTool';
 import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
 import { MergeTool } from '@/components/tools/MergeTool';
@@ -47,6 +48,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'clean-pdf': SanitizeTool,
   'pdf-to-text': PdfToTextTool,
   'pdf-to-word': PdfToWordTool,
+  'docx-to-pdf': DocxToPdfTool,
   'n-up-pdf': NUpTool,
   'edit-pdf-metadata': MetadataTool,
   'resize-pdf': PageSizeTool,

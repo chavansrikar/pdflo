@@ -18,6 +18,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | PDFNest SEO rebrand, 10-task free tier, Pro plans | `feature/seo-rebrand` | [seo-rebrand.md](features/seo-rebrand.md) |
 | Canonical subdomain and wildcard redirects | `feature/subdomain-redirects` | [subdomain-redirects.md](features/subdomain-redirects.md) |
 | WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
+| Word .docx to PDF converter | `feature/docx-to-pdf` | [docx-to-pdf.md](features/docx-to-pdf.md) |
 
 ## How features are shipped
 
