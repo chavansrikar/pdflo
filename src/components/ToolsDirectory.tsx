@@ -15,16 +15,58 @@ import {
 } from '@/lib/tools';
 import { cx } from '@/lib/format';
 
-type Filter = 'all' | 'popular' | ToolCategory;
+type Filter = 'all' | 'popular' | 'workflows' | ToolCategory;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'all', label: 'All tools' },
   { id: 'popular', label: 'Popular' },
+  { id: 'workflows', label: 'Workflows' },
   ...Object.entries(TOOL_CATEGORIES).map(([id, value]) => ({
     id: id as ToolCategory,
     label: value.label,
   })),
 ];
+
+type Workflow = {
+  id: string;
+  title: string;
+  description: string;
+  steps: string[];
+  result: string;
+};
+
+const WORKFLOWS: Workflow[] = [
+  {
+    id: 'cleanup',
+    title: 'Clean up a scanned contract',
+    description: 'Rotate the pages, remove blank ones, then compress before sending.',
+    steps: ['rotate-pdf', 'delete-pdf-pages', 'compress-pdf'],
+    result: 'Smaller, tidy PDF',
+  },
+  {
+    id: 'share',
+    title: 'Prepare a report to share',
+    description: 'Merge the sections, add page numbers, then stamp it confidential.',
+    steps: ['merge-pdf', 'add-page-numbers-to-pdf', 'watermark-pdf'],
+    result: 'Client-ready PDF',
+  },
+  {
+    id: 'editable',
+    title: 'Make a PDF editable',
+    description: 'Pull out the text, convert it to Word, then clean the source PDF.',
+    steps: ['pdf-to-text', 'pdf-to-word', 'clean-pdf'],
+    result: 'Clean .docx to edit',
+  },
+  {
+    id: 'print',
+    title: 'Print an A4 handout',
+    description: 'Resize the pages, combine several per sheet, then sign the cover.',
+    steps: ['resize-pdf', 'n-up-pdf', 'sign-pdf'],
+    result: 'Print-ready sheet',
+  },
+];
+
+const GRID = 'grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
 
 function matches(tool: (typeof TOOLS)[number], query: string): boolean {
   if (!query) return true;
@@ -40,28 +82,80 @@ function ToolCard({ slug }: { slug: string }) {
   return (
     <Link
       href={`/tools/${tool.slug}`}
-      className="group flex min-h-[132px] flex-col rounded-2xl border border-line bg-white p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 sm:p-4"
+      className="group flex min-h-[142px] flex-col rounded-2xl border border-line bg-white p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 sm:min-h-[150px] sm:p-4"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white sm:h-10 sm:w-10">
-          <ToolIcon name={tool.icon} className="h-[18px] w-[18px]" />
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white">
+          <ToolIcon name={tool.icon} className="h-[19px] w-[19px]" />
         </span>
         {popular ? (
-          <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-amber-700">
+          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-amber-700">
             Popular
           </span>
         ) : (
           <ArrowRight
-            className="mt-1 h-3.5 w-3.5 text-ink-muted/60 transition-transform group-hover:translate-x-0.5 group-hover:text-mint-700"
+            className="mt-1 h-4 w-4 text-ink-muted/50 transition-transform group-hover:translate-x-0.5 group-hover:text-mint-700"
             aria-hidden="true"
           />
         )}
       </div>
-      <span className="mt-3 text-[13px] font-medium leading-snug text-ink sm:text-sm">{tool.name}</span>
+      <span className="mt-3 text-sm font-medium leading-snug text-ink sm:text-[15px]">{tool.name}</span>
       <span className="mt-1 line-clamp-2 flex-1 text-[11px] leading-relaxed text-ink-muted sm:text-xs">
         {tool.blurb}
       </span>
+      <span className="mt-2 flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.08em] text-mint-700 opacity-0 transition-opacity group-hover:opacity-100 sm:text-[11px]">
+        Open tool <ArrowRight className="h-3 w-3" aria-hidden="true" />
+      </span>
     </Link>
+  );
+}
+
+function WorkflowCard({ workflow }: { workflow: Workflow }) {
+  const first = workflow.steps[0];
+  if (!first) return null;
+
+  return (
+    <article className="flex flex-col rounded-2xl border border-line bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold leading-snug text-ink">{workflow.title}</h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{workflow.description}</p>
+        </div>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint-50 text-mint-700">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+
+      <ol className="mt-4 flex flex-wrap items-center gap-1.5">
+        {workflow.steps.map((slug, index) => {
+          const tool = TOOLS.find((item) => item.slug === slug);
+          if (!tool) return null;
+          return (
+            <li key={slug} className="flex items-center gap-1.5">
+              {index > 0 ? (
+                <ArrowRight className="h-3 w-3 text-ink-muted/50" aria-hidden="true" />
+              ) : null}
+              <Link
+                href={`/tools/${slug}`}
+                className="rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-soft transition-colors hover:border-mint-300 hover:text-mint-700"
+              >
+                {tool.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+        <span className="text-[11px] text-ink-muted">{workflow.result}</span>
+        <Link
+          href={`/tools/${first}`}
+          className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-mint-700 hover:underline"
+        >
+          Start <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -82,7 +176,7 @@ export function ToolsDirectory() {
     })).filter((group) => group.tools.length > 0);
 
     if (filter === 'all') return categories;
-    if (filter === 'popular') return [];
+    if (filter === 'popular' || filter === 'workflows') return [];
     return categories.filter((group) => group.category === filter);
   }, [trimmed, filter]);
 
@@ -129,7 +223,7 @@ export function ToolsDirectory() {
               onClick={() => setFilter(item.id)}
               aria-pressed={filter === item.id}
               className={cx(
-                'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors sm:text-xs',
+                'shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors',
                 filter === item.id
                   ? 'border-ink bg-ink text-cream'
                   : 'border-line bg-white text-ink-muted hover:border-ink/25 hover:text-ink',
@@ -140,6 +234,46 @@ export function ToolsDirectory() {
           ))}
         </div>
       </div>
+
+      {!trimmed && filter !== 'workflows' ? (
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-mint-200 bg-mint-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint-600 text-white">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-ink">Go further with Pro</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                Unlimited tasks, no ads, and priority support. Day and Batch Packs available too.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/pricing"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-ink-soft"
+          >
+            See plans <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
+
+      {filter === 'workflows' ? (
+        <section className="mt-8" aria-labelledby="workflow-tools">
+          <div>
+            <h2 id="workflow-tools" className="font-display text-2xl tracking-tight text-ink sm:text-3xl">
+              Common jobs, start to finish.
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+              Pick a workflow, then open the first tool. Every step stays on your device.
+            </p>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {WORKFLOWS.map((workflow) => (
+              <WorkflowCard key={workflow.id} workflow={workflow} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {filter === 'popular' ? (
         <section className="mt-8" aria-labelledby="popular-tools">
@@ -154,7 +288,7 @@ export function ToolsDirectory() {
             <span className="text-[11px] text-ink-muted">{popularResults.length} tools</span>
           </div>
           {popularResults.length ? (
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            <div className={cx(GRID, 'mt-4')}>
               {popularResults.map((tool) => (
                 <ToolCard key={tool.slug} slug={tool.slug} />
               ))}
@@ -179,7 +313,7 @@ export function ToolsDirectory() {
             </div>
             <span className="text-[11px] text-ink-muted">Everyday jobs</span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          <div className={cx(GRID, 'mt-4')}>
             {popularResults.map((tool) => (
               <ToolCard key={tool.slug} slug={tool.slug} />
             ))}
@@ -198,7 +332,7 @@ export function ToolsDirectory() {
 
       <AdSlot className="mt-10" />
 
-      {filter !== 'popular' ? (
+      {filter !== 'popular' && filter !== 'workflows' ? (
         <div className="mt-10 space-y-10">
           {groups.map((group) => (
             <section key={group.category} aria-labelledby={`category-${group.category}`}>
@@ -213,7 +347,7 @@ export function ToolsDirectory() {
                   {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
                 </span>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              <div className={cx(GRID, 'mt-4')}>
                 {group.tools.map((tool) => (
                   <ToolCard key={tool.slug} slug={tool.slug} />
                 ))}
@@ -223,8 +357,8 @@ export function ToolsDirectory() {
         </div>
       ) : null}
 
-      {!trimmed && filter !== 'popular' ? (
-        <div className="mt-12 flex flex-col gap-2 rounded-2xl border border-mint-200 bg-mint-50/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+      {!trimmed && filter !== 'popular' && filter !== 'workflows' ? (
+        <div className="mt-12 flex flex-col gap-2 rounded-2xl border border-line bg-cream p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed text-ink-soft">
             <Badge tone="mint" className="mr-2">
               All {TOOLS.length} tools
