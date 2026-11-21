@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { ToolsDirectory } from '@/components/ToolsDirectory';
 import { Badge, Button } from '@/components/ui';
-import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
+import { formatINR, FREE_DAILY_TASKS, PRICING, PRICING_INR } from '@/lib/pricing';
 import { site } from '@/lib/site';
 import { TOOLS } from '@/lib/tools';
 
@@ -33,7 +33,7 @@ export default function ToolsPage() {
             Files never leave your device
           </span>
           <span aria-hidden="true">·</span>
-          <span>{FREE_DAILY_TASKS} free tasks a day</span>
+          <span>{FREE_DAILY_TASKS} free tasks a day — {formatINR(PRICING_INR.free)} forever</span>
           <span aria-hidden="true">·</span>
           <span>No watermarks on output</span>
         </div>
@@ -49,9 +49,11 @@ export default function ToolsPage() {
             Need more than {FREE_DAILY_TASKS} tasks a day?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year for unlimited tasks and no
-            ads. Prefer to pay once? A Day Pass unlocks everything for 24 hours, and Batch and Studio
-            Packs add tasks that never expire. {PRICING.refundDays}-day refund, same local processing.
+            Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year (
+            {formatINR(PRICING_INR.proMonthly)}/{formatINR(PRICING_INR.proYearly)} in India) for unlimited
+            tasks and no ads. Prefer to pay once? A Day Pass from {formatINR(PRICING_INR.day)} unlocks
+            everything for 24 hours, and Batch and Studio Packs add tasks that never expire.{' '}
+            {PRICING.refundDays}-day refund, same local processing.
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
