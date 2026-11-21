@@ -126,17 +126,19 @@ export function CompressTool() {
                         : 'border-line bg-white hover:border-ink/20',
                     )}
                   >
-                    <input
-                      type="radio"
-                      name="compression-level"
-                      value={option.id}
-                      checked={checked}
-                      onChange={() => setLevelId(option.id)}
-                      className="sr-only"
-                    />
                     <span className="flex items-center justify-between gap-2">
-                      <span className={cx('text-sm font-medium', checked ? 'text-mint-800' : 'text-ink')}>
-                        {option.name}
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="compression-level"
+                          value={option.id}
+                          checked={checked}
+                          onChange={() => setLevelId(option.id)}
+                          className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-mint-600"
+                        />
+                        <span className={cx('text-sm font-medium', checked ? 'text-mint-800' : 'text-ink')}>
+                          {option.name}
+                        </span>
                       </span>
                       {option.id === 'balanced' ? (
                         <span className="rounded-full border border-mint-200 bg-white px-2 py-0.5 text-[10px] font-medium text-mint-700">
