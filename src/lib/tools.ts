@@ -18,6 +18,7 @@ export type ToolIconName =
   | 'clean-pdf'
   | 'pdf-to-text'
   | 'pdf-to-word'
+  | 'docx-to-pdf'
   | 'n-up'
   | 'metadata'
   | 'page-size';
@@ -851,6 +852,55 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ['pdf-to-text', 'pdf-to-jpg', 'clean-pdf'],
+  },
+  {
+    slug: 'docx-to-pdf',
+    name: 'Word to PDF',
+    h1: 'Convert a Word .docx file to PDF',
+    metaTitle: 'Word to PDF Converter — Free, Private, No Upload',
+    metaDescription:
+      'Convert Word .docx files to PDF in your browser. Choose A4 or Letter, margins, and text size. Text, headings, lists, and simple tables are kept. Your file is never uploaded.',
+    blurb: 'Turn a .docx into a clean PDF without uploading it or installing Office.',
+    intro:
+      'A text-first Word to PDF converter. Headings, paragraphs, lists, and simple tables become readable PDF pages, built locally in this tab.',
+    category: 'convert',
+    icon: 'docx-to-pdf',
+    keywords: [
+      'word to pdf',
+      'docx to pdf',
+      'convert word to pdf',
+      'word to pdf without upload',
+      'private docx to pdf converter',
+    ],
+    steps: [
+      {
+        title: 'Drop in a .docx',
+        body: 'Choose a modern Word document. Legacy .doc files need to be saved as .docx first.',
+      },
+      {
+        title: 'Set the page',
+        body: 'Pick A4 or Letter, a comfortable margin, and a body text size.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'The PDF is assembled in your browser. Nothing is sent to a server.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will the PDF look exactly like the Word document?',
+        a: 'No. This is a text-first converter. It keeps headings, paragraphs, lists, and simple tables, but not images, columns, exact fonts, or page art. Use Word or Google Docs when visual fidelity is essential.',
+      },
+      {
+        q: 'Can I convert .doc files?',
+        a: 'Not directly. Open the file in Word, LibreOffice, or Google Docs and save it as .docx, then drop it here.',
+      },
+      {
+        q: 'Are my documents uploaded?',
+        a: 'No. The .docx is unzipped and rebuilt as a PDF inside your browser tab. There is no upload endpoint and no account.',
+      },
+    ],
+    related: ['pdf-to-word', 'pdf-to-text', 'jpg-to-pdf'],
   },
   {
     slug: 'n-up-pdf',

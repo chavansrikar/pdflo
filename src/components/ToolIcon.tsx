@@ -41,6 +41,7 @@ const ICONS: Record<ToolIconName, LucideIcon> = {
   'clean-pdf': ShieldCheck,
   'pdf-to-text': FileText,
   'pdf-to-word': FileType2,
+  'docx-to-pdf': FileText,
   'n-up': Grid2X2,
   metadata: Tags,
   'page-size': Scaling,

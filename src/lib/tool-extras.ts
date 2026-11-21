@@ -398,6 +398,27 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Desktop converter', note: 'Adobe Acrobat or LibreOffice can attempt layout-preserving conversion, usually with a larger install.' },
     ],
   },
+  'docx-to-pdf': {
+    advanced: [
+      {
+        title: 'Text first, layout second',
+        body: 'This converter rebuilds headings, paragraphs, lists, and simple tables. It does not reproduce images, columns, exact fonts, or page art. That keeps it local and instant.',
+      },
+      {
+        title: 'Use clean Word structure',
+        body: 'Real headings and list styles produce a more readable PDF than manual spacing. Apply Heading 1 and Heading 2 in Word before converting.',
+      },
+      {
+        title: 'Check the page setup',
+        body: 'Match the paper size to where the PDF will be read or printed. A slightly larger margin makes long documents easier to read.',
+      },
+    ],
+    alternatives: [
+      { name: 'Word or Google Docs', note: 'Use the built-in export when exact layout and images matter.', href: 'https://www.google.com/docs' },
+      { name: 'PDF to Word', note: 'Going the other way? Turn PDF text into an editable .docx.', href: '/tools/pdf-to-word' },
+      { name: 'Print to PDF', note: 'Your operating system can print a .docx to PDF with full visual fidelity.' },
+    ],
+  },
   'n-up-pdf': {
     advanced: [
       {
