@@ -14,17 +14,15 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { AdSlot } from '@/components/AdSlot';
 import { QuickCheck } from '@/components/QuickCheck';
 import { ToolIcon } from '@/components/ToolIcon';
 import { Badge, Button } from '@/components/ui';
-import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
 import { site } from '@/lib/site';
 import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {
   title: 'Free PDF Converter, Compressor & Editor',
-  description: `Merge, split, compress, convert, sign, and edit PDFs, images, and Word files in your browser. ${FREE_DAILY_TASKS} free tasks a day, no uploads, no account.`,
+  description: `Merge, split, compress, convert, sign, and edit PDFs, images, and Word files in your browser. unlimited and free forever, no uploads, no account.`,
   keywords: [
     'free pdf converter',
     'pdf compressor',
@@ -41,13 +39,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'Free PDF Converter, Compressor & Editor · PDFNest',
-    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. ${FREE_DAILY_TASKS} free tasks a day, no uploads, no account.`,
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. unlimited and free forever, no uploads, no account.`,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Free PDF Converter, Compressor & Editor · PDFNest',
-    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. ${FREE_DAILY_TASKS} free tasks a day.`,
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. unlimited and free forever.`,
   },
 };
 
@@ -57,8 +55,8 @@ const HOME_FAQS = [
     a: 'Correct. PDFNest has no file-upload endpoint. The tools use pdf-lib and pdf.js, which run inside your browser tab. Your document is read from disk, processed with your device’s memory and CPU, and saved back to disk. There is no server copy to delete because none is ever made.',
   },
   {
-    q: 'What is the catch with the free plan?',
-    a: `Ten tasks per day, tracked in your browser, with small clearly marked ads on public pages. No account, no email, no watermark on your output. If that is not enough, Pro is $${PRICING.proMonthly}/month or $${PRICING.proYearly}/year (about $${PRICING.proYearlyMonthly}/month) for unlimited tasks and no ads. Prefer to pay once? A $${PRICING.day} Day Pass unlocks 24 hours, a $${PRICING.batch} Batch Pack adds ${PRICING.batchTasks} tasks that never expire, and a $${PRICING.studio} Studio Pack adds ${PRICING.studioTasks.toLocaleString()}. That is the whole business model.`,
+    q: 'Is PDFNest really free?',
+    a: 'Yes. Every tool is free, unlimited, and available to everyone. There are no paid tiers, subscriptions, passes, trials, watermarks, or card details. Your browser does the processing, so there is no server bill to recover through charges.',
   },
   {
     q: 'Do I need to install anything?',
@@ -73,8 +71,8 @@ const HOME_FAQS = [
     a: 'They are gone from memory when the tab closes, because they only ever lived in the tab. The file on your disk is untouched. Downloaded results are regular files saved by your browser.',
   },
   {
-    q: 'How does a pass work without an account?',
-    a: 'Buy through Gumroad, receive a key by email, and paste it on the activate page. PDFNest verifies the key once, then issues a short signed activation token bound to this browser. No login, no password, and no document data involved. The token can be re-checked quietly, so refunded or cancelled keys stop working, and a copied token will not unlock another device.',
+    q: 'Do I need an account or a license key?',
+    a: 'No. There is nothing to sign up for and no key to enter. Open any tool, drop in a file, and download the result. No email, no password, no activation screen.',
   },
 ];
 
@@ -97,7 +95,7 @@ const COMPARISON = [
   {
     label: 'What you pay',
     them: 'Watermarks, page limits, forced subscriptions',
-    us: `${FREE_DAILY_TASKS} tasks/day free · Pro from $${PRICING.proYearlyMonthly}/mo · $${PRICING.day} day pass`,
+    us: 'Nothing. Every tool is free, unlimited, and watermark-free.',
   },
 ];
 
@@ -105,7 +103,7 @@ const TRUST_POINTS = [
   { icon: Lock, label: '0 bytes uploaded' },
   { icon: WifiOff, label: 'Works in this tab' },
   { icon: Fingerprint, label: 'No account, no profile' },
-  { icon: Gauge, label: 'Free to start' },
+  { icon: Gauge, label: 'Free forever' },
 ];
 
 export default function HomePage() {
@@ -130,7 +128,7 @@ export default function HomePage() {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
-          description: `Free plan with ${FREE_DAILY_TASKS} tasks per day. Pro from $${PRICING.proYearlyMonthly}/month, or one-time passes from $${PRICING.day}.`,
+          description: 'Every tool is free, unlimited, and ad-free. No account or upload.',
         },
         featureList: TOOLS.map((tool) => tool.name),
       },
@@ -160,6 +158,9 @@ export default function HomePage() {
 
         <div className="mx-auto grid max-w-content gap-14 px-5 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-28">
           <div>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700">
+              sheaf - PDF Nest
+            </p>
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="mint">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -359,10 +360,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-content px-5 pt-6">
-        <AdSlot />
-      </div>
-
       {/* Why local ----------------------------------------------------------- */}
       <section id="why-local" className="scroll-mt-20">
         <div className="mx-auto grid max-w-content gap-12 px-5 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16 lg:py-24">
@@ -391,8 +388,8 @@ export default function HomePage() {
               {[
                 'No file-upload endpoint exists in the product.',
                 'No account, email, or document metadata is required.',
-                'Payments are handled by Gumroad, not by us.',
-                'The only customer data involved is an optional license key and a random device ID.',
+                'No license keys, checkout pages, or payment details anywhere.',
+                'No ads, no ad scripts, and no document analytics.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3 text-sm text-ink-soft">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-100 text-mint-700">
@@ -481,72 +478,45 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Pricing teaser ------------------------------------------------------ */}
+      {/* Free forever ------------------------------------------------------- */}
       <section className="mx-auto max-w-content px-5 py-20">
-        <div className="grid gap-8 rounded-4xl border border-line bg-cream p-7 shadow-card sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="grid gap-8 rounded-4xl border border-mint-200 bg-mint-50/70 p-7 shadow-card sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <Badge tone="mint">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              A small, honest business
+              Free forever, for everyone
             </Badge>
             <h2 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight text-ink">
-              Free for a real workload. Pro when PDFs are part of the job.
+              Every tool. No limits. No sign-up. No charge.
             </h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
-              {FREE_DAILY_TASKS} tasks a day, every tool, no watermark, no sign-up — supported by small
-              ads. Need more? Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year ($
-              {PRICING.proYearlyMonthly}/month). Prefer to pay once? A ${PRICING.day} Day Pass, $
-              {PRICING.batch} for {PRICING.batchTasks} tasks, or ${PRICING.studio} for{' '}
-              {PRICING.studioTasks.toLocaleString()}. No cancellation maze on any of them.
+              All {TOOLS.length} tools — merge, split, compress, convert, rotate, sign, organize, and more —
+              are free and unlimited. No watermarks, no daily counter, no ads, and no card details. The work
+              happens in your browser, so there is no server bill to pass on to you.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button href="/pricing" variant="primary">
-                See plans
+              <Button href="/tools" variant="primary">
+                Open the toolkit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="/tools" variant="outline">
-                Start with a tool
+              <Button href="/pricing" variant="outline">
+                Why it is free
               </Button>
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Free</p>
-              <p className="mt-2 font-display text-4xl text-ink">$0</p>
-              <p className="mt-1 text-xs text-ink-muted">
-                {FREE_DAILY_TASKS} tasks a day · all tools · small ads
-              </p>
-            </div>
-            <div className="rounded-2xl border border-mint-300 bg-mint-50 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-800">
-                  Pro Yearly
-                </p>
-                <span className="rounded-full bg-mint-700 px-2 py-0.5 text-[10px] font-medium text-white">
-                  Best value
-                </span>
+            {[
+              ['Every tool', 'Unlimited use, no daily cap'],
+              ['No account', 'No email, no login, no key'],
+              ['No ads', 'No ad script or tracking pixels'],
+              ['No watermark', 'Clean output, every time'],
+            ].map(([title, body]) => (
+              <div key={title} className="rounded-2xl border border-line bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-700">{title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
               </div>
-              <p className="mt-2 font-display text-4xl text-ink">${PRICING.proYearly}</p>
-              <p className="mt-1 text-xs text-ink-muted">
-                ${PRICING.proYearlyMonthly}/mo · unlimited · no ads
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Day Pass</p>
-              <p className="mt-2 font-display text-4xl text-ink">
-                ${PRICING.day}
-                <span className="ml-1 font-sans text-sm font-normal text-ink-muted">/24h</span>
-              </p>
-              <p className="mt-1 text-xs text-ink-muted">unlimited · no ads · no renewal</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Batch Pack</p>
-              <p className="mt-2 font-display text-4xl text-ink">${PRICING.batch}</p>
-              <p className="mt-1 text-xs text-ink-muted">
-                {PRICING.batchTasks} tasks · never expire · no ads
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -671,7 +641,7 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button href="/pricing" size="lg" variant="outline">
-                Compare plans
+                Why it is free
               </Button>
             </div>
           </div>

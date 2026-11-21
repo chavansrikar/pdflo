@@ -1,12 +1,13 @@
-# PDFNest feature documentation
+# sheaf - PDF Nest documentation
 
-This folder documents individual product features: what they do, why they exist, how they are built, how
-they behave on different screen sizes, which tools they use, and where the code lives.
+Documentation for the product, organized into three sections: **Features** (what ships and why),
+**Research** (market and positioning work), and **Deployment** (how it is shipped and verified).
 
-## Index
+## Features
 
 | Feature | Branch | Doc |
 | --- | --- | --- |
+| 100% free forever (no payments, ads, accounts, or limits) | `feature/free-forever` | [free-forever.md](features/free-forever.md) |
 | Openable Organize page cards | `feature/organize-page-preview` | [organize-page-preview.md](features/organize-page-preview.md) |
 | Visual page picker (Extract, Delete, Rotate) | `feature/visual-page-picker` | [visual-page-picker.md](features/visual-page-picker.md) |
 | PDF output previews | `feature/pdf-output-previews` | [pdf-output-previews.md](features/pdf-output-previews.md) |
@@ -15,21 +16,26 @@ they behave on different screen sizes, which tools they use, and where the code 
 | N-up PDF (multiple pages per sheet) | `feature/n-up-pdf` | [n-up-pdf.md](features/n-up-pdf.md) |
 | PDF metadata editor | `feature/metadata-editor` | [metadata-editor.md](features/metadata-editor.md) |
 | Page size / resize PDF | `feature/page-size` | [page-size.md](features/page-size.md) |
-| PDFNest SEO rebrand, 10-task free tier, Pro plans | `feature/seo-rebrand` | [seo-rebrand.md](features/seo-rebrand.md) |
+| SEO rebrand and keyword-rich tool URLs | `feature/seo-rebrand` | [seo-rebrand.md](features/seo-rebrand.md) |
 | Canonical subdomain and wildcard redirects | `feature/subdomain-redirects` | [subdomain-redirects.md](features/subdomain-redirects.md) |
 | WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
 | Word .docx to PDF converter | `feature/docx-to-pdf` | [docx-to-pdf.md](features/docx-to-pdf.md) |
-| India-friendly INR pricing display | `feature/inr-pricing` | [inr-pricing.md](features/inr-pricing.md) |
 
-## How features are shipped
+## Research
 
-1. One branch per feature: `feature/<short-name>`.
-2. The feature is implemented with the existing design system, not a parallel one.
-3. Typecheck, tests, and a production build must pass before commit.
-4. The feature gets a document in `docs/features/` covering behavior and trade-offs.
-5. Merge to `main` only after the checks pass; Vercel deploys `main` automatically.
+| Topic | Doc |
+| --- | --- |
+| IT companies and PDF products doing similar document work, what they charge, and how PDFNest differs | [competitors.md](research/competitors.md) |
 
-## Verification commands
+## Deployment
+
+- **Live site:** <https://sheaf.aimldashers.design/>
+- **Repository:** connected to Vercel; every push to `main` triggers a production deployment.
+- **Setup and environment:** see [DEPLOY.md](../DEPLOY.md) and [.env.example](../.env.example).
+- **Release process:** one branch per feature, checks must pass, merge to `main` with `--no-ff`, then
+  verify the live site.
+
+### Verification commands
 
 ```bash
 npm run typecheck
@@ -37,9 +43,10 @@ npm test
 npm run build
 ```
 
-## Design rules
+### Design rules
 
 - **Local first:** document bytes never enter a `fetch` body, `FormData`, or server storage.
+- **Free first:** no paywalls, ads, accounts, task limits, or upgrade prompts anywhere in the product.
 - **Mobile first:** every interactive control must be usable with a thumb; hover-only affordances are
   decoration, never the only way to do something.
 - **Honest states:** loading, empty, removed, and error states are visible and explain what happened.

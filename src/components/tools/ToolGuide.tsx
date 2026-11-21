@@ -4,7 +4,6 @@ import { Button, Badge } from '@/components/ui';
 import { getRelatedTools, type Tool } from '@/lib/tools';
 import { getToolExtra } from '@/lib/tool-extras';
 import { ToolIcon } from '@/components/ToolIcon';
-import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
 
 export function ToolGuide({ tool }: { tool: Tool }) {
   const related = getRelatedTools(tool);
@@ -143,26 +142,23 @@ export function ToolGuide({ tool }: { tool: Tool }) {
           <div className="mt-14 flex flex-col gap-5 rounded-3xl bg-ink p-7 text-cream sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mint-300">
-                PDFNest plans
+                Always free
               </p>
               <h2 className="mt-2 font-display text-3xl leading-tight tracking-tight text-cream">
-                For the days when {FREE_DAILY_TASKS} free tasks is not enough.
+                Every tool, every file, every time.
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-cream/65">
-                Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year ($
-                {PRICING.proYearlyMonthly}/month) for unlimited tasks and no ads. Prefer to pay once? A $
-                {PRICING.day} Day Pass for one urgent job, ${PRICING.batch} for {PRICING.batchTasks}{' '}
-                tasks, or ${PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. No ads on any paid
-                plan. {PRICING.refundDays}-day refund.
+                No daily limit, no account, no watermark, no ads. Files are processed on your device, so we
+                can keep the whole toolkit free for everyone.
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-              <Button href="/pricing" variant="secondary">
-                See plans
+              <Button href="/tools" variant="secondary">
+                More tools
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="/activate" variant="onDark">
-                Activate a key
+              <Button href="/pricing" variant="onDark">
+                Why it’s free
               </Button>
             </div>
           </div>

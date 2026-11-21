@@ -98,9 +98,17 @@ export function Dropzone({
         <span id={hintId} className="mt-1 max-w-md text-sm leading-relaxed text-ink-muted">
           {hint}
         </span>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-ink-muted shadow-sm">
+        <span
+          className={cx(
+            'inline-flex items-center justify-center rounded-full bg-mint-600 font-semibold text-white shadow-sm transition-colors group-hover:bg-mint-700',
+            compact ? 'mt-3 px-4 py-2 text-xs' : 'mt-5 px-6 py-3 text-sm',
+          )}
+        >
+          Add files
+        </span>
+        <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
           <Lock className="h-3 w-3 text-mint-600" aria-hidden="true" />
-          Never uploaded
+          Never uploaded · free and unlimited
         </span>
       </button>
     </div>

@@ -38,6 +38,8 @@ export type Tool = {
   intro: string;
   category: ToolCategory;
   icon: ToolIconName;
+  /** Price in USD. Every tool is 0 (free forever); future paid tools can set this later. */
+  amount: number;
   keywords: string[];
   steps: Array<{ title: string; body: string }>;
   faqs: Faq[];
@@ -70,6 +72,7 @@ export const TOOL_CATEGORIES: Record<ToolCategory, { label: string; description:
 export const TOOLS: Tool[] = [
   {
     slug: 'merge-pdf',
+    amount: 0,
     name: 'Merge PDF',
     h1: 'Merge PDF files',
     metaTitle: 'Merge PDF Files Online — Free & Private',
@@ -113,6 +116,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'split-pdf',
+    amount: 0,
     name: 'Split PDF',
     h1: 'Split a PDF into separate files',
     metaTitle: 'Split PDF Online — Free, Private, No Upload',
@@ -156,6 +160,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'organize-pdf',
+    amount: 0,
     name: 'Organize PDF',
     h1: 'Reorder, rotate, and delete pages',
     metaTitle: 'Organize PDF Pages Online — Reorder, Rotate, Delete',
@@ -199,6 +204,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'edit-pdf-metadata',
+    amount: 0,
     name: 'Edit Metadata',
     h1: 'View and edit PDF metadata',
     metaTitle: 'Edit PDF Metadata Online — Title, Author, Keywords',
@@ -253,6 +259,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'add-page-numbers-to-pdf',
+    amount: 0,
     name: 'Page numbers',
     h1: 'Add page numbers to a PDF',
     metaTitle: 'Add Page Numbers to PDF Online — Free',
@@ -296,6 +303,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'watermark-pdf',
+    amount: 0,
     name: 'Watermark PDF',
     h1: 'Watermark a PDF',
     metaTitle: 'Add Watermark to PDF Online — Free & Private',
@@ -339,6 +347,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'jpg-to-pdf',
+    amount: 0,
     name: 'JPG to PDF',
     h1: 'Convert JPG images to PDF',
     metaTitle: 'JPG to PDF Converter — Free Online, No Upload',
@@ -382,6 +391,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'pdf-to-jpg',
+    amount: 0,
     name: 'PDF to JPG',
     h1: 'Convert PDF pages to JPG images',
     metaTitle: 'PDF to JPG Converter — Free Online, No Upload',
@@ -425,6 +435,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'compress-pdf',
+    amount: 0,
     name: 'Compress PDF',
     h1: 'Compress a PDF',
     metaTitle: 'Compress PDF Online — Reduce PDF File Size Free',
@@ -468,6 +479,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'rotate-pdf',
+    amount: 0,
     name: 'Rotate PDF',
     h1: 'Rotate PDF pages',
     metaTitle: 'Rotate PDF Online — Free & Private',
@@ -511,6 +523,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'extract-pdf-pages',
+    amount: 0,
     name: 'Extract pages',
     h1: 'Extract pages from a PDF',
     metaTitle: 'Extract Pages from PDF Online — Free',
@@ -554,6 +567,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'delete-pdf-pages',
+    amount: 0,
     name: 'Delete pages',
     h1: 'Delete pages from a PDF',
     metaTitle: 'Delete Pages from PDF Online — Free',
@@ -597,6 +611,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'crop-pdf',
+    amount: 0,
     name: 'Crop PDF',
     h1: 'Crop PDF margins',
     metaTitle: 'Crop PDF Online — Free & Private',
@@ -640,6 +655,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'add-header-footer-to-pdf',
+    amount: 0,
     name: 'Header & footer',
     h1: 'Add a header or footer to a PDF',
     metaTitle: 'Add Header & Footer to PDF Online — Free',
@@ -683,6 +699,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'sign-pdf',
+    amount: 0,
     name: 'Sign PDF',
     h1: 'Sign a PDF',
     metaTitle: 'Sign PDF Online — Free, Private, No Upload',
@@ -726,6 +743,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'clean-pdf',
+    amount: 0,
     name: 'Clean PDF',
     h1: 'Remove PDF metadata and hidden extras',
     metaTitle: 'Clean PDF Metadata & Hidden Data — Free',
@@ -769,6 +787,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'pdf-to-text',
+    amount: 0,
     name: 'PDF to text',
     h1: 'Convert a PDF to text or Markdown',
     metaTitle: 'PDF to Text Converter — Free Online, No Upload',
@@ -812,6 +831,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'pdf-to-word',
+    amount: 0,
     name: 'PDF to Word',
     h1: 'Convert a PDF to an editable Word file',
     metaTitle: 'PDF to Word Converter — Free Online, No Upload',
@@ -855,6 +875,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'docx-to-pdf',
+    amount: 0,
     name: 'Word to PDF',
     h1: 'Convert a Word .docx file to PDF',
     metaTitle: 'Word to PDF Converter — Free, Private, No Upload',
@@ -904,6 +925,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'n-up-pdf',
+    amount: 0,
     name: 'N-up PDF',
     h1: 'Print multiple PDF pages per sheet',
     metaTitle: 'N-up PDF — Print 2, 4, 6, or 9 Pages per Sheet',
@@ -958,6 +980,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'resize-pdf',
+    amount: 0,
     name: 'Page Size',
     h1: 'Change PDF page size to A4, Letter, or Legal',
     metaTitle: 'Resize PDF Pages to A4, Letter, or Legal — Free',
