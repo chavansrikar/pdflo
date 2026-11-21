@@ -19,6 +19,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | Canonical subdomain and wildcard redirects | `feature/subdomain-redirects` | [subdomain-redirects.md](features/subdomain-redirects.md) |
 | WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
 | Word .docx to PDF converter | `feature/docx-to-pdf` | [docx-to-pdf.md](features/docx-to-pdf.md) |
+| India-friendly INR pricing display | `feature/inr-pricing` | [inr-pricing.md](features/inr-pricing.md) |
 
 ## How features are shipped
 

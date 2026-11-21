@@ -18,11 +18,11 @@ import {
 import { PricingPlans } from '@/components/PricingPlans';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
-import { FREE_DAILY_TASKS, hasCheckout, PRICING } from '@/lib/pricing';
+import { formatINR, FREE_DAILY_TASKS, hasCheckout, PRICING, PRICING_INR } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Pricing — Free PDF Tools & Pro Plans',
-  description: `PDFNest is free for ${FREE_DAILY_TASKS} tasks a day with small ads. Go Pro for $${PRICING.proMonthly}/month or $${PRICING.proYearly}/year (about $${PRICING.proYearlyMonthly}/month), or choose a $${PRICING.day} Day Pass, $${PRICING.batch} Batch Pack (${PRICING.batchTasks} tasks), or $${PRICING.studio} Studio Pack (${PRICING.studioTasks.toLocaleString()} tasks).`,
+  description: `PDFNest is free for ${FREE_DAILY_TASKS} tasks a day with small ads — ${formatINR(PRICING_INR.free)} forever. Go Pro for $${PRICING.proMonthly}/month or $${PRICING.proYearly}/year (about $${PRICING.proYearlyMonthly}/month), or choose a $${PRICING.day} Day Pass, $${PRICING.batch} Batch Pack (${PRICING.batchTasks} tasks), or $${PRICING.studio} Studio Pack (${PRICING.studioTasks.toLocaleString()} tasks). India-friendly prices: ${formatINR(PRICING_INR.proMonthly)}/month or ${formatINR(PRICING_INR.proYearly)}/year for Pro, from ${formatINR(PRICING_INR.day)} for a pass.`,
   alternates: { canonical: '/pricing' },
 };
 
@@ -42,6 +42,10 @@ const PLAN_FAQ = [
   {
     q: 'What do I get with Pro?',
     a: `Pro Monthly is $${PRICING.proMonthly}/month and Pro Yearly is $${PRICING.proYearly}/year — about $${PRICING.proYearlyMonthly}/month. Both include unlimited tasks, no ads, every current and future tool, and the same local processing. Pro Yearly adds priority email support and six months free compared with paying monthly.`,
+  },
+  {
+    q: 'Do you have India-friendly pricing?',
+    a: `Yes. Every plan shows an India price next to the USD one: ${formatINR(PRICING_INR.free)} for the free tier (free forever), ${formatINR(PRICING_INR.proMonthly)}/month or ${formatINR(PRICING_INR.proYearly)}/year (about ${formatINR(PRICING_INR.proYearlyMonthly)}/month effective) for Pro, and ${formatINR(PRICING_INR.day)}, ${formatINR(PRICING_INR.batch)}, and ${formatINR(PRICING_INR.studio)} for the Day, Batch, and Studio passes. These are set well below a straight USD conversion so people in India get a fairer price. Gumroad checkout is in USD — the rupee amounts are a display reference, not a second billing currency. The core tools stay ${formatINR(PRICING_INR.free)} everywhere, on every domain, forever.`,
   },
   {
     q: 'Can I cancel Pro?',
@@ -111,8 +115,8 @@ const COMPETITORS = [
   },
   {
     name: 'PDFNest',
-    price: `$${PRICING.proYearlyMonthly}/mo Pro · $${PRICING.day} day pass`,
-    note: `Free: ${FREE_DAILY_TASKS} tasks/day. Pro: $${PRICING.proMonthly}/mo or $${PRICING.proYearly}/yr. One-time passes from $${PRICING.day}.`,
+    price: `$${PRICING.proYearlyMonthly}/mo · ${formatINR(PRICING_INR.proYearlyMonthly)}/mo in India`,
+    note: `Free: ${FREE_DAILY_TASKS} tasks/day, ${formatINR(PRICING_INR.free)} forever. Pro: $${PRICING.proMonthly}/mo or $${PRICING.proYearly}/yr (${formatINR(PRICING_INR.proMonthly)}/${formatINR(PRICING_INR.proYearly)} in India). One-time passes from $${PRICING.day} (${formatINR(PRICING_INR.day)}).`,
   },
 ];
 
@@ -184,7 +188,8 @@ export default function PricingPage() {
       <div className="mx-auto max-w-3xl text-center">
         <Badge tone="mint">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          Free with small ads · Pro from ${PRICING.proYearlyMonthly}/mo · one-time passes
+          {formatINR(PRICING_INR.free)} free forever · Pro in India from{' '}
+          {formatINR(PRICING_INR.proMonthly)}/mo · one-time passes
         </Badge>
         <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight text-ink sm:text-6xl">
           Free for the everyday. Pro for the heavy days.
@@ -195,6 +200,11 @@ export default function PricingPage() {
           /month). Prefer to pay once? A ${PRICING.day} Day Pass, ${PRICING.batch} Batch Pack (
           {PRICING.batchTasks} tasks), or ${PRICING.studio} Studio Pack (
           {PRICING.studioTasks.toLocaleString()} tasks). No account needed for any of them.
+        </p>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-mint-700">
+          In India, the same tools stay {formatINR(PRICING_INR.free)} forever — Pro is{' '}
+          {formatINR(PRICING_INR.proMonthly)}/month or {formatINR(PRICING_INR.proYearly)}/year, with passes
+          from {formatINR(PRICING_INR.day)}. Lower prices, same local privacy.
         </p>
       </div>
 
@@ -249,12 +259,12 @@ export default function PricingPage() {
             {
               icon: Timer,
               title: 'Pro for regulars',
-              body: `$${PRICING.proMonthly}/month or $${PRICING.proYearly}/year ($${PRICING.proYearlyMonthly}/month) for unlimited tasks, no ads, and every tool. Cancel anytime.`,
+              body: `$${PRICING.proMonthly}/month or $${PRICING.proYearly}/year ($${PRICING.proYearlyMonthly}/month) for unlimited tasks, no ads, and every tool. In India: ${formatINR(PRICING_INR.proMonthly)}/month or ${formatINR(PRICING_INR.proYearly)}/year. Cancel anytime.`,
             },
             {
               icon: Coins,
               title: 'Passes for one-off jobs',
-              body: `$${PRICING.day} for a day, ${PRICING.batchTasks} tasks for $${PRICING.batch}, or ${PRICING.studioTasks.toLocaleString()} for $${PRICING.studio}. One payment, no renewal.`,
+              body: `$${PRICING.day} for a day, ${PRICING.batchTasks} tasks for $${PRICING.batch}, or ${PRICING.studioTasks.toLocaleString()} for $${PRICING.studio}. In India: ${formatINR(PRICING_INR.day)}, ${formatINR(PRICING_INR.batch)}, or ${formatINR(PRICING_INR.studio)}. One payment, no renewal.`,
             },
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -356,8 +366,9 @@ export default function PricingPage() {
               <Sparkles className="h-4 w-4 text-mint-700" aria-hidden="true" />
               <p className="mt-2 text-sm font-medium text-ink">Pro subscriptions</p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year for unlimited tasks and no ads.
-                Billed through Gumroad; cancel whenever you like.
+                ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year for unlimited tasks and no ads
+                (${formatINR(PRICING_INR.proMonthly)}/${formatINR(PRICING_INR.proYearly)} in India).
+                Billed through Gumroad in USD; cancel whenever you like.
               </p>
             </div>
             <div className="rounded-2xl border border-mint-200 bg-white p-4">

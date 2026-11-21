@@ -25,6 +25,28 @@ export const PRICING = {
 } as const;
 
 /**
+ * India-friendly regional pricing. These are display-only reference prices for
+ * visitors in India — checkout still uses the USD Gumroad links below. The core
+ * toolkit stays free forever (₹0); only the optional Pro plans and one-time
+ * passes carry an India price, set well below a straight USD conversion.
+ */
+export const PRICING_INR = {
+  free: 0,
+  proMonthly: 499,
+  proYearly: 2999,
+  /** Effective monthly price when Pro Yearly is paid up front (≈₹249/month). */
+  proYearlyMonthly: 249,
+  day: 149,
+  batch: 499,
+  studio: 1999,
+} as const;
+
+/** Format an amount as Indian rupees with en-IN digit grouping (2999 → ₹2,999). */
+export function formatINR(amount: number): string {
+  return `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount)}`;
+}
+
+/**
  * Checkout URLs are public on purpose: they only ever point at the payment
  * processor's hosted checkout. Use Gumroad (free to start) or Stripe Payment
  * Links. If a link is missing, checkout CTAs fall back to email so the site

@@ -3,7 +3,7 @@
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { CheckoutLink } from '@/components/CheckoutLink';
 import { Button } from '@/components/ui';
-import { CHECKOUT, FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
+import { CHECKOUT, formatINR, FREE_DAILY_TASKS, PRICING, PRICING_INR } from '@/lib/pricing';
 
 const FREE_FEATURES = [
   `${FREE_DAILY_TASKS} tasks every day`,
@@ -80,6 +80,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-ink">$0</span>
           <span className="text-sm text-ink-muted">forever</span>
         </div>
+        <p className="mt-1 text-xs font-semibold text-mint-700">
+          {formatINR(PRICING_INR.free)} · free forever, for everyone
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
           For the occasional merge, split, compress, or page-number rescue.
         </p>
@@ -102,6 +105,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-ink">${PRICING.proMonthly}</span>
           <span className="text-sm text-ink-muted">/ month</span>
         </div>
+        <p className="mt-1 text-[11px] text-ink-muted">
+          {formatINR(PRICING_INR.proMonthly)} / month · India price
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
           For a busy month with no long commitment. Cancel whenever you like.
         </p>
@@ -127,6 +133,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-cream">${PRICING.proYearly}</span>
           <span className="text-sm text-cream/60">/ year</span>
         </div>
+        <p className="mt-1 text-[11px] text-mint-300">
+          {formatINR(PRICING_INR.proYearly)} / year · India price (~{formatINR(PRICING_INR.proYearlyMonthly)}/mo)
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-cream/60">
           ${PRICING.proYearlyMonthly}/month effective. The iLovePDF-style plan, without the iLovePDF price.
         </p>
@@ -148,6 +157,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-ink">${PRICING.day}</span>
           <span className="text-sm text-ink-muted">/ 24h</span>
         </div>
+        <p className="mt-1 text-[11px] text-ink-muted">
+          {formatINR(PRICING_INR.day)} · India price
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
           One urgent job, no subscription, no reminder email next month.
         </p>
@@ -172,6 +184,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-ink">${PRICING.batch}</span>
           <span className="text-sm text-ink-muted">once</span>
         </div>
+        <p className="mt-1 text-[11px] text-ink-muted">
+          {formatINR(PRICING_INR.batch)} · India price
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
           {PRICING.batchTasks} tasks that never expire. For the month you actually have PDF work.
         </p>
@@ -198,6 +213,9 @@ export function PricingPlans() {
           <span className="font-display text-4xl tracking-tight text-ink">${PRICING.studio}</span>
           <span className="text-sm text-ink-muted">once</span>
         </div>
+        <p className="mt-1 text-[11px] text-ink-muted">
+          {formatINR(PRICING_INR.studio)} · India price
+        </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
           {PRICING.studioTasks.toLocaleString()} tasks for freelancers, offices, and batch weeks.
         </p>
