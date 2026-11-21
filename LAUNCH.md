@@ -1,4 +1,4 @@
-# Launching SheafPDF
+# Launching PDFNest
 
 This is a distribution plan, not a growth fantasy. A new PDF utility with no audience usually earns
 **$0–$150 in its first month**, even with a good launch. The product is priced and built to be useful
@@ -14,7 +14,7 @@ The honest goal for the first 30 days is:
 
 ## Positioning
 
-**One sentence:** SheafPDF is a PDF toolkit that runs entirely in your browser — merge, split, organize,
+**One sentence:** PDFNest is a PDF toolkit that runs entirely in your browser — merge, split, organize,
 sign, clean, convert, and compress without uploading your files.
 
 **Who it is for:** people who handle contracts, invoices, applications, scans, or client documents and do
@@ -25,9 +25,10 @@ professionals, and anyone on a locked-down work laptop.
 
 - The privacy claim is architectural, not a policy promise. There is no upload endpoint.
 - No account, no email wall, no watermark on the output.
-- A genuinely usable free plan: 3 tasks a day, supported by small clearly marked ads.
+- A genuinely usable free plan: 10 tasks a day, supported by small clearly marked ads.
 - Fast, focused tools instead of a bloated suite.
-- One-time passes for people who hate subscriptions: $2 for a day, $6 for 100 tasks, $24 for 1,000.
+- Pro for regular users at $6/month or $36/year, plus one-time passes for people who hate
+  subscriptions: $2 for a day, $6 for 100 tasks, $24 for 1,000.
 
 **What not to claim:** HIPAA, GDPR certification, "military-grade", "bank-level", "unhackable", "Adobe
 killer", or that files are "deleted from our servers" (they never arrive). Claims like these invite
@@ -37,17 +38,21 @@ scrutiny the product cannot survive.
 
 | Plan | Price | Notes |
 | --- | --- | --- |
-| Free | $0 | 3 tasks/day, all tools, no account, small ads. |
+| Free | $0 | 10 tasks/day, all tools, no account, small ads. |
+| Pro Monthly | $6/month | Unlimited tasks, no ads, cancel anytime. |
+| Pro Yearly | $36/year | About $3/month, unlimited tasks, no ads, priority support. |
 | Day Pass | $2 | Unlimited tasks for 24 hours. No ads, no renewal. |
 | Batch Pack | $6 | 100 tasks, no expiry, no ads. About 6¢ per task. |
 | Studio Pack | $24 | 1,000 tasks, no expiry, no ads, priority support. About 2.4¢ per task. |
 
 Why this structure:
 
-- It matches the iLovePDF/Sejda mental model but removes the recurring charge. A person with one urgent
-  PDF job can pay $2 without thinking about next month's bill.
-- The Batch Pack is the anchor: 100 tasks for $6 is cheap enough to be an impulse buy and large enough to
-  cover a real project. The Studio Pack exists for freelancers and offices who batch work.
+- It follows the iLovePDF playbook: a free tier with ads, an optional subscription for regular users, and
+  lower-pressure one-time options. A person with one urgent PDF job can pay $2 without thinking about
+  next month's bill.
+- Pro Yearly is the anchor for recurring use: $36/year is half the monthly price of iLovePDF Premium.
+- The Batch Pack is the impulse buy: 100 tasks for $6 is large enough to cover a real project. The Studio
+  Pack exists for freelancers and offices who batch work.
 - Ads keep the free tier alive without punishing casual users. They are placed only on public pages and
   never inside the processing workspace.
 - Gumroad takes a per-sale fee plus processing. At $6, plan on roughly $1 in fees; at $24, roughly $2–$3.
@@ -55,8 +60,9 @@ Why this structure:
 - Do not discount below $4 for the Batch Pack in the first month. Deep discounts attract refunds and make
   the regular price look fake.
 
-**No subscription is promoted.** Legacy monthly/annual/lifetime products still work for customers who
-bought them before the pass model, but new checkout links point only at the three passes.
+**Subscriptions are optional.** Pro Monthly and Pro Yearly sit beside the three one-time passes, so a
+visitor can choose recurring or single-payment. Legacy lifetime products still work for customers who
+bought them earlier.
 
 ## Week 1: make the storefront real
 
@@ -85,15 +91,15 @@ Reddit later the same morning, spaced by at least an hour so you can reply thoug
 
 - **Tagline:** PDF tools that never upload your files.
 - **Description:** Merge, split, organize, sign, clean, convert, and compress PDFs in your browser. No
-  uploads, no account, 3 free tasks a day. Need more? $2 for a day or $6 for 100 tasks.
+  uploads, no account, 10 free tasks a day. Need more? Pro from $3/month, or pay once from $2.
 - **First comment:** explain the architectural choice (pdf-lib + pdf.js, no upload route), the
-  compression trade-off, the pass pricing, and ask which tool people want next. Include the free plan and
-  be explicit that there is no subscription.
+  compression trade-off, the optional Pro plans and one-time passes, and ask which tool people want next.
+  Be explicit that the free plan does not require a subscription.
 - Reply to every comment. Do not ask for upvotes, buy upvotes, or coordinate voting rings.
 
 ### Show HN
 
-- **Title:** Show HN: SheafPDF – PDF tools that run entirely in your browser
+- **Title:** Show HN: PDFNest – PDF tools that run entirely in your browser
 - **Body:** short, technical, and honest. Mention the client-side design, the limits, what is not built
   (OCR, redaction), the free plan, and the one-time passes. Link the site, not a landing-page wrapper.
 - Expect skepticism about the privacy claim. Answer with the architecture, not marketing copy.
@@ -120,8 +126,9 @@ back for a $6 product.
 ### Build in public
 
 Post the demo GIF on X/LinkedIn/Bluesky with a concrete workflow, not a generic "excited to launch".
-Example: "Merging 12 client PDFs used to mean uploading them to a random site. I built SheafPDF so it
-happens in the tab. Free, 3 tasks a day, and a $2 day pass if you have a pile of them." Include one
+Example: "Merging 12 client PDFs used to mean uploading them to a random site. I built PDFNest so it
+happens in the tab. Free, 10 tasks a day, Pro from $3/month, and a $2 day pass if you have a pile of
+them." Include one
 screenshot, the link, and a reply with the technical detail.
 
 ## Weeks 2–4: search and repetition
@@ -151,7 +158,7 @@ Other repeatable channels:
 - Answer real questions in PDF, freelancing, and privacy communities. Link only when the tool is the
   answer; disclose that you built it.
 - Offer a free team demo to one small law/accounting office per week. Do not claim compliance.
-- Add SheafPDF to your email signature and every relevant profile.
+- Add PDFNest to your email signature and every relevant profile.
 - Ask every paying customer which document workflow brought them in. Build the next tool for that, not
   for a feature list.
 
@@ -167,13 +174,13 @@ Other repeatable channels:
 
 ### Short description (directories)
 
-> SheafPDF is a private PDF toolkit that runs entirely in your browser. Merge, split, organize, sign,
-> clean, convert, and compress PDFs without uploading them. No account, no file storage, 3 free tasks per
-> day. Need more? A $2 Day Pass or a $6 pack of 100 tasks. One payment, no subscription.
+> PDFNest is a private PDF toolkit that runs entirely in your browser. Merge, split, organize, sign,
+> clean, convert, and compress PDFs without uploading them. No account, no file storage, 10 free tasks per
+> day. Need more? Pro from $3/month, or a one-time $2 Day Pass / $6 pack of 100 tasks.
 
 ### Support macros
 
-**"Activation says the pass server is unavailable."**
+**"Activation says the activation server is unavailable."**
 > Thanks for the key. Gumroad's verification API occasionally rate-limits. Wait two minutes, then try
 > once more on /activate. If it still fails, reply with the error text (not the key) and I will check the
 > product configuration.
@@ -183,11 +190,11 @@ Other repeatable channels:
 > than a day ago, that is expected. A Batch Pack gives you 100 tasks with no expiry if you need more time.
 
 **"How do I know how many tasks I have left?"**
-> The header and the activation page show your remaining pass tasks. Each completed output uses one task;
+> The header and the activation page show your remaining pack tasks. Each completed output uses one task;
 > failed runs are refunded automatically. Batch and Studio tasks do not expire.
 
 **"The compressed file is larger."**
-> That can happen with text-heavy or vector PDFs. SheafPDF rebuilds each page as a JPEG to shrink scans and
+> That can happen with text-heavy or vector PDFs. PDFNest rebuilds each page as a JPEG to shrink scans and
 > photos; rebuilding clean vector pages usually makes them bigger. The result panel warns you when that
 > happens. Keep the original for searchable text.
 
@@ -198,8 +205,8 @@ Other repeatable channels:
 **"Does this work with confidential client documents?"**
 > The document never leaves your browser. There is no upload route in the application; processing uses
 > your device's memory and CPU. The only network request during normal use is loading the page itself.
-> Activation sends only the pass key and a random device ID to verify the key with Gumroad. That said,
-> SheafPDF is not certified HIPAA or SOC 2, so check your own obligations before using it for regulated
+> Activation sends only the license key and a random device ID to verify the key with Gumroad. That said,
+> PDFNest is not certified HIPAA or SOC 2, so check your own obligations before using it for regulated
 > data.
 
 ## Metrics to watch

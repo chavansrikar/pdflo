@@ -1,6 +1,6 @@
 # Security policy
 
-SheafPDF processes documents entirely in the browser. There is no upload endpoint and no server-side
+PDFNest processes documents entirely in the browser. There is no upload endpoint and no server-side
 document storage. The only data the server handles is a license key sent to `/api/license`, which is
 forwarded to Gumroad for verification and is not logged by the application.
 
@@ -10,7 +10,7 @@ Only the latest commit on `main` is supported. There are no maintained release b
 
 ## Reporting a vulnerability
 
-Please email **chavansrikar@gmail.com** with the subject **"SheafPDF security"**.
+Please email **chavansrikar@gmail.com** with the subject **"PDFNest security"**.
 
 Include:
 

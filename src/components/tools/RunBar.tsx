@@ -25,10 +25,10 @@ export function RunBar({
 
   const defaultNote = pro ? (
     unlimited ? (
-      'Pass active · unlimited tasks · no ads.'
+      'Plan active · unlimited tasks · no ads.'
     ) : (
       <>
-        <strong className="font-medium text-ink-soft">{creditsRemaining}</strong> pass tasks left · they
+        <strong className="font-medium text-ink-soft">{creditsRemaining}</strong> pack tasks left · they
         do not expire.
       </>
     )
@@ -59,7 +59,7 @@ export function RunBar({
               icon
             )
           ) : null}
-          {blocked ? 'Get a pass to continue' : label}
+          {blocked ? 'Upgrade to continue' : label}
         </Button>
       </div>
     </div>

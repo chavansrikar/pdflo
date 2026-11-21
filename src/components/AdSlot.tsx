@@ -87,7 +87,7 @@ export function AdSlot({ slot, className, houseAd = true }: AdSlotProps) {
             Tired of the daily limit? {PRICING.batchTasks} tasks for ${PRICING.batch}, once.
           </p>
           <p className="mt-0.5 text-xs text-ink-muted">
-            No subscription. Tasks do not expire. Ads disappear on every pass.
+            Or go Pro from ${PRICING.proYearlyMonthly}/mo. Tasks do not expire. Ads disappear on any paid plan.
           </p>
         </div>
       </div>
@@ -95,7 +95,7 @@ export function AdSlot({ slot, className, houseAd = true }: AdSlotProps) {
         href="/pricing"
         className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-mint-300 hover:text-mint-700"
       >
-        See passes
+        See plans
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
     </aside>

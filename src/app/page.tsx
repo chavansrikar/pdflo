@@ -16,30 +16,55 @@ import { AdSlot } from '@/components/AdSlot';
 import { QuickCheck } from '@/components/QuickCheck';
 import { ToolIcon } from '@/components/ToolIcon';
 import { Badge, Button } from '@/components/ui';
-import { PRICING } from '@/lib/pricing';
+import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
 import { site } from '@/lib/site';
 import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {
+  title: 'Free PDF Converter, Compressor & Editor',
+  description: `Merge, split, compress, convert, sign, and edit PDFs, images, and Word files in your browser. ${FREE_DAILY_TASKS} free tasks a day, no uploads, no account.`,
+  keywords: [
+    'free pdf converter',
+    'pdf compressor',
+    'merge pdf',
+    'split pdf',
+    'compress pdf',
+    'pdf to word',
+    'jpg to pdf',
+    'pdf to jpg',
+    'pdf editor online',
+    'private pdf tools',
+  ],
   alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    title: 'Free PDF Converter, Compressor & Editor · PDFNest',
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. ${FREE_DAILY_TASKS} free tasks a day, no uploads, no account.`,
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Free PDF Converter, Compressor & Editor · PDFNest',
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. ${FREE_DAILY_TASKS} free tasks a day.`,
+  },
 };
 
 const HOME_FAQS = [
   {
     q: 'Are my PDFs really not uploaded?',
-    a: 'Correct. SheafPDF has no file-upload endpoint. The tools use pdf-lib and pdf.js, which run inside your browser tab. Your document is read from disk, processed with your device’s memory and CPU, and saved back to disk. There is no server copy to delete because none is ever made.',
+    a: 'Correct. PDFNest has no file-upload endpoint. The tools use pdf-lib and pdf.js, which run inside your browser tab. Your document is read from disk, processed with your device’s memory and CPU, and saved back to disk. There is no server copy to delete because none is ever made.',
   },
   {
     q: 'What is the catch with the free plan?',
-    a: `Three tasks per day, tracked in your browser, with small clearly marked ads on public pages. No account, no email, no watermark on your output. If that is not enough, a $${PRICING.day} Day Pass unlocks 24 hours, a $${PRICING.batch} Batch Pack adds ${PRICING.batchTasks} tasks that never expire, and a $${PRICING.studio} Studio Pack adds ${PRICING.studioTasks.toLocaleString()}. One payment, no subscription. That is the whole business model.`,
+    a: `Ten tasks per day, tracked in your browser, with small clearly marked ads on public pages. No account, no email, no watermark on your output. If that is not enough, Pro is $${PRICING.proMonthly}/month or $${PRICING.proYearly}/year (about $${PRICING.proYearlyMonthly}/month) for unlimited tasks and no ads. Prefer to pay once? A $${PRICING.day} Day Pass unlocks 24 hours, a $${PRICING.batch} Batch Pack adds ${PRICING.batchTasks} tasks that never expire, and a $${PRICING.studio} Studio Pack adds ${PRICING.studioTasks.toLocaleString()}. That is the whole business model.`,
   },
   {
     q: 'Do I need to install anything?',
-    a: 'No. Open a tool, drop in a file, and go. SheafPDF works in current versions of Chrome, Edge, Firefox, and Safari. Your document is never sent on a server round-trip; the page and its local processing code load from the site, then all document work happens in the tab.',
+    a: 'No. Open a tool, drop in a file, and go. PDFNest works in current versions of Chrome, Edge, Firefox, and Safari. Your document is never sent on a server round-trip; the page and its local processing code load from the site, then all document work happens in the tab.',
   },
   {
-    q: 'Can SheafPDF edit the text inside a PDF?',
-    a: 'SheafPDF can pull text into TXT, Markdown, or a real .docx, then you edit it in your word processor. It does not yet provide an in-place text editor on the page. Structure and presentation tools — merge, split, rotate, crop, page numbers, signatures, metadata cleanup, and compression — are all covered.',
+    q: 'Can PDFNest edit the text inside a PDF?',
+    a: 'PDFNest can pull text into TXT, Markdown, or a real .docx, then you edit it in your word processor. It does not yet provide an in-place text editor on the page. Structure and presentation tools — merge, split, rotate, crop, page numbers, signatures, metadata cleanup, and compression — are all covered.',
   },
   {
     q: 'What happens to my files after I close the tab?',
@@ -47,7 +72,7 @@ const HOME_FAQS = [
   },
   {
     q: 'How does a pass work without an account?',
-    a: 'Buy through Gumroad, receive a key by email, and paste it on the activate page. SheafPDF verifies the key once, then issues a short signed activation token bound to this browser. No login, no password, and no document data involved. The token can be re-checked quietly, so refunded or cancelled keys stop working, and a copied token will not unlock another device.',
+    a: 'Buy through Gumroad, receive a key by email, and paste it on the activate page. PDFNest verifies the key once, then issues a short signed activation token bound to this browser. No login, no password, and no document data involved. The token can be re-checked quietly, so refunded or cancelled keys stop working, and a copied token will not unlock another device.',
   },
 ];
 
@@ -70,7 +95,7 @@ const COMPARISON = [
   {
     label: 'What you pay',
     them: 'Watermarks, page limits, forced subscriptions',
-    us: `3 tasks/day free · $${PRICING.day} day pass · $${PRICING.batch} for ${PRICING.batchTasks} tasks`,
+    us: `${FREE_DAILY_TASKS} tasks/day free · Pro from $${PRICING.proYearlyMonthly}/mo · $${PRICING.day} day pass`,
   },
 ];
 
@@ -103,7 +128,7 @@ export default function HomePage() {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
-          description: `Free plan with three tasks per day. One-time passes from $${PRICING.day}; no subscription.`,
+          description: `Free plan with ${FREE_DAILY_TASKS} tasks per day. Pro from $${PRICING.proYearlyMonthly}/month, or one-time passes from $${PRICING.day}.`,
         },
         featureList: TOOLS.map((tool) => tool.name),
       },
@@ -142,13 +167,13 @@ export default function HomePage() {
             </div>
 
             <h1 className="mt-6 font-display text-[2.9rem] leading-[0.98] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[4.15rem]">
-              PDF tools that never see your files.
+              Free PDF tools that never see your files.
             </h1>
 
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
-              Merge, split, rotate, sign, clean, convert, and compress PDFs — right here in your browser.
-              Your document is read from your disk, processed on your device, and saved straight back.
-              There is no upload button because there is no upload.
+              Merge, split, compress, convert, sign, and clean PDFs — plus JPG, PNG, and Word conversions —
+              right here in your browser. Your document is read from your disk, processed on your device,
+              and saved straight back. There is no upload button because there is no upload.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -256,7 +281,7 @@ export default function HomePage() {
           <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
-                A SheafPDF-only extra
+                A PDFNest-only extra
               </p>
               <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
                 Check what a PDF says about you — before you send it.
@@ -353,7 +378,7 @@ export default function HomePage() {
                 well-run service creates a copy that can be logged, cached, or breached.
               </p>
               <p>
-                SheafPDF takes the other path. The entire toolkit is a static Next.js app plus two
+                PDFNest takes the other path. The entire toolkit is a static Next.js app plus two
                 well-established open-source libraries running in your tab. There is no upload route, no
                 object storage, and no document database. When you close the tab, the working copy is
                 gone.
@@ -365,7 +390,7 @@ export default function HomePage() {
                 'No file-upload endpoint exists in the product.',
                 'No account, email, or document metadata is required.',
                 'Payments are handled by Gumroad, not by us.',
-                'The only customer data involved is an optional pass key and a random device ID.',
+                'The only customer data involved is an optional license key and a random device ID.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3 text-sm text-ink-soft">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-100 text-mint-700">
@@ -381,7 +406,7 @@ export default function HomePage() {
             <div className="hidden grid-cols-[1.15fr_1fr_1fr] gap-3 border-b border-line bg-cream px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
               <span />
               <span>Typical PDF site</span>
-              <span className="text-mint-800">SheafPDF</span>
+              <span className="text-mint-800">PDFNest</span>
             </div>
             {COMPARISON.map((row, index) => (
               <div
@@ -402,7 +427,7 @@ export default function HomePage() {
                   <span className="flex items-start gap-1.5 font-medium text-mint-800">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
                     <span>
-                      <span className="mr-1 font-medium text-mint-700/70 sm:hidden">SheafPDF:</span>
+                      <span className="mr-1 font-medium text-mint-700/70 sm:hidden">PDFNest:</span>
                       {row.us}
                     </span>
                   </span>
@@ -463,17 +488,18 @@ export default function HomePage() {
               A small, honest business
             </Badge>
             <h2 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight text-ink">
-              Free for a real workload. Paid only when it isn’t enough.
+              Free for a real workload. Pro when PDFs are part of the job.
             </h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
-              Three tasks a day, every tool, no watermark, no sign-up — supported by small ads. Need more?
-              A ${PRICING.day} Day Pass, ${PRICING.batch} for {PRICING.batchTasks} tasks, or $
-              {PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. One payment, no subscription,
-              no cancellation maze.
+              {FREE_DAILY_TASKS} tasks a day, every tool, no watermark, no sign-up — supported by small
+              ads. Need more? Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year ($
+              {PRICING.proYearlyMonthly}/month). Prefer to pay once? A ${PRICING.day} Day Pass, $
+              {PRICING.batch} for {PRICING.batchTasks} tasks, or ${PRICING.studio} for{' '}
+              {PRICING.studioTasks.toLocaleString()}. No cancellation maze on any of them.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Button href="/pricing" variant="primary">
-                See passes
+                See plans
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button href="/tools" variant="outline">
@@ -486,7 +512,23 @@ export default function HomePage() {
             <div className="rounded-2xl border border-line bg-white p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Free</p>
               <p className="mt-2 font-display text-4xl text-ink">$0</p>
-              <p className="mt-1 text-xs text-ink-muted">3 tasks a day · all tools · small ads</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                {FREE_DAILY_TASKS} tasks a day · all tools · small ads
+              </p>
+            </div>
+            <div className="rounded-2xl border border-mint-300 bg-mint-50 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-800">
+                  Pro Yearly
+                </p>
+                <span className="rounded-full bg-mint-700 px-2 py-0.5 text-[10px] font-medium text-white">
+                  Best value
+                </span>
+              </div>
+              <p className="mt-2 font-display text-4xl text-ink">${PRICING.proYearly}</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                ${PRICING.proYearlyMonthly}/mo · unlimited · no ads
+              </p>
             </div>
             <div className="rounded-2xl border border-line bg-white p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Day Pass</p>
@@ -496,25 +538,11 @@ export default function HomePage() {
               </p>
               <p className="mt-1 text-xs text-ink-muted">unlimited · no ads · no renewal</p>
             </div>
-            <div className="rounded-2xl border border-mint-300 bg-mint-50 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-800">
-                  Batch Pack
-                </p>
-                <span className="rounded-full bg-mint-700 px-2 py-0.5 text-[10px] font-medium text-white">
-                  Best value
-                </span>
-              </div>
+            <div className="rounded-2xl border border-line bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Batch Pack</p>
               <p className="mt-2 font-display text-4xl text-ink">${PRICING.batch}</p>
               <p className="mt-1 text-xs text-ink-muted">
                 {PRICING.batchTasks} tasks · never expire · no ads
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Studio Pack</p>
-              <p className="mt-2 font-display text-4xl text-ink">${PRICING.studio}</p>
-              <p className="mt-1 text-xs text-ink-muted">
-                {PRICING.studioTasks.toLocaleString()} tasks · bulk · no ads
               </p>
             </div>
           </div>

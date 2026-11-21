@@ -68,10 +68,10 @@ export const TOOL_CATEGORIES: Record<ToolCategory, { label: string; description:
 
 export const TOOLS: Tool[] = [
   {
-    slug: 'merge',
+    slug: 'merge-pdf',
     name: 'Merge PDF',
     h1: 'Merge PDF files',
-    metaTitle: 'Merge PDF files without uploading them',
+    metaTitle: 'Merge PDF Files Online — Free & Private',
     metaDescription:
       'Combine PDF files in your browser. Drag to reorder, merge in seconds, and download — your files are never uploaded. Free, private, and no sign-up.',
     blurb: 'Combine contracts, scans, and attachments into one clean file — in the order you choose.',
@@ -87,7 +87,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Merge them',
-        body: 'SheafPDF copies every page, in order, into a single new PDF. Nothing is re-rendered, so page quality stays intact.',
+        body: 'PDFNest copies every page, in order, into a single new PDF. Nothing is re-rendered, so page quality stays intact.',
       },
       {
         title: 'Download and go',
@@ -108,13 +108,13 @@ export const TOOLS: Tool[] = [
         a: 'Pages and their visible content are preserved. Interactive forms, bookmarks, attachments, and digital signatures from the source files may not carry over. Always keep the originals.',
       },
     ],
-    related: ['split', 'organize', 'compress'],
+    related: ['split-pdf', 'organize-pdf', 'compress-pdf'],
   },
   {
-    slug: 'split',
+    slug: 'split-pdf',
     name: 'Split PDF',
     h1: 'Split a PDF into separate files',
-    metaTitle: 'Split PDF files privately in your browser',
+    metaTitle: 'Split PDF Online — Free, Private, No Upload',
     metaDescription:
       'Extract pages or split a PDF into separate files without uploading it. Choose every page, fixed chunks, or custom ranges. Free and private.',
     blurb: 'Pull out the pages you need, or break a long document into tidy, separate files.',
@@ -130,7 +130,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Split locally',
-        body: 'SheafPDF copies the selected pages into new PDFs. Original page quality and page size are preserved.',
+        body: 'PDFNest copies the selected pages into new PDFs. Original page quality and page size are preserved.',
       },
       {
         title: 'Download the ZIP',
@@ -148,16 +148,16 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Can I split a password-protected PDF?',
-        a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through SheafPDF.',
+        a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through PDFNest.',
       },
     ],
-    related: ['merge', 'organize', 'pdf-to-images'],
+    related: ['merge-pdf', 'organize-pdf', 'pdf-to-jpg'],
   },
   {
-    slug: 'organize',
+    slug: 'organize-pdf',
     name: 'Organize PDF',
     h1: 'Reorder, rotate, and delete pages',
-    metaTitle: 'Organize PDF pages: reorder, rotate, delete',
+    metaTitle: 'Organize PDF Pages Online — Reorder, Rotate, Delete',
     metaDescription:
       'Fix a sideways scan and remove blank pages without uploading your PDF. Reorder, rotate, and delete pages in your browser. Free and private.',
     blurb: 'Fix a sideways scan, ditch blank pages, and put every page in the right order.',
@@ -177,7 +177,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Save a fresh copy',
-        body: 'SheafPDF writes the new page order and rotation into a new PDF. Your original file is untouched.',
+        body: 'PDFNest writes the new page order and rotation into a new PDF. Your original file is untouched.',
       },
     ],
     faqs: [
@@ -194,13 +194,13 @@ export const TOOLS: Tool[] = [
         a: 'Every visible thumbnail is rendered on your device with pdf.js, not downloaded from a server. Large documents are capped at 150 previews so the tab stays responsive; page order and saving still cover every page.',
       },
     ],
-    related: ['merge', 'split', 'page-numbers'],
+    related: ['merge-pdf', 'split-pdf', 'add-page-numbers-to-pdf'],
   },
   {
-    slug: 'metadata',
+    slug: 'edit-pdf-metadata',
     name: 'Edit Metadata',
     h1: 'View and edit PDF metadata',
-    metaTitle: 'Edit PDF metadata: title, author, subject, and keywords',
+    metaTitle: 'Edit PDF Metadata Online — Title, Author, Keywords',
     metaDescription:
       'See and change the title, author, subject, keywords, creator, and producer stored in a PDF. Remove stale XMP metadata. Runs locally in your browser.',
     blurb: 'Fix the title, author, and keywords inside a PDF before sharing it.',
@@ -248,25 +248,25 @@ export const TOOLS: Tool[] = [
         a: 'No. Remove the password with the app that created it first, then edit the metadata here.',
       },
     ],
-    related: ['clean-pdf', 'pdf-to-word', 'sign'],
+    related: ['clean-pdf', 'pdf-to-word', 'sign-pdf'],
   },
   {
-    slug: 'page-numbers',
+    slug: 'add-page-numbers-to-pdf',
     name: 'Page numbers',
     h1: 'Add page numbers to a PDF',
-    metaTitle: 'Add page numbers to a PDF without uploading',
+    metaTitle: 'Add Page Numbers to PDF Online — Free',
     metaDescription:
       'Add clean page numbers to any PDF in your browser. Pick the corner, format, starting number, and size. No uploads, no account, free to use.',
     blurb: 'Add clean, consistent numbering to any PDF. Pick the corner, format, and starting number.',
     intro:
-      'Put a number on every page — bottom center, top right, wherever it belongs. Choose a format and SheafPDF stamps it on top of the existing page.',
+      'Put a number on every page — bottom center, top right, wherever it belongs. Choose a format and PDFNest stamps it on top of the existing page.',
     category: 'edit',
     icon: 'page-numbers',
     keywords: ['add page numbers to pdf', 'pdf page numbering', 'number pdf pages', 'pdf page numbers without upload'],
     steps: [
       {
         title: 'Load one PDF',
-        body: 'Drop the document into the tool. SheafPDF reads its page count and shows you the options.',
+        body: 'Drop the document into the tool. PDFNest reads its page count and shows you the options.',
       },
       {
         title: 'Style the numbering',
@@ -291,13 +291,13 @@ export const TOOLS: Tool[] = [
         a: 'No. Page numbers are added as a new text layer on top of each page. Existing text remains selectable and searchable.',
       },
     ],
-    related: ['watermark', 'organize', 'merge'],
+    related: ['watermark-pdf', 'organize-pdf', 'merge-pdf'],
   },
   {
-    slug: 'watermark',
+    slug: 'watermark-pdf',
     name: 'Watermark PDF',
     h1: 'Watermark a PDF',
-    metaTitle: 'Watermark a PDF without uploading it',
+    metaTitle: 'Add Watermark to PDF Online — Free & Private',
     metaDescription:
       'Stamp DRAFT, CONFIDENTIAL, or your company name across a PDF in your browser. Control opacity, angle, size, and pages. No uploads, free to start.',
     blurb: 'Mark drafts, contracts, and confidential files with a visible text watermark.',
@@ -317,7 +317,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Download the marked copy',
-        body: 'SheafPDF draws the watermark into a new copy of the PDF. The original file is never modified.',
+        body: 'PDFNest draws the watermark into a new copy of the PDF. The original file is never modified.',
       },
     ],
     faqs: [
@@ -334,13 +334,13 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Choose “First page only” for a cover stamp, or “Every page” to mark the whole document.',
       },
     ],
-    related: ['page-numbers', 'compress', 'merge'],
+    related: ['add-page-numbers-to-pdf', 'compress-pdf', 'merge-pdf'],
   },
   {
-    slug: 'images-to-pdf',
-    name: 'Images to PDF',
-    h1: 'Turn images into a PDF',
-    metaTitle: 'Convert JPG and PNG images to PDF privately',
+    slug: 'jpg-to-pdf',
+    name: 'JPG to PDF',
+    h1: 'Convert JPG images to PDF',
+    metaTitle: 'JPG to PDF Converter — Free Online, No Upload',
     metaDescription:
       'Combine JPG, PNG, or WebP images into one tidy PDF. Choose the page size, orientation, and margins — all in your browser, with no uploads.',
     blurb: 'Turn a pile of JPGs, PNGs, or phone photos into one neatly sized PDF.',
@@ -377,13 +377,13 @@ export const TOOLS: Tool[] = [
         a: 'This tool makes a single PDF. If you need separate PDFs, create them in batches or use Split PDF afterwards to separate pages.',
       },
     ],
-    related: ['pdf-to-images', 'merge', 'compress'],
+    related: ['pdf-to-jpg', 'merge-pdf', 'compress-pdf'],
   },
   {
-    slug: 'pdf-to-images',
-    name: 'PDF to images',
-    h1: 'Convert PDF pages to images',
-    metaTitle: 'PDF to JPG or PNG without uploading',
+    slug: 'pdf-to-jpg',
+    name: 'PDF to JPG',
+    h1: 'Convert PDF pages to JPG images',
+    metaTitle: 'PDF to JPG Converter — Free Online, No Upload',
     metaDescription:
       'Export PDF pages as sharp JPG or PNG images right in your browser. Choose the resolution and pages, then download a ZIP. No uploads.',
     blurb: 'Export pages as crisp JPGs or PNGs for slides, websites, and quick previews.',
@@ -395,7 +395,7 @@ export const TOOLS: Tool[] = [
     steps: [
       {
         title: 'Load the PDF',
-        body: 'Drop in one document and tell SheafPDF which pages you want, or leave the field blank for all of them.',
+        body: 'Drop in one document and tell PDFNest which pages you want, or leave the field blank for all of them.',
       },
       {
         title: 'Pick a format and resolution',
@@ -420,18 +420,18 @@ export const TOOLS: Tool[] = [
         a: 'It depends on your device memory. A few dozen pages at 300 DPI usually works on a modern laptop. If a large export fails, try a lower DPI or split the PDF into smaller parts.',
       },
     ],
-    related: ['images-to-pdf', 'split', 'compress'],
+    related: ['jpg-to-pdf', 'split-pdf', 'compress-pdf'],
   },
   {
-    slug: 'compress',
+    slug: 'compress-pdf',
     name: 'Compress PDF',
     h1: 'Compress a PDF',
-    metaTitle: 'Compress a PDF without uploading it',
+    metaTitle: 'Compress PDF Online — Reduce PDF File Size Free',
     metaDescription:
       'Shrink image-heavy PDFs in your browser. Choose a compression level and see the size before and after. Private, free to start, no uploads.',
     blurb: 'Shrink image-heavy scans and slide exports. Choose how much quality to trade.',
     intro:
-      'Reduce the size of scans, photo-heavy reports, and slide exports. SheafPDF re-renders each page as a compressed image and rebuilds the PDF locally.',
+      'Reduce the size of scans, photo-heavy reports, and slide exports. PDFNest re-renders each page as a compressed image and rebuilds the PDF locally.',
     category: 'optimize',
     icon: 'compress',
     keywords: ['compress pdf', 'reduce pdf size', 'shrink pdf without upload', 'pdf compressor private'],
@@ -446,7 +446,7 @@ export const TOOLS: Tool[] = [
       },
       {
         title: 'Compare and download',
-        body: 'SheafPDF shows the before and after size. If the result is not smaller, keep your original — the tool tells you.',
+        body: 'PDFNest shows the before and after size. If the result is not smaller, keep your original — the tool tells you.',
       },
     ],
     faqs: [
@@ -456,20 +456,20 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Why did my file get bigger?',
-        a: 'A PDF that is already optimized may not benefit from re-rendering at the chosen settings. Try a stronger level, or keep the original. SheafPDF will tell you when the output is larger.',
+        a: 'A PDF that is already optimized may not benefit from re-rendering at the chosen settings. Try a stronger level, or keep the original. PDFNest will tell you when the output is larger.',
       },
       {
         q: 'Is compression done on your servers?',
         a: 'No. Rendering and rebuilding happen in your browser using pdf.js and pdf-lib. The file never travels over the network.',
       },
     ],
-    related: ['merge', 'pdf-to-images', 'organize'],
+    related: ['merge-pdf', 'pdf-to-jpg', 'organize-pdf'],
   },
   {
-    slug: 'rotate',
+    slug: 'rotate-pdf',
     name: 'Rotate PDF',
     h1: 'Rotate PDF pages',
-    metaTitle: 'Rotate PDF pages without uploading',
+    metaTitle: 'Rotate PDF Online — Free & Private',
     metaDescription:
       'Turn sideways scans and upside-down pages the right way up in your browser. Rotate every page or just a few, then download. No uploads, no account.',
     blurb: 'Turn a sideways scan or an upside-down page the right way up, in one pass.',
@@ -506,18 +506,18 @@ export const TOOLS: Tool[] = [
         a: 'Not yet. Remove the password with the app that created it, then rotate the unlocked file.',
       },
     ],
-    related: ['organize', 'crop', 'merge'],
+    related: ['organize-pdf', 'crop-pdf', 'merge-pdf'],
   },
   {
-    slug: 'extract-pages',
+    slug: 'extract-pdf-pages',
     name: 'Extract pages',
     h1: 'Extract pages from a PDF',
-    metaTitle: 'Extract PDF pages into a new file',
+    metaTitle: 'Extract Pages from PDF Online — Free',
     metaDescription:
       'Keep only the pages you need from a PDF. Enter page ranges, reorder them, and download a clean new file — all in your browser without uploads.',
     blurb: 'Keep only the pages that matter and build a clean new PDF, in your chosen order.',
     intro:
-      'Enter pages or ranges and SheafPDF copies them into a new PDF. Useful for pulling a chapter, an invoice, or a signed page out of a larger file.',
+      'Enter pages or ranges and PDFNest copies them into a new PDF. Useful for pulling a chapter, an invoice, or a signed page out of a larger file.',
     category: 'organize',
     icon: 'extract-pages',
     keywords: ['extract pdf pages', 'save pdf pages', 'pull pages from pdf', 'extract pages without upload'],
@@ -549,25 +549,25 @@ export const TOOLS: Tool[] = [
         a: 'No. Pages are copied as-is, including page size and rotation. There is no re-rendering.',
       },
     ],
-    related: ['split', 'delete-pages', 'organize'],
+    related: ['split-pdf', 'delete-pdf-pages', 'organize-pdf'],
   },
   {
-    slug: 'delete-pages',
+    slug: 'delete-pdf-pages',
     name: 'Delete pages',
     h1: 'Delete pages from a PDF',
-    metaTitle: 'Remove pages from a PDF privately',
+    metaTitle: 'Delete Pages from PDF Online — Free',
     metaDescription:
       'Remove blank, duplicate, or unwanted pages from a PDF. Enter page ranges and download a clean copy. Processed entirely in your browser.',
     blurb: 'Drop blank scans and unwanted pages from a PDF without touching the rest.',
     intro:
-      'Name the pages to remove and SheafPDF keeps everything else in the original order. A new copy is saved to your device.',
+      'Name the pages to remove and PDFNest keeps everything else in the original order. A new copy is saved to your device.',
     category: 'organize',
     icon: 'delete-pages',
     keywords: ['delete pdf pages', 'remove pages from pdf', 'delete blank page pdf', 'remove pdf pages without upload'],
     steps: [
       {
         title: 'Load the PDF',
-        body: 'Drop in the document. SheafPDF shows its page count right away.',
+        body: 'Drop in the document. PDFNest shows its page count right away.',
       },
       {
         title: 'Enter pages to remove',
@@ -581,29 +581,29 @@ export const TOOLS: Tool[] = [
     faqs: [
       {
         q: 'Can I undo a deletion?',
-        a: 'The original file on your disk is never modified, so keep it until you are happy with the new copy. Inside SheafPDF, simply adjust the page ranges and run it again.',
+        a: 'The original file on your disk is never modified, so keep it until you are happy with the new copy. Inside PDFNest, simply adjust the page ranges and run it again.',
       },
       {
         q: 'Can I remove every page?',
-        a: 'A PDF needs at least one page. SheafPDF refuses to create an empty document and tells you before processing.',
+        a: 'A PDF needs at least one page. PDFNest refuses to create an empty document and tells you before processing.',
       },
       {
         q: 'Are bookmarks updated?',
         a: 'Pages are copied without re-rendering, but bookmarks pointing to removed pages may be dropped. Check the result if navigation matters.',
       },
     ],
-    related: ['extract-pages', 'organize', 'split'],
+    related: ['extract-pdf-pages', 'organize-pdf', 'split-pdf'],
   },
   {
-    slug: 'crop',
+    slug: 'crop-pdf',
     name: 'Crop PDF',
     h1: 'Crop PDF margins',
-    metaTitle: 'Crop PDF margins without uploading',
+    metaTitle: 'Crop PDF Online — Free & Private',
     metaDescription:
       'Trim scanner borders and excessive white space from every PDF page. Choose margins in mm, inches, or points and download instantly. No uploads.',
     blurb: 'Trim scanner borders and dead white space so the page is all content.',
     intro:
-      'Set a margin for each side and SheafPDF applies it to every page. Margins are available in millimetres, inches, or PDF points.',
+      'Set a margin for each side and PDFNest applies it to every page. Margins are available in millimetres, inches, or PDF points.',
     category: 'edit',
     icon: 'crop',
     keywords: ['crop pdf', 'trim pdf margins', 'crop pdf without upload', 'remove white border pdf'],
@@ -628,20 +628,20 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Will it work on rotated pages?',
-        a: 'Yes. SheafPDF accounts for page rotation so the margin you type is the margin you see.',
+        a: 'Yes. PDFNest accounts for page rotation so the margin you type is the margin you see.',
       },
       {
         q: 'Can I crop different pages differently?',
         a: 'This tool applies one margin set to every page, which is what scanner borders usually need. Split the PDF first if pages require different crops.',
       },
     ],
-    related: ['rotate', 'clean-pdf', 'organize'],
+    related: ['rotate-pdf', 'clean-pdf', 'organize-pdf'],
   },
   {
-    slug: 'header-footer',
+    slug: 'add-header-footer-to-pdf',
     name: 'Header & footer',
     h1: 'Add a header or footer to a PDF',
-    metaTitle: 'Add headers, footers, and page numbers to a PDF',
+    metaTitle: 'Add Header & Footer to PDF Online — Free',
     metaDescription:
       'Add a document title, date, confidentiality note, and page numbers to every PDF page. Use simple tokens, pick a position, and download privately.',
     blurb: 'Put a title, date, or page numbering in the margins — with smart tokens.',
@@ -678,13 +678,13 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Turn on “Skip the first page”. The header and footer are omitted from page one and numbering continues on the rest.',
       },
     ],
-    related: ['page-numbers', 'watermark', 'clean-pdf'],
+    related: ['add-page-numbers-to-pdf', 'watermark-pdf', 'clean-pdf'],
   },
   {
-    slug: 'sign',
+    slug: 'sign-pdf',
     name: 'Sign PDF',
     h1: 'Sign a PDF',
-    metaTitle: 'Sign a PDF in your browser — no upload',
+    metaTitle: 'Sign PDF Online — Free, Private, No Upload',
     metaDescription:
       'Draw or type a signature and place it on a PDF page. Choose the page, corner, and size. The signature is added locally, with no upload or account.',
     blurb: 'Draw or type a signature and place it on the page — locally and in seconds.',
@@ -721,13 +721,13 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Choose “Every page”. Most people use the last page or a specific signature line; placement controls let you get close without a visual drag editor.',
       },
     ],
-    related: ['header-footer', 'extract-pages', 'clean-pdf'],
+    related: ['add-header-footer-to-pdf', 'extract-pdf-pages', 'clean-pdf'],
   },
   {
     slug: 'clean-pdf',
     name: 'Clean PDF',
     h1: 'Remove PDF metadata and hidden extras',
-    metaTitle: 'Clean PDF metadata, annotations, and attachments',
+    metaTitle: 'Clean PDF Metadata & Hidden Data — Free',
     metaDescription:
       'See what hidden data a PDF carries and strip author metadata, annotations, attachments, scripts, and bookmarks. All locally in your browser.',
     blurb: 'See the author, app, and annotations hiding in a PDF — then strip them.',
@@ -739,7 +739,7 @@ export const TOOLS: Tool[] = [
     steps: [
       {
         title: 'Load the PDF',
-        body: 'SheafPDF shows the title, author, creator app, producer, and annotation count it can see.',
+        body: 'PDFNest shows the title, author, creator app, producer, and annotation count it can see.',
       },
       {
         title: 'Choose what to remove',
@@ -764,13 +764,13 @@ export const TOOLS: Tool[] = [
         a: 'Comment, highlight, and note annotations are removed. Page content, including any text those annotations covered, remains.',
       },
     ],
-    related: ['crop', 'watermark', 'sign'],
+    related: ['crop-pdf', 'watermark-pdf', 'sign-pdf'],
   },
   {
     slug: 'pdf-to-text',
     name: 'PDF to text',
     h1: 'Convert a PDF to text or Markdown',
-    metaTitle: 'PDF to text and Markdown without uploads',
+    metaTitle: 'PDF to Text Converter — Free Online, No Upload',
     metaDescription:
       'Extract selectable text from a PDF into TXT or Markdown. Choose pages, preview the result, and copy or download. Everything runs in your browser.',
     blurb: 'Pull clean text or Markdown out of a PDF, with a preview and copy button.',
@@ -796,7 +796,7 @@ export const TOOLS: Tool[] = [
     faqs: [
       {
         q: 'Why is the text empty?',
-        a: 'The PDF is probably a scan. Scanned pages are images without a text layer. SheafPDF does not send your document to a remote OCR service.',
+        a: 'The PDF is probably a scan. Scanned pages are images without a text layer. PDFNest does not send your document to a remote OCR service.',
       },
       {
         q: 'Does it preserve columns and tables?',
@@ -807,13 +807,13 @@ export const TOOLS: Tool[] = [
         a: 'Yes. After extraction, a quick preview appears with a Copy button for the first part of the result. Download the file for everything.',
       },
     ],
-    related: ['pdf-to-word', 'pdf-to-images', 'clean-pdf'],
+    related: ['pdf-to-word', 'pdf-to-jpg', 'clean-pdf'],
   },
   {
     slug: 'pdf-to-word',
     name: 'PDF to Word',
     h1: 'Convert a PDF to an editable Word file',
-    metaTitle: 'PDF to Word converter that runs in your browser',
+    metaTitle: 'PDF to Word Converter — Free Online, No Upload',
     metaDescription:
       'Turn the text layer of a PDF into an editable .docx. Choose pages and keep page breaks. Text-first, honest about layout, and never uploaded.',
     blurb: 'Create an editable .docx from a PDF text layer — no upload, no account.',
@@ -843,25 +843,25 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Can it convert scanned PDFs?',
-        a: 'Not without OCR. If there is no text layer, SheafPDF tells you instead of creating an empty document.',
+        a: 'Not without OCR. If there is no text layer, PDFNest tells you instead of creating an empty document.',
       },
       {
         q: 'Is the .docx editable?',
         a: 'Yes. It is a real Office Open XML document, not a renamed HTML file. Word, LibreOffice, Pages, and Google Docs can open it.',
       },
     ],
-    related: ['pdf-to-text', 'pdf-to-images', 'clean-pdf'],
+    related: ['pdf-to-text', 'pdf-to-jpg', 'clean-pdf'],
   },
   {
-    slug: 'n-up',
+    slug: 'n-up-pdf',
     name: 'N-up PDF',
     h1: 'Print multiple PDF pages per sheet',
-    metaTitle: 'N-up PDF: 2, 4, 6, or 9 pages per sheet',
+    metaTitle: 'N-up PDF — Print 2, 4, 6, or 9 Pages per Sheet',
     metaDescription:
       'Combine multiple PDF pages onto one sheet for handouts and printing. Choose 2, 4, 6, or 9-up, A4 or Letter, orientation, margins, and borders. Runs locally in your browser.',
     blurb: 'Turn a long PDF into compact handouts with 2, 4, 6, or 9 pages per sheet.',
     intro:
-      'Choose a grid, paper size, and margin. SheafPDF builds a new print-ready PDF on your device — the original file is untouched.',
+      'Choose a grid, paper size, and margin. PDFNest builds a new print-ready PDF on your device — the original file is untouched.',
     category: 'organize',
     icon: 'n-up',
     keywords: [
@@ -904,18 +904,18 @@ export const TOOLS: Tool[] = [
         a: 'No. The new PDF is built with pdf-lib inside your browser tab. There is no upload endpoint.',
       },
     ],
-    related: ['organize', 'rotate', 'crop'],
+    related: ['organize-pdf', 'rotate-pdf', 'crop-pdf'],
   },
   {
-    slug: 'page-size',
+    slug: 'resize-pdf',
     name: 'Page Size',
     h1: 'Change PDF page size to A4, Letter, or Legal',
-    metaTitle: 'Resize PDF pages to A4, Letter, or Legal — free and local',
+    metaTitle: 'Resize PDF Pages to A4, Letter, or Legal — Free',
     metaDescription:
       'Give every PDF page the same size for printing or submission. Choose A4, Letter, Legal, A3, A5, or match the first page, with fit or stretch scaling. Runs in your browser.',
     blurb: 'Give every page the same size for printing, forms, or a document portal.',
     intro:
-      'Pick a target paper size and scale the content to fit. SheafPDF rebuilds the PDF on your device and keeps text selectable.',
+      'Pick a target paper size and scale the content to fit. PDFNest rebuilds the PDF on your device and keeps text selectable.',
     category: 'organize',
     icon: 'page-size',
     keywords: [
@@ -958,20 +958,20 @@ export const TOOLS: Tool[] = [
         a: 'No. The PDF is rebuilt with pdf-lib inside your browser tab. There is no upload endpoint.',
       },
     ],
-    related: ['crop', 'n-up', 'rotate'],
+    related: ['crop-pdf', 'n-up-pdf', 'rotate-pdf'],
   },
 ];
 
 /** Order used on the home page and the top of the tools directory. */
 export const POPULAR_SLUGS = [
-  'merge',
-  'compress',
-  'split',
+  'merge-pdf',
+  'compress-pdf',
+  'split-pdf',
   'pdf-to-word',
   'pdf-to-text',
-  'images-to-pdf',
-  'pdf-to-images',
-  'organize',
+  'jpg-to-pdf',
+  'pdf-to-jpg',
+  'organize-pdf',
 ] as const;
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(TOOLS.map((tool) => [tool.slug, tool]));

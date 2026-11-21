@@ -27,8 +27,8 @@ export function PlanCard() {
       <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
         {pro
           ? unlimited
-            ? 'Pass active. Ads are off, and every tool is open.'
-            : `${creditsRemaining} of ${creditsTotal} pass tasks remaining. They do not expire.`
+            ? 'Plan active. Ads are off, and every tool is open.'
+            : `${creditsRemaining} of ${creditsTotal} pack tasks remaining. They do not expire.`
           : 'Resets at midnight. Small ads keep the free tools alive.'}
       </p>
       {!pro && ready ? (
@@ -37,7 +37,7 @@ export function PlanCard() {
           className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-mint-700 underline-offset-4 hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          See one-time passes
+          See plans
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </Link>
       ) : null}

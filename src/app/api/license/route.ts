@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json(
-      { valid: false, message: 'Send a JSON body with a pass key.' },
+      { valid: false, message: 'Send a JSON body with a license key.' },
       { status: 400 },
     );
   }
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
 
   if (typeof key !== 'string' || key.trim().length < 6 || key.length > 256) {
     return NextResponse.json(
-      { valid: false, message: 'Enter the full pass key from your receipt.' },
+      { valid: false, message: 'Enter the full license key from your receipt.' },
       { status: 200 },
     );
   }
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
 
   // A signed token is optional so existing deployments keep working while
   // LICENSE_SIGNING_PRIVATE_KEY is unconfigured. Once configured, the client
-  // requires a verified token for the persisted pass state.
+  // requires a verified token for the persisted plan state.
   const signed =
     typeof deviceId === 'string' && DEVICE_ID_PATTERN.test(deviceId)
       ? issueLicenseToken({
@@ -138,7 +138,7 @@ export async function POST(request: Request) {
 
 export function GET() {
   return NextResponse.json(
-    { message: 'Use POST with a pass key.' },
+    { message: 'Use POST with a license key.' },
     { status: 405, headers: { Allow: 'POST' } },
   );
 }

@@ -105,7 +105,7 @@ export function ToolsDirectory() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search 17 tools — merge, sign, OCR-ready text…"
+            placeholder={`Search ${TOOLS.length} tools — merge, compress, sign…`}
             aria-label="Search PDF tools"
             className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-10 text-sm text-ink shadow-sm placeholder:text-ink-muted/70 focus:border-mint-500 focus:outline-none focus:ring-2 focus:ring-mint-500/20"
           />

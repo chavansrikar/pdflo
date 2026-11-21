@@ -273,7 +273,7 @@ export function clearStoredLicense(): void {
 export async function requestActivation(key: string): Promise<ActivationResponse> {
   const trimmed = key.trim();
   if (trimmed.length < 6) {
-    return { status: 'invalid', message: 'Enter the full pass key from your receipt.' };
+    return { status: 'invalid', message: 'Enter the full license key from your receipt.' };
   }
 
   try {
@@ -309,7 +309,7 @@ export async function requestActivation(key: string): Promise<ActivationResponse
           plan: isPlan(data.plan) ? data.plan : 'pro',
           kind: isKind(data.kind) ? data.kind : 'unlimited',
           credits: typeof data.credits === 'number' ? data.credits : undefined,
-          message: data.message || 'Pass unlocked. Thank you for supporting SheafPDF.',
+          message: data.message || 'Plan unlocked. Thank you for supporting PDFNest.',
           token: data.token,
           issuedAt: data.issuedAt,
           expiresAt: data.expiresAt,
@@ -324,7 +324,7 @@ export async function requestActivation(key: string): Promise<ActivationResponse
     if (response.status === 503) {
       return {
         status: 'unconfigured',
-        message: data.message || 'Pass activation is not configured yet.',
+        message: data.message || 'Plan activation is not configured yet.',
       };
     }
 
@@ -337,12 +337,12 @@ export async function requestActivation(key: string): Promise<ActivationResponse
 
     return {
       status: 'error',
-      message: data.message || 'We could not reach the pass server. Check your connection and try again.',
+      message: data.message || 'We could not reach the activation server. Check your connection and try again.',
     };
   } catch {
     return {
       status: 'error',
-      message: 'We could not reach the pass server. Check your connection and try again.',
+      message: 'We could not reach the activation server. Check your connection and try again.',
     };
   }
 }
@@ -356,12 +356,14 @@ export function planLabel(plan: LicensePlan | undefined): string {
     case 'studio':
       return 'Studio Pack';
     case 'monthly':
-      return 'Pro monthly';
+      return 'Pro Monthly';
     case 'annual':
-      return 'Pro yearly';
+      return 'Pro Yearly';
     case 'lifetime':
       return 'Lifetime Pro';
+    case 'pro':
+      return 'Pro';
     default:
-      return 'Pass';
+      return 'Plan';
   }
 }

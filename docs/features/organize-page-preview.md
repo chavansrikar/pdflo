@@ -1,7 +1,7 @@
 # Openable Organize page cards
 
 **Branch:** `feature/organize-page-preview`
-**Route:** `/tools/organize`
+**Route:** `/tools/organize-pdf`
 **Status:** implemented
 
 ## What it is
@@ -161,7 +161,7 @@ npm run build
 
 Manual checks:
 
-1. Open `/tools/organize` and load a multi-page PDF.
+1. Open `/tools/organize-pdf` and load a multi-page PDF.
 2. Confirm thumbnails appear (not blank page numbers).
 3. Click a card: the large preview opens on that page.
 4. Press `ArrowRight` / `ArrowLeft`: the preview moves through pages.

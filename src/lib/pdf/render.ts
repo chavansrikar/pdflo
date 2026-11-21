@@ -214,9 +214,9 @@ export async function compressPdf(
   }
 
   output.setTitle(`${safeBaseName(input.name)} — compressed`);
-  output.setAuthor('SheafPDF');
-  output.setCreator('SheafPDF — private PDF tools');
-  output.setProducer('SheafPDF (pdf.js + pdf-lib)');
+  output.setAuthor('PDFNest');
+  output.setCreator('PDFNest — private PDF tools');
+  output.setProducer('PDFNest (pdf.js + pdf-lib)');
   output.setModificationDate(new Date());
   return output.save({ useObjectStreams: true });
 }

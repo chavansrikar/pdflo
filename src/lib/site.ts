@@ -1,8 +1,8 @@
 export const site = {
-  name: 'SheafPDF',
-  tagline: 'A sheaf of PDF tools. None of them upload your files.',
+  name: 'PDFNest',
+  tagline: 'Free PDF tools that never upload your files.',
   description:
-    'Merge, split, rotate, sign, clean, convert, and compress PDFs entirely in your browser. No uploads, no accounts, and a free plan that actually works.',
+    'Free online PDF tools to merge, split, compress, convert, sign, and edit PDFs, images, and Word files. Everything runs in your browser — no uploads, no account.',
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL

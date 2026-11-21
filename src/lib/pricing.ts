@@ -1,13 +1,13 @@
-export const FREE_DAILY_TASKS = 3;
+export const FREE_DAILY_TASKS = 10;
 
 /**
- * Starter-friendly monetization:
+ * iLovePDF-style monetization with a lower-pressure option:
  * - ads on the free tier,
- * - one-time passes instead of a subscription,
- * - a bigger one-time pack for bulk work.
+ * - optional Pro monthly/yearly subscriptions for people who use PDF tools often,
+ * - one-time Day/Batch/Studio passes for people who hate subscriptions.
  *
- * No recurring billing, no “unlimited forever” promise. A pass is something a
- * normal person can buy for one urgent PDF job and understand immediately.
+ * The free plan stays genuinely useful. Paid plans buy capacity and remove
+ * ads; they never buy access to your own files.
  */
 export const PRICING = {
   day: 2,
@@ -16,10 +16,10 @@ export const PRICING = {
   studio: 24,
   studioTasks: 1000,
   refundDays: 14,
-  /** Legacy plans kept for customers who bought before the pass model. */
-  monthly: 6,
-  annual: 36,
-  annualMonthly: 3,
+  proMonthly: 6,
+  proYearly: 36,
+  /** Effective monthly price when Pro Yearly is paid up front. */
+  proYearlyMonthly: 3,
   lifetime: 59,
   lifetimeCompareAt: 99,
 } as const;
@@ -34,7 +34,7 @@ export const CHECKOUT = {
   day: process.env.NEXT_PUBLIC_CHECKOUT_DAY_URL || '',
   batch: process.env.NEXT_PUBLIC_CHECKOUT_BATCH_URL || '',
   studio: process.env.NEXT_PUBLIC_CHECKOUT_STUDIO_URL || '',
-  /** Legacy links. */
+  /** Pro subscription links. The env names are kept for backwards compatibility. */
   monthly: process.env.NEXT_PUBLIC_CHECKOUT_MONTHLY_URL || '',
   annual: process.env.NEXT_PUBLIC_CHECKOUT_ANNUAL_URL || '',
   lifetime: process.env.NEXT_PUBLIC_CHECKOUT_LIFETIME_URL || '',
@@ -43,5 +43,7 @@ export const CHECKOUT = {
 export type PaidPlan = 'day' | 'batch' | 'studio' | 'monthly' | 'annual' | 'lifetime';
 
 export function hasCheckout(): boolean {
-  return Boolean(CHECKOUT.day || CHECKOUT.batch || CHECKOUT.studio);
+  return Boolean(
+    CHECKOUT.monthly || CHECKOUT.annual || CHECKOUT.day || CHECKOUT.batch || CHECKOUT.studio,
+  );
 }

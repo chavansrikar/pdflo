@@ -20,7 +20,7 @@ export function Footer() {
             <Link
               href="/"
               className="inline-block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-              aria-label="SheafPDF home"
+              aria-label="PDFNest home"
             >
               <Logo />
             </Link>
@@ -65,7 +65,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/activate" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
-                  Activate a pass
+                  Activate a key
                 </Link>
               </li>
               <li>
@@ -113,7 +113,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} SheafPDF. PDF tools that stay on your device.</p>
+          <p>© {year} PDFNest. PDF tools that stay on your device.</p>
           <p>
             Questions?{' '}
             <a href={`mailto:${site.contactEmail}`} className="underline decoration-line underline-offset-4 hover:text-ink">

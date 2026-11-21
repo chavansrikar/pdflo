@@ -7,7 +7,7 @@ import { PRICING } from '@/lib/pricing';
 export const metadata: Metadata = {
   title: 'Terms of service',
   description:
-    'The terms for using SheafPDF: free plan, one-time passes, acceptable use, payments and refunds, warranties, and liability.',
+    'The terms for using PDFNest: free plan, Pro subscriptions, one-time passes, acceptable use, payments and refunds, warranties, and liability.',
   alternates: { canonical: '/terms' },
 };
 
@@ -24,17 +24,17 @@ export default function TermsPage() {
         <div className="prose-legal mt-10">
           <h2>1. Agreement</h2>
           <p>
-            These terms govern your use of SheafPDF, a browser-based PDF toolkit available at{' '}
+            These terms govern your use of PDFNest, a browser-based PDF toolkit available at{' '}
             <a href={site.url}>{site.url.replace(/^https?:\/\//, '')}</a>. By using the site or purchasing a
-            pass, you agree to these terms. If you do not agree, do not use the service.
+            plan, you agree to these terms. If you do not agree, do not use the service.
           </p>
           <p>
-            “You” means the person using SheafPDF. “We”, “us”, and “SheafPDF” mean the operator of the service.
+            “You” means the person using PDFNest. “We”, “us”, and “PDFNest” mean the operator of the service.
           </p>
 
-          <h2>2. What SheafPDF does</h2>
+          <h2>2. What PDFNest does</h2>
           <p>
-            SheafPDF provides tools for merging, splitting, organizing, numbering, watermarking, converting, and
+            PDFNest provides tools for merging, splitting, organizing, numbering, watermarking, converting, and
             compressing PDF and image files. Processing is performed locally in your browser. We do not
             receive, store, inspect, or transmit your files.
           </p>
@@ -46,7 +46,7 @@ export default function TermsPage() {
 
           <h2>3. Free plan</h2>
           <p>
-            The free plan allows up to three completed tasks per day, tracked locally in your browser, and
+            The free plan allows up to ten completed tasks per day, tracked locally in your browser, and
             is supported by clearly marked ads on public pages. The limit resets at midnight in your local
             time and applies per browser profile. We may change the free allowance in future with reasonable
             notice on the site.
@@ -56,7 +56,13 @@ export default function TermsPage() {
             stated limit.
           </p>
 
-          <h2>4. Passes</h2>
+          <h2>4. Pro plans and passes</h2>
+          <p>
+            Pro Monthly is ${PRICING.proMonthly} per month and Pro Yearly is ${PRICING.proYearly} per year.
+            Both grant unlimited tasks and remove ads while the subscription is active. Pro subscriptions
+            renew automatically through Gumroad until cancelled. Cancelling stops future renewals; access
+            continues until the end of the period already paid for.
+          </p>
           <p>
             A Day Pass unlocks unlimited tasks for 24 hours from the time of purchase. A Batch Pack adds{' '}
             {PRICING.batchTasks} tasks, and a Studio Pack adds {PRICING.studioTasks.toLocaleString()} tasks;
@@ -64,13 +70,13 @@ export default function TermsPage() {
             including tools added later.
           </p>
           <p>
-            A pass is a personal, non-transferable right for the individual who purchased it. You may
+            A plan is a personal, non-transferable right for the individual who purchased it. You may
             activate the same key on the devices you personally work on, but you may not publish, resell,
             sublicense, or share the key publicly. Activation issues a signed token bound to each browser;
             clearing site data or moving to another browser may require re-activation with the same key.
           </p>
           <p>
-            A pass does not grant ownership of the software, source code, brand, or content. It grants a
+            A plan does not grant ownership of the software, source code, brand, or content. It grants a
             limited, revocable right to use the service under these terms.
           </p>
 
@@ -80,10 +86,11 @@ export default function TermsPage() {
             dollars unless stated otherwise. Local taxes may be added by Gumroad according to your location.
           </p>
           <p>
-            The Day Pass is ${PRICING.day}, the Batch Pack is ${PRICING.batch} for {PRICING.batchTasks}{' '}
-            tasks, and the Studio Pack is ${PRICING.studio} for {PRICING.studioTasks.toLocaleString()}{' '}
-            tasks. These are one-time payments. There is no recurring charge, no automatic renewal, and no
-            card kept on file by SheafPDF.
+            Pro Monthly is ${PRICING.proMonthly} per month and Pro Yearly is ${PRICING.proYearly} per year.
+            Pro subscriptions renew automatically through Gumroad until cancelled. The Day Pass is{' '}
+            ${PRICING.day}, the Batch Pack is ${PRICING.batch} for {PRICING.batchTasks} tasks, and the
+            Studio Pack is ${PRICING.studio} for {PRICING.studioTasks.toLocaleString()} tasks. Passes are
+            one-time payments with no recurring charge. PDFNest never sees or stores your card details.
           </p>
           <p>
             <strong>Refunds:</strong> if you are not satisfied, email{' '}
@@ -94,10 +101,10 @@ export default function TermsPage() {
           <h2>6. Acceptable use</h2>
           <p>You agree not to:</p>
           <ul>
-            <li>Use SheafPDF to process material you do not have the right to process.</li>
+            <li>Use PDFNest to process material you do not have the right to process.</li>
             <li>Attempt to disrupt, overload, or reverse-engineer the hosted service.</li>
             <li>Circumvent the free-plan limit through automated means or resale of access.</li>
-            <li>Share a pass key publicly or use SheafPDF as part of a competing paid service without permission.</li>
+            <li>Share a license key publicly or use PDFNest as part of a competing paid service without permission.</li>
             <li>Use the service in violation of applicable law.</li>
           </ul>
           <p>
@@ -107,14 +114,14 @@ export default function TermsPage() {
           <h2>7. Intellectual property</h2>
           <p>
             You retain all rights to your documents and to the outputs you create. We claim no ownership over
-            them. The SheafPDF name, logo, site design, and original code are owned by the operator and may not
+            them. The PDFNest name, logo, site design, and original code are owned by the operator and may not
             be copied or reused without permission. Open-source dependencies remain subject to their own
             licenses.
           </p>
 
           <h2>8. Third-party services</h2>
           <p>
-            SheafPDF links to and relies on third-party services, including Gumroad for payments and the
+            PDFNest links to and relies on third-party services, including Gumroad for payments and the
             hosting provider for delivery. If ad units are enabled, Google AdSense may serve ads on public
             pages. Those services have their own terms and privacy policies. We are not responsible for their
             availability or conduct, though we choose providers carefully.
@@ -122,7 +129,7 @@ export default function TermsPage() {
 
           <h2>9. Availability and changes</h2>
           <p>
-            We aim to keep SheafPDF available, but the service is provided on an “as available” basis. We may
+            We aim to keep PDFNest available, but the service is provided on an “as available” basis. We may
             change, suspend, or discontinue features, and may perform maintenance without prior notice.
             Because processing is local, a temporary outage of the website does not affect files you have
             already downloaded.
@@ -130,7 +137,7 @@ export default function TermsPage() {
 
           <h2>10. Disclaimer of warranties</h2>
           <p>
-            To the maximum extent permitted by law, SheafPDF is provided “as is” and “as available”, without
+            To the maximum extent permitted by law, PDFNest is provided “as is” and “as available”, without
             warranties of any kind, express or implied, including merchantability, fitness for a particular
             purpose, and non-infringement. We do not warrant that output will be error-free, that a
             particular PDF feature will be preserved, or that the service will be uninterrupted.
@@ -144,7 +151,7 @@ export default function TermsPage() {
           <p>
             To the maximum extent permitted by law, we will not be liable for indirect, incidental, special,
             consequential, or punitive damages, or for loss of data, profits, revenue, or goodwill, arising
-            from your use of SheafPDF. Our total liability for any claim relating to the service will not exceed
+            from your use of PDFNest. Our total liability for any claim relating to the service will not exceed
             the greater of (a) the amount you paid us in the twelve months before the claim, or (b) USD 30.
           </p>
           <p>
@@ -153,7 +160,7 @@ export default function TermsPage() {
 
           <h2>12. Termination</h2>
           <p>
-            You may stop using SheafPDF at any time; no account needs to be closed. We may suspend access to the
+            You may stop using PDFNest at any time; no account needs to be closed. We may suspend access to the
             hosted service if these terms are materially violated. Because documents never reach us,
             termination does not involve deleting your files.
           </p>

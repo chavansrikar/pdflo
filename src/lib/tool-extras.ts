@@ -13,10 +13,10 @@ export type ToolExtra = {
  * Long-form guidance shown below every tool. Keep this honest: mention the
  * limits of the in-browser approach and the cases where another route is a
  * better fit. It also gives each tool page genuinely useful, unique copy
- * rather than the same FAQ repeated seventeen times.
+ * rather than the same FAQ repeated on every tool page.
  */
 export const TOOL_EXTRAS: Record<string, ToolExtra> = {
-  merge: {
+  'merge-pdf': {
     advanced: [
       {
         title: 'Clean before you combine',
@@ -32,12 +32,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Split PDF', note: 'If you only need a few pages from each file, extract those pages first.', href: '/tools/split' },
-      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages inside one document before merging.', href: '/tools/organize' },
+      { name: 'Split PDF', note: 'If you only need a few pages from each file, extract those pages first.', href: '/tools/split-pdf' },
+      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages inside one document before merging.', href: '/tools/organize-pdf' },
       { name: 'Desktop route', note: 'macOS Preview and Windows PDF apps can also combine files, but they usually copy rather than stream them.' },
     ],
   },
-  split: {
+  'split-pdf': {
     advanced: [
       {
         title: 'Ranges beat fixed chunks',
@@ -53,12 +53,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Extract pages', note: 'When you need one new PDF instead of many files.', href: '/tools/extract-pages' },
-      { name: 'Delete pages', note: 'When the goal is to remove a few pages and keep one document.', href: '/tools/delete-pages' },
-      { name: 'Organize PDF', note: 'Reorder and rotate pages without breaking the file apart.', href: '/tools/organize' },
+      { name: 'Extract pages', note: 'When you need one new PDF instead of many files.', href: '/tools/extract-pdf-pages' },
+      { name: 'Delete pages', note: 'When the goal is to remove a few pages and keep one document.', href: '/tools/delete-pdf-pages' },
+      { name: 'Organize PDF', note: 'Reorder and rotate pages without breaking the file apart.', href: '/tools/organize-pdf' },
     ],
   },
-  organize: {
+  'organize-pdf': {
     advanced: [
       {
         title: 'Previews are local and capped',
@@ -74,12 +74,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Rotate PDF', note: 'A focused page-angle fixer when order is already correct.', href: '/tools/rotate' },
-      { name: 'Delete pages', note: 'Type page ranges instead of tapping tiles one by one.', href: '/tools/delete-pages' },
-      { name: 'Split PDF', note: 'Break a very large document into manageable parts first.', href: '/tools/split' },
+      { name: 'Rotate PDF', note: 'A focused page-angle fixer when order is already correct.', href: '/tools/rotate-pdf' },
+      { name: 'Delete pages', note: 'Type page ranges instead of tapping tiles one by one.', href: '/tools/delete-pdf-pages' },
+      { name: 'Split PDF', note: 'Break a very large document into manageable parts first.', href: '/tools/split-pdf' },
     ],
   },
-  'page-numbers': {
+  'add-page-numbers-to-pdf': {
     advanced: [
       {
         title: 'Skip the cover, keep the count',
@@ -95,12 +95,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Header & footer', note: 'Add a title, date, or confidentiality note alongside page numbers.', href: '/tools/header-footer' },
-      { name: 'Watermark', note: 'A diagonal mark is better for “DRAFT” or “CONFIDENTIAL” than a corner number.', href: '/tools/watermark' },
+      { name: 'Header & footer', note: 'Add a title, date, or confidentiality note alongside page numbers.', href: '/tools/add-header-footer-to-pdf' },
+      { name: 'Watermark', note: 'A diagonal mark is better for “DRAFT” or “CONFIDENTIAL” than a corner number.', href: '/tools/watermark-pdf' },
       { name: 'Desktop route', note: 'Word and LibreOffice can number exported pages, but they cannot fix a PDF that already exists.' },
     ],
   },
-  watermark: {
+  'watermark-pdf': {
     advanced: [
       {
         title: 'Lower opacity for readability',
@@ -116,12 +116,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Header & footer', note: 'Small, professional text in the margin instead of a diagonal stamp.', href: '/tools/header-footer' },
+      { name: 'Header & footer', note: 'Small, professional text in the margin instead of a diagonal stamp.', href: '/tools/add-header-footer-to-pdf' },
       { name: 'Clean PDF', note: 'Strip hidden metadata and annotations before sharing the marked file.', href: '/tools/clean-pdf' },
-      { name: 'Sign PDF', note: 'Add a signature or initials when approval is the real goal.', href: '/tools/sign' },
+      { name: 'Sign PDF', note: 'Add a signature or initials when approval is the real goal.', href: '/tools/sign-pdf' },
     ],
   },
-  'images-to-pdf': {
+  'jpg-to-pdf': {
     advanced: [
       {
         title: 'One page per image, by default',
@@ -137,12 +137,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Compress PDF', note: 'Shrink a photo-heavy PDF before emailing it.', href: '/tools/compress' },
-      { name: 'PDF to images', note: 'The reverse trip, useful for slides, previews, and thumbnails.', href: '/tools/pdf-to-images' },
+      { name: 'Compress PDF', note: 'Shrink a photo-heavy PDF before emailing it.', href: '/tools/compress-pdf' },
+      { name: 'PDF to JPG', note: 'The reverse trip, useful for slides, previews, and thumbnails.', href: '/tools/pdf-to-jpg' },
       { name: 'Phone scanner', note: 'iOS Notes and Google Drive can scan paper directly to PDF if the source is not digital yet.' },
     ],
   },
-  'pdf-to-images': {
+  'pdf-to-jpg': {
     advanced: [
       {
         title: 'Pick resolution for the destination',
@@ -163,7 +163,7 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Screenshot tool', note: 'For one quick page, your OS screenshot is faster than a full export.' },
     ],
   },
-  compress: {
+  'compress-pdf': {
     advanced: [
       {
         title: 'Compression trades quality for size',
@@ -179,12 +179,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Delete pages', note: 'Drop blank scans and duplicates before re-encoding anything.', href: '/tools/delete-pages' },
+      { name: 'Delete pages', note: 'Drop blank scans and duplicates before re-encoding anything.', href: '/tools/delete-pdf-pages' },
       { name: 'Clean PDF', note: 'Strip metadata, attachments, and annotations for a smaller, safer share.', href: '/tools/clean-pdf' },
       { name: 'Ghostscript', note: 'A command-line route for batch jobs, if you are comfortable with a terminal.' },
     ],
   },
-  rotate: {
+  'rotate-pdf': {
     advanced: [
       {
         title: 'Rotation adds to the existing angle',
@@ -200,12 +200,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Organize PDF', note: 'Rotate individual tiles visually while reordering pages.', href: '/tools/organize' },
-      { name: 'Crop PDF', note: 'Trim the black scanner edge that often comes with sideways scans.', href: '/tools/crop' },
+      { name: 'Organize PDF', note: 'Rotate individual tiles visually while reordering pages.', href: '/tools/organize-pdf' },
+      { name: 'Crop PDF', note: 'Trim the black scanner edge that often comes with sideways scans.', href: '/tools/crop-pdf' },
       { name: 'Rescan', note: 'If the source is badly skewed, a fresh scan with auto-straighten may beat rotating the result.' },
     ],
   },
-  'extract-pages': {
+  'extract-pdf-pages': {
     advanced: [
       {
         title: 'Order follows your input',
@@ -221,12 +221,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Split PDF', note: 'Produce several files or a ZIP from the same source.', href: '/tools/split' },
-      { name: 'Delete pages', note: 'Keep one document and remove what you do not need.', href: '/tools/delete-pages' },
-      { name: 'Organize PDF', note: 'A visual way to select and reorder pages.', href: '/tools/organize' },
+      { name: 'Split PDF', note: 'Produce several files or a ZIP from the same source.', href: '/tools/split-pdf' },
+      { name: 'Delete pages', note: 'Keep one document and remove what you do not need.', href: '/tools/delete-pdf-pages' },
+      { name: 'Organize PDF', note: 'A visual way to select and reorder pages.', href: '/tools/organize-pdf' },
     ],
   },
-  'delete-pages': {
+  'delete-pdf-pages': {
     advanced: [
       {
         title: 'Ranges are inclusive',
@@ -234,7 +234,7 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
       {
         title: 'The original is untouched',
-        body: 'SheafPDF writes a new file. Keep the original until you have checked the result, especially if bookmarks or forms matter.',
+        body: 'PDFNest writes a new file. Keep the original until you have checked the result, especially if bookmarks or forms matter.',
       },
       {
         title: 'You cannot empty a document',
@@ -242,12 +242,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Extract pages', note: 'Flip the logic and keep only the pages you want.', href: '/tools/extract-pages' },
-      { name: 'Organize PDF', note: 'Remove pages visually with page previews.', href: '/tools/organize' },
+      { name: 'Extract pages', note: 'Flip the logic and keep only the pages you want.', href: '/tools/extract-pdf-pages' },
+      { name: 'Organize PDF', note: 'Remove pages visually with page previews.', href: '/tools/organize-pdf' },
       { name: 'Clean PDF', note: 'Remove annotations and hidden data without removing pages.', href: '/tools/clean-pdf' },
     ],
   },
-  crop: {
+  'crop-pdf': {
     advanced: [
       {
         title: 'Crop is a view, not a shredder',
@@ -263,16 +263,16 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Rotate PDF', note: 'Fix orientation before trimming the edge.', href: '/tools/rotate' },
+      { name: 'Rotate PDF', note: 'Fix orientation before trimming the edge.', href: '/tools/rotate-pdf' },
       { name: 'Clean PDF', note: 'Strip metadata and hidden annotations after the visual trim.', href: '/tools/clean-pdf' },
       { name: 'Scanner software', note: 'If you still have the paper, rescanning with auto-crop often gives a cleaner result.' },
     ],
   },
-  sign: {
+  'sign-pdf': {
     advanced: [
       {
         title: 'Draw once, reuse all day',
-        body: 'Your signature stays in this tab only. Draw it again after a reload; SheafPDF deliberately does not store signature images on disk.',
+        body: 'Your signature stays in this tab only. Draw it again after a reload; PDFNest deliberately does not store signature images on disk.',
       },
       {
         title: 'Place it precisely with width and margin',
@@ -284,12 +284,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Header & footer', note: 'Add “Signed by …” text and a date without drawing a signature.', href: '/tools/header-footer' },
+      { name: 'Header & footer', note: 'Add “Signed by …” text and a date without drawing a signature.', href: '/tools/add-header-footer-to-pdf' },
       { name: 'Clean PDF', note: 'Remove comments and metadata before sending the signed copy.', href: '/tools/clean-pdf' },
       { name: 'Certified e-signature', note: 'DocuSign, Dropbox Sign, or Adobe Sign when identity and an audit trail are required.' },
     ],
   },
-  'header-footer': {
+  'add-header-footer-to-pdf': {
     advanced: [
       {
         title: 'Use tokens, not repeated typing',
@@ -305,8 +305,8 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Page numbers', note: 'A simpler tool when numbering is the only goal.', href: '/tools/page-numbers' },
-      { name: 'Watermark', note: 'Use a diagonal mark for status labels such as DRAFT.', href: '/tools/watermark' },
+      { name: 'Page numbers', note: 'A simpler tool when numbering is the only goal.', href: '/tools/add-page-numbers-to-pdf' },
+      { name: 'Watermark', note: 'Use a diagonal mark for status labels such as DRAFT.', href: '/tools/watermark-pdf' },
       { name: 'Word processor', note: 'If you still have the source document, add the header there and export once.' },
     ],
   },
@@ -327,11 +327,11 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
     ],
     alternatives: [
       { name: 'PDF Quick Check', note: 'Inspect metadata before deciding what to strip.', href: '/#quick-check' },
-      { name: 'Crop PDF', note: 'Trim visible scanner borders, with the same caveat about hidden content.', href: '/tools/crop' },
+      { name: 'Crop PDF', note: 'Trim visible scanner borders, with the same caveat about hidden content.', href: '/tools/crop-pdf' },
       { name: 'ExifTool', note: 'A power-user route for deep metadata work across many file types.' },
     ],
   },
-  'metadata': {
+  'edit-pdf-metadata': {
     advanced: [
       {
         title: 'Info dictionary versus XMP',
@@ -368,7 +368,7 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
       {
         title: 'Scans need OCR first',
-        body: 'If the PDF is a picture of text, extraction will be empty. SheafPDF does not upload documents to a remote OCR service.',
+        body: 'If the PDF is a picture of text, extraction will be empty. PDFNest does not upload documents to a remote OCR service.',
       },
     ],
     alternatives: [
@@ -394,11 +394,11 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
     ],
     alternatives: [
       { name: 'PDF to text', note: 'Faster when you only need words, not a document.', href: '/tools/pdf-to-text' },
-      { name: 'PDF to images', note: 'Preserve the exact visual layout as images.', href: '/tools/pdf-to-images' },
+      { name: 'PDF to JPG', note: 'Preserve the exact visual layout as images.', href: '/tools/pdf-to-jpg' },
       { name: 'Desktop converter', note: 'Adobe Acrobat or LibreOffice can attempt layout-preserving conversion, usually with a larger install.' },
     ],
   },
-  'n-up': {
+  'n-up-pdf': {
     advanced: [
       {
         title: 'Choose the grid for the reading distance',
@@ -418,12 +418,12 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages before building the handout.', href: '/tools/organize' },
-      { name: 'Rotate PDF', note: 'Fix sideways scans in one pass when the order is already correct.', href: '/tools/rotate' },
+      { name: 'Organize PDF', note: 'Reorder, rotate, or remove pages before building the handout.', href: '/tools/organize-pdf' },
+      { name: 'Rotate PDF', note: 'Fix sideways scans in one pass when the order is already correct.', href: '/tools/rotate-pdf' },
       { name: 'Printer driver', note: 'Most desktop print dialogs offer “pages per sheet”. Use this tool when you need a saved PDF or a phone-friendly workflow.' },
     ],
   },
-  'page-size': {
+  'resize-pdf': {
     advanced: [
       {
         title: 'Fit is the safe default',
@@ -443,8 +443,8 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       },
     ],
     alternatives: [
-      { name: 'Crop PDF', note: 'Trim scanner borders instead of scaling the whole page.', href: '/tools/crop' },
-      { name: 'N-up PDF', note: 'Put several pages on one printed sheet after resizing.', href: '/tools/n-up' },
+      { name: 'Crop PDF', note: 'Trim scanner borders instead of scaling the whole page.', href: '/tools/crop-pdf' },
+      { name: 'N-up PDF', note: 'Put several pages on one printed sheet after resizing.', href: '/tools/n-up-pdf' },
       { name: 'Printer dialog', note: 'A desktop print dialog can scale to paper size for a one-off print, but it does not save a resized PDF.' },
     ],
   },

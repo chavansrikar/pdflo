@@ -1,7 +1,7 @@
-# Deploying SheafPDF
+# Deploying PDFNest
 
-SheafPDF is a Next.js app with no database and no document uploads. A free Vercel Hobby project is enough
-to host it. Gumroad handles checkout and pass keys. You need three accounts: GitHub, Vercel, and Gumroad.
+PDFNest is a Next.js app with no database and no document uploads. A free Vercel Hobby project is enough
+to host it. Gumroad handles checkout and license keys. You need three accounts: GitHub, Vercel, and Gumroad.
 All three have free tiers.
 
 > Current deployment: <https://sheaf-eight.vercel.app> (Vercel project `sheaf`). The GitHub repository is
@@ -26,7 +26,7 @@ The repository can be private; Vercel can deploy from private repositories on th
 ```bash
 git init
 git add .
-git commit -m "Initial SheafPDF release"
+git commit -m "Initial PDFNest release"
 gh repo create sheaf --private --source . --remote origin --push
 ```
 
@@ -67,9 +67,13 @@ Set these for Production (and Preview if you want preview deployments to work):
 | --- | --- | --- |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Yes | An address you actually monitor. |
 | `NEXT_PUBLIC_SITE_URL` | Optional | `https://your-domain.com` when you connect a custom domain. On Vercel the app falls back to `VERCEL_PROJECT_PRODUCTION_URL` automatically. |
+| `NEXT_PUBLIC_CHECKOUT_MONTHLY_URL` | Before selling Pro Monthly | Gumroad checkout URL for $6/month Pro. |
+| `NEXT_PUBLIC_CHECKOUT_ANNUAL_URL` | Before selling Pro Yearly | Gumroad checkout URL for $36/year Pro. |
 | `NEXT_PUBLIC_CHECKOUT_DAY_URL` | Before selling Day Passes | Gumroad checkout URL for the $2 Day Pass. |
 | `NEXT_PUBLIC_CHECKOUT_BATCH_URL` | Before selling Batch Packs | Gumroad checkout URL for the $6 / 100-task pack. |
 | `NEXT_PUBLIC_CHECKOUT_STUDIO_URL` | Before selling Studio Packs | Gumroad checkout URL for the $24 / 1,000-task pack. |
+| `GUMROAD_MONTHLY_PRODUCT_IDS` | Before Pro Monthly activation | Comma-separated Gumroad product IDs for Pro Monthly. |
+| `GUMROAD_ANNUAL_PRODUCT_IDS` | Before Pro Yearly activation | Comma-separated Gumroad product IDs for Pro Yearly. |
 | `GUMROAD_DAY_PRODUCT_IDS` | Before Day Pass activation | Comma-separated Gumroad product IDs for Day Pass products. |
 | `GUMROAD_BATCH_PRODUCT_IDS` | Before Batch activation | Comma-separated Gumroad product IDs for Batch Pack products. |
 | `GUMROAD_STUDIO_PRODUCT_IDS` | Before Studio activation | Comma-separated Gumroad product IDs for Studio Pack products. |
@@ -78,12 +82,12 @@ Set these for Production (and Preview if you want preview deployments to work):
 | `LICENSE_TOKEN_DAYS` | Optional | Token lifetime in days (1–365, default 45). |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional | AdSense client ID (`ca-pub-…`). Empty means no ad script. |
 | `NEXT_PUBLIC_ADSENSE_SLOT` | Optional | Default AdSense ad-unit slot ID. |
-| `GUMROAD_MONTHLY_PRODUCT_IDS`, `GUMROAD_ANNUAL_PRODUCT_IDS`, `GUMROAD_LIFETIME_PRODUCT_IDS` | Legacy only | Keep for customers who bought the old subscription/lifetime plans. |
+| `GUMROAD_LIFETIME_PRODUCT_IDS` | Legacy only | Keep for customers who bought the old lifetime plan. |
 | `GUMROAD_PRODUCT_IDS`, `GUMROAD_PRODUCT_ID` | Legacy only | Treated as unlimited Pro access. |
 | `DEMO_LICENSE_KEY` | Do not set in production | Development-only escape hatch. |
 | `NEXT_PUBLIC_UMAMI_SRC`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional | Leave empty for zero analytics. |
 
-There are no other secrets. Do not put a Gumroad access token in the app; pass verification uses the
+There are no other secrets. Do not put a Gumroad access token in the app; license verification uses the
 public `/v2/licenses/verify` endpoint and a product ID.
 
 ### Generate signing keys
@@ -104,24 +108,32 @@ edit localStorage to fake a pass. For a revenue launch, configure the keys.
 
 ## 4. Set up Gumroad
 
-Create three products. One-time products are enough; do not create a subscription unless you want the
-legacy model.
+Create the products you plan to sell. The recommended mix is two subscriptions plus three one-time
+passes, matching the pricing page.
 
-1. **SheafPDF Day Pass** — digital product, $2, license keys enabled. Unlimited tasks for 24 hours from
+1. **PDFNest Pro Monthly** — subscription product, $6/month, license keys enabled. Unlimited tasks and
+   no ads while the subscription is active.
+2. **PDFNest Pro Yearly** — subscription product, $36/year, license keys enabled. Unlimited tasks, no
+   ads, priority support.
+3. **PDFNest Day Pass** — digital product, $2, license keys enabled. Unlimited tasks for 24 hours from
    the Gumroad sale timestamp.
-2. **SheafPDF Batch Pack** — digital product, $6, license keys enabled. 100 tasks, no expiry.
-3. **SheafPDF Studio Pack** — digital product, $24, license keys enabled. 1,000 tasks, no expiry.
-4. In each product, turn on the license-key option (Gumroad labels it "License keys" or "Generate a
+4. **PDFNest Batch Pack** — digital product, $6, license keys enabled. 100 tasks, no expiry.
+5. **PDFNest Studio Pack** — digital product, $24, license keys enabled. 1,000 tasks, no expiry.
+6. In each product, turn on the license-key option (Gumroad labels it "License keys" or "Generate a
    unique license key per sale" depending on the current editor). Gumroad emails the key after purchase.
-5. Copy each product's ID from its URL or product settings.
-6. In Vercel, set:
+7. Copy each product's ID from its URL or product settings.
+8. In Vercel, set:
+   - `GUMROAD_MONTHLY_PRODUCT_IDS=<monthly-id>`
+   - `GUMROAD_ANNUAL_PRODUCT_IDS=<annual-id>`
    - `GUMROAD_DAY_PRODUCT_IDS=<day-id>`
    - `GUMROAD_BATCH_PRODUCT_IDS=<batch-id>`
    - `GUMROAD_STUDIO_PRODUCT_IDS=<studio-id>`
+   - `NEXT_PUBLIC_CHECKOUT_MONTHLY_URL=https://<your-gumroad-name>.gumroad.com/l/<monthly-permalink>`
+   - `NEXT_PUBLIC_CHECKOUT_ANNUAL_URL=https://<your-gumroad-name>.gumroad.com/l/<annual-permalink>`
    - `NEXT_PUBLIC_CHECKOUT_DAY_URL=https://<your-gumroad-name>.gumroad.com/l/<day-permalink>`
    - `NEXT_PUBLIC_CHECKOUT_BATCH_URL=https://<your-gumroad-name>.gumroad.com/l/<batch-permalink>`
    - `NEXT_PUBLIC_CHECKOUT_STUDIO_URL=https://<your-gumroad-name>.gumroad.com/l/<studio-permalink>`
-7. Redeploy so the public checkout URLs are rebuilt.
+9. Redeploy so the public checkout URLs are rebuilt.
 
 Gumroad is the merchant of record and handles payment methods, receipts, sales tax/VAT, and refunds
 according to your account settings. Confirm its current fees in your dashboard before finalizing prices.
@@ -184,7 +196,7 @@ Then:
 - [ ] Split ZIP contains the expected files.
 - [ ] PDF to images ZIP contains readable images.
 - [ ] Individual outputs download without forcing a ZIP.
-- [ ] Free plan stops at 3 tasks and shows the pass dialog.
+- [ ] Free plan stops at 10 tasks and shows the upgrade dialog.
 - [ ] A real Day Pass key activates unlimited access for 24 hours.
 - [ ] A real Batch Pack key shows 100 tasks and decrements on use.
 - [ ] Reloading keeps the pass active; deactivation restores the free limit.
@@ -200,7 +212,7 @@ Then:
 
 - **Rollback:** Vercel → Deployments → previous deployment → Promote to Production. No database
   migration is involved.
-- **Logs:** Vercel → Project → Logs. The app does not log pass keys or document data. Keep it that way.
+- **Logs:** Vercel → Project → Logs. The app does not log license keys or document data. Keep it that way.
 - **Rate limiting:** `/api/license` uses best-effort in-memory limiting. Serverless instances do not share
   memory, so it deters casual guessing but is not a distributed firewall. If activation abuse becomes a
   real problem, put a free Upstash Redis limiter in front of it.

@@ -25,11 +25,21 @@ export function CheckoutLink({
   className?: string;
 }) {
   const planName =
-    plan === 'day' ? 'Day Pass' : plan === 'batch' ? 'Batch Pack' : plan === 'studio' ? 'Studio Pack' : plan;
+    plan === 'day'
+      ? 'Day Pass'
+      : plan === 'batch'
+        ? 'Batch Pack'
+        : plan === 'studio'
+          ? 'Studio Pack'
+          : plan === 'monthly'
+            ? 'Pro Monthly'
+            : plan === 'annual'
+              ? 'Pro Yearly'
+              : 'Lifetime Pro';
   const fallback = `mailto:${site.contactEmail}?subject=${encodeURIComponent(
-    `SheafPDF — ${planName}`,
+    `PDFNest — ${planName}`,
   )}&body=${encodeURIComponent(
-    `Hi SheafPDF,\n\nI would like to buy the ${planName}. Please send me a checkout link.\n\nThanks!`,
+    `Hi PDFNest,\n\nI would like to buy the ${planName}. Please send me a checkout link.\n\nThanks!`,
   )}`;
 
   const target = href || fallback;

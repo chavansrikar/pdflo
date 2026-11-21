@@ -88,7 +88,7 @@ export function PageNumbersTool() {
           accept="application/pdf,.pdf"
           multiple={false}
           title="Drop one PDF here"
-          hint="SheafPDF adds numbers on top of the page. Existing text is left untouched."
+          hint="PDFNest adds numbers on top of the page. Existing text is left untouched."
           disabled={busy}
         />
       ) : (

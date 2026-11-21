@@ -93,7 +93,7 @@ describe('writePdfMetadata', () => {
       author: 'Grace Hopper',
       subject: 'Operations',
       keywords: 'annual, report; operations',
-      creator: 'SheafPDF',
+      creator: 'PDFNest',
       producer: 'pdf-lib',
       touchModificationDate: false,
     });
@@ -104,7 +104,7 @@ describe('writePdfMetadata', () => {
       author: 'Grace Hopper',
       subject: 'Operations',
       keywords: 'annual, report, operations',
-      creator: 'SheafPDF',
+      creator: 'PDFNest',
       producer: 'pdf-lib',
     });
     expect(metadata.creationDate?.toISOString()).toBe('2024-01-02T03:04:05.000Z');

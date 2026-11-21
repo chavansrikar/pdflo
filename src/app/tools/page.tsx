@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { ToolsDirectory } from '@/components/ToolsDirectory';
 import { Badge, Button } from '@/components/ui';
-import { PRICING } from '@/lib/pricing';
+import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
 import { site } from '@/lib/site';
 import { TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {
-  title: 'All PDF tools',
-  description: `Every SheafPDF PDF tool in one place — ${TOOLS.length} private tools for merging, splitting, editing, converting, signing, cleaning, and compressing PDFs. Processed in your browser without uploads.`,
+  title: 'All PDF Tools — Merge, Compress, Convert & Sign',
+  description: `Every PDFNest tool in one place — ${TOOLS.length} private tools for merging, splitting, compressing, converting, signing, cleaning, and editing PDFs, images, and Word files. Processed in your browser without uploads.`,
   alternates: { canonical: '/tools' },
 };
 
@@ -33,7 +33,7 @@ export default function ToolsPage() {
             Files never leave your device
           </span>
           <span aria-hidden="true">·</span>
-          <span>3 free tasks a day</span>
+          <span>{FREE_DAILY_TASKS} free tasks a day</span>
           <span aria-hidden="true">·</span>
           <span>No watermarks on output</span>
         </div>
@@ -46,18 +46,18 @@ export default function ToolsPage() {
       <div className="mt-14 flex flex-col gap-5 rounded-3xl border border-line bg-cream p-6 sm:flex-row sm:items-center sm:justify-between sm:p-9">
         <div className="max-w-xl">
           <h2 className="font-display text-2xl tracking-tight text-ink">
-            Need more than three tasks a day?
+            Need more than {FREE_DAILY_TASKS} tasks a day?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            A Day Pass unlocks everything for 24 hours. Batch and Studio Packs add tasks that never
-            expire. One payment, {PRICING.refundDays}-day refund, and the same local processing you see
-            here.
+            Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year for unlimited tasks and no
+            ads. Prefer to pay once? A Day Pass unlocks everything for 24 hours, and Batch and Studio
+            Packs add tasks that never expire. {PRICING.refundDays}-day refund, same local processing.
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button href="/pricing">See passes</Button>
+          <Button href="/pricing">See plans</Button>
           <Button href="/activate" variant="outline">
-            Activate a pass
+            Activate a key
           </Button>
         </div>
       </div>

@@ -24,7 +24,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.tagline}`,
+    default: 'PDFNest — Free PDF Converter, Compressor & Editor',
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -32,24 +32,30 @@ export const metadata: Metadata = {
   authors: [{ name: site.name }],
   creator: site.name,
   keywords: [
-    'private PDF tools',
+    'free PDF converter',
+    'PDF compressor',
     'merge PDF',
     'split PDF',
     'compress PDF',
-    'PDF without upload',
+    'PDF to Word',
+    'JPG to PDF',
+    'PDF to JPG',
+    'PDF editor online',
+    'PDF tools without upload',
+    'private PDF tools',
     'browser PDF editor',
   ],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
+    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
     description: site.description,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${site.name} — ${site.tagline}`,
+    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
     description: site.description,
   },
   robots: {
