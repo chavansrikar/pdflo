@@ -176,6 +176,8 @@ gate the ad slot on consent.
 
 ## 6. Optional custom domain
 
+The product's canonical custom domain is `sheaf.aimldashers.design`. The apex `aimldashers.design` and the `*.aimldashers.design` wildcard belong to the separate AIML Dashers agency project, which redirects aliases to the apex. Keep `sheaf` and `docnudge` as explicit DNS records so the wildcard does not shadow them.
+
 A `.app` domain is a strong trust signal for a privacy product, but it is not required for launch. Buy a
 domain from any registrar (Cloudflare Registrar, Namecheap, Porkbun) and add it in Vercel → Project →
 Settings → Domains. Set the DNS records Vercel shows you.

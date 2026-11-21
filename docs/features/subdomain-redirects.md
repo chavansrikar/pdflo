@@ -4,6 +4,12 @@
 **Canonical host:** `sheaf.aimldashers.design`
 **Aliases:** every other subdomain under `aimldashers.design`
 
+> **Update — 21 Nov 2026:** The wildcard DNS record `*.aimldashers.design` now points at the AIML
+> Dashers agency project, which 301-redirects aliases to the apex `https://aimldashers.design`. The
+> redirect code in this repo still applies to any alias explicitly pointed at this project, but the
+> product's canonical host remains `sheaf.aimldashers.design`. See the agency repo
+> `docs/host-redirects.md` for the current apex-canonical behavior.
+
 ## Why this exists
 
 Short aliases such as `pdf.aimldashers.design` or `pdfnest.aimldashers.design` are useful in
@@ -27,8 +33,9 @@ also left alone.
 PDF-related wildcard does not take over that app. Remove the exemption from
 `src/lib/host-redirect.ts` if that project ever moves or should redirect too.
 
-The apex `aimldashers.design` is not a subdomain. It stays on its current host unless it is separately
-added to this project.
+The apex `aimldashers.design` is now served by the separate agency project and is the canonical host
+for the studio and community site. That project handles the wildcard redirects; this project's own
+`sheaf.aimldashers.design` host is unchanged.
 
 ## How it works
 
