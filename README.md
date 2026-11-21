@@ -161,7 +161,7 @@ separate project. The wildcard setup is documented in
 
 Set `NEXT_PUBLIC_SITE_URL=https://sheaf.aimldashers.design` in Vercel and redeploy so canonical tags,
 the sitemap, robots, JSON-LD, and Open Graph URLs use the custom host. DNS needs two CNAME records at the
-registrar: `sheaf` and `*`, both pointing at `cname.vercel-dns.com`.
+registrar: `sheaf` and `*`, both pointing at `4bce1f4ffe6cbddb.vercel-dns-017.com`.
 
 If checkout URLs are empty, pricing buttons open a pre-filled email instead of a dead link. If Gumroad
 product IDs are empty, activation returns a clear "not open yet" message and the free plan keeps working.

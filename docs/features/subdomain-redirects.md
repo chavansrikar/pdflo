@@ -64,13 +64,13 @@ The domain currently uses Porkbun nameservers. Replace the existing wildcard par
 ```text
 Type:  CNAME
 Host:  sheaf
-Value: cname.vercel-dns.com
+Value: 4bce1f4ffe6cbddb.vercel-dns-017.com
 ```
 
 ```text
 Type:  CNAME
 Host:  *
-Value: cname.vercel-dns.com
+Value: 4bce1f4ffe6cbddb.vercel-dns-017.com
 ```
 
 Keep the existing `docnudge` record if that project has its own DNS entry. If Vercel shows a different
