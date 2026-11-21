@@ -73,8 +73,17 @@ Host:  *
 Value: 4bce1f4ffe6cbddb.vercel-dns-017.com
 ```
 
-Keep the existing `docnudge` record if that project has its own DNS entry. If Vercel shows a different
-target for the wildcard, use the value Vercel displays.
+The wildcard also matches `docnudge.aimldashers.design`, so that name needs its own explicit record to
+keep the separate project reachable:
+
+```text
+Type:  CNAME
+Host:  docnudge
+Value: c174aa0af2749993.vercel-dns-017.com
+```
+
+An explicit record wins over the wildcard. If Vercel shows a different target for any of these names,
+use the value Vercel displays.
 
 DNS propagation usually takes a few minutes. Vercel issues the TLS certificate automatically once the
 records resolve.
