@@ -348,19 +348,19 @@ export function RadioPill({
   return (
     <label
       className={cx(
-        'cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mint-500 has-[:focus-visible]:ring-offset-2',
+        'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mint-500 has-[:focus-visible]:ring-offset-2',
         checked
           ? 'border-mint-600 bg-mint-50 font-medium text-mint-800'
           : 'border-line bg-white text-ink-muted hover:border-ink/25 hover:text-ink',
       )}
     >
       <input
-        className="sr-only"
         type="radio"
         name={name}
         value={value}
         checked={checked}
         onChange={() => onChange(value)}
+        className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-mint-600"
       />
       {children}
     </label>

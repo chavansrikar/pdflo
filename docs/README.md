@@ -20,6 +20,7 @@ Documentation for the product, organized into three sections: **Features** (what
 | Canonical subdomain and wildcard redirects | `feature/subdomain-redirects` | [subdomain-redirects.md](features/subdomain-redirects.md) |
 | WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
 | Word .docx to PDF converter | `feature/docx-to-pdf` | [docx-to-pdf.md](features/docx-to-pdf.md) |
+| Visible native radio controls in tool options | `feature/visible-radios` | [visible-radios.md](features/visible-radios.md) |
 
 ## Research
 
