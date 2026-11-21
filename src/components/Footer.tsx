@@ -70,12 +70,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               <li>
                 <Link href="/pricing" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/activate" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
-                  Activate a key
+                  Always free
                 </Link>
               </li>
               <li>

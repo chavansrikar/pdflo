@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search, Sparkles, X } from 'lucide-react';
-import { AdSlot } from '@/components/AdSlot';
 import { ToolIcon } from '@/components/ToolIcon';
 import { Badge } from '@/components/ui';
 import {
@@ -66,7 +65,15 @@ const WORKFLOWS: Workflow[] = [
   },
 ];
 
-const GRID = 'grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
+const GRID = 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6';
+
+// Tools shipped most recently. Kept here so the badge needs no per-tool flag.
+const NEW_SLUGS = new Set<string>([
+  'docx-to-pdf',
+  'n-up-pdf',
+  'resize-pdf',
+  'edit-pdf-metadata',
+]);
 
 function matches(tool: (typeof TOOLS)[number], query: string): boolean {
   if (!query) return true;
@@ -88,16 +95,27 @@ function ToolCard({ slug }: { slug: string }) {
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white">
           <ToolIcon name={tool.icon} className="h-[19px] w-[19px]" />
         </span>
-        {popular ? (
-          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-amber-700">
-            Popular
-          </span>
-        ) : (
-          <ArrowRight
-            className="mt-1 h-4 w-4 text-ink-muted/50 transition-transform group-hover:translate-x-0.5 group-hover:text-mint-700"
-            aria-hidden="true"
-          />
-        )}
+        <span className="flex flex-col items-end gap-1">
+          {tool.amount === 0 ? (
+            <span className="rounded-full bg-mint-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-mint-700">
+              Free
+            </span>
+          ) : null}
+          {NEW_SLUGS.has(tool.slug) ? (
+            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-sky-700">
+              New!
+            </span>
+          ) : popular ? (
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-amber-700">
+              Popular
+            </span>
+          ) : (
+            <ArrowRight
+              className="mt-1 h-4 w-4 text-ink-muted/50 transition-transform group-hover:translate-x-0.5 group-hover:text-mint-700"
+              aria-hidden="true"
+            />
+          )}
+        </span>
       </div>
       <span className="mt-3 text-sm font-medium leading-snug text-ink sm:text-[15px]">{tool.name}</span>
       <span className="mt-1 line-clamp-2 flex-1 text-[11px] leading-relaxed text-ink-muted sm:text-xs">
@@ -242,9 +260,9 @@ export function ToolsDirectory() {
               <Sparkles className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-ink">Go further with Pro</p>
+              <p className="text-sm font-semibold text-ink">Every tool is free, forever.</p>
               <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                Unlimited tasks, no ads, and priority support. Day and Batch Packs available too.
+                Unlimited use, no sign-up, no ads, and no watermarks. Everything runs in your browser.
               </p>
             </div>
           </div>
@@ -252,7 +270,7 @@ export function ToolsDirectory() {
             href="/pricing"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-ink-soft"
           >
-            See plans <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            Why it is free <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       ) : null}
@@ -330,8 +348,6 @@ export function ToolsDirectory() {
         </div>
       ) : null}
 
-      <AdSlot className="mt-10" />
-
       {filter !== 'popular' && filter !== 'workflows' ? (
         <div className="mt-10 space-y-10">
           {groups.map((group) => (
@@ -363,13 +379,13 @@ export function ToolsDirectory() {
             <Badge tone="mint" className="mr-2">
               All {TOOLS.length} tools
             </Badge>
-            No account. No uploads. Daily free limit only.
+            No account. No uploads. No limits. No charge.
           </p>
           <Link
             href="/pricing"
             className="inline-flex items-center gap-1 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
           >
-            Compare plans
+            Why it is free
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

@@ -3,19 +3,17 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { KeyRound, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
-import { useLicense } from './LicenseProvider';
-import { Badge, Button } from './ui';
+import { Badge } from './ui';
 
 const NAV_LINKS = [
   { href: '/tools', label: 'Tools' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/pricing', label: 'Always free' },
   { href: '/#why-local', label: 'Why local' },
 ];
 
 export function Header() {
-  const { pro, ready } = useLicense();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -38,7 +36,7 @@ export function Header() {
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-          aria-label="PDFNest home"
+          aria-label="sheaf - PDF Nest home"
         >
           <Logo />
         </Link>
@@ -56,24 +54,15 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {!ready ? (
-            <span className="h-9 w-24 animate-pulse rounded-xl bg-line/60" aria-hidden="true" />
-          ) : pro ? (
-            <Link
-              href="/activate"
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-              aria-label="Manage your plan"
-            >
-              <Badge tone="mint" className="px-3 py-1">
-                <KeyRound className="h-3 w-3" aria-hidden="true" />
-                Active
-              </Badge>
-            </Link>
-          ) : (
-            <Button href="/pricing" size="sm">
-              Go Pro
-            </Button>
-          )}
+          <Link
+            href="/pricing"
+            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+            aria-label="Learn why sheaf - PDF Nest is 100% free"
+          >
+            <Badge tone="mint" className="px-3 py-1">
+              100% Free
+            </Badge>
+          </Link>
         </div>
 
         <button
@@ -101,25 +90,17 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/activate"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-2 py-3 text-[15px] text-ink-soft hover:bg-ink/5 hover:text-ink"
-            >
-              Activate a key
-            </Link>
           </nav>
           <div className="mt-3 border-t border-line pt-4">
-            {pro ? (
+            <Link
+              href="/pricing"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+            >
               <Badge tone="mint" className="px-3 py-1">
-                <KeyRound className="h-3 w-3" aria-hidden="true" />
-                Plan active
+                100% Free · no sign-up, no limits
               </Badge>
-            ) : (
-              <Button href="/pricing" className="w-full" onClick={() => setOpen(false)}>
-                Go Pro
-              </Button>
-            )}
+            </Link>
           </div>
         </div>
       ) : null}

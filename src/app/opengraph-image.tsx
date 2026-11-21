@@ -93,7 +93,7 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          {['No uploads', 'No accounts', '10 free tasks a day'].map((label) => (
+          {['No uploads', 'No accounts', 'Free forever'].map((label) => (
             <div
               key={label}
               style={{

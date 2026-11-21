@@ -4,7 +4,7 @@
 
 ## What changed
 
-PDFNest now introduces the AIML Dashers Community on the public homepage and links to the WhatsApp group from the footer. This is a cross-promotion surface only — it does not change any tool behavior, file processing, ads, or paid plans.
+sheaf - PDF Nest now introduces the AIML Dashers Community on the public homepage and links to the WhatsApp group from the footer. This is a cross-promotion surface only — it does not change any tool behavior, file processing, or the free toolkit.
 
 - `src/lib/site.ts` adds `communityName` and `communityUrl`. The URL defaults to the live group and can be overridden with `NEXT_PUBLIC_COMMUNITY_URL`.
 - `src/app/page.tsx` adds a community band between the FAQ and the final CTA. It shows the group logo, the four things members get, and a **Join the WhatsApp community** button.
@@ -19,7 +19,7 @@ Every community link opens the WhatsApp invite in a new tab with `rel="noreferre
 https://chat.whatsapp.com/KeZZ1kEpmWN4BMtMHZdMMt
 ```
 
-The link is external. No tool page, upload flow, or checkout is affected.
+The link is external. No tool page or file-processing flow is affected.
 
 ## Privacy
 

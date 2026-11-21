@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { ToolsDirectory } from '@/components/ToolsDirectory';
 import { Badge, Button } from '@/components/ui';
-import { formatINR, FREE_DAILY_TASKS, PRICING, PRICING_INR } from '@/lib/pricing';
 import { site } from '@/lib/site';
 import { TOOLS } from '@/lib/tools';
 
@@ -33,7 +32,7 @@ export default function ToolsPage() {
             Files never leave your device
           </span>
           <span aria-hidden="true">·</span>
-          <span>{FREE_DAILY_TASKS} free tasks a day — {formatINR(PRICING_INR.free)} forever</span>
+          <span>Unlimited tasks · free forever</span>
           <span aria-hidden="true">·</span>
           <span>No watermarks on output</span>
         </div>
@@ -43,23 +42,21 @@ export default function ToolsPage() {
         <ToolsDirectory />
       </div>
 
-      <div className="mt-14 flex flex-col gap-5 rounded-3xl border border-line bg-cream p-6 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+      <div className="mt-14 flex flex-col gap-5 rounded-3xl border border-mint-200 bg-mint-50/70 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-9">
         <div className="max-w-xl">
           <h2 className="font-display text-2xl tracking-tight text-ink">
-            Need more than {FREE_DAILY_TASKS} tasks a day?
+            Everything here is free. No plans to compare.
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year (
-            {formatINR(PRICING_INR.proMonthly)}/{formatINR(PRICING_INR.proYearly)} in India) for unlimited
-            tasks and no ads. Prefer to pay once? A Day Pass from {formatINR(PRICING_INR.day)} unlocks
-            everything for 24 hours, and Batch and Studio Packs add tasks that never expire.{' '}
-            {PRICING.refundDays}-day refund, same local processing.
+            All {TOOLS.length} tools are unlimited, ad-free, and watermark-free. There is no account, no
+            daily counter, and no upgrade screen. Your browser does the work, so there is no server bill
+            to recover through charges.
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button href="/pricing">See plans</Button>
-          <Button href="/activate" variant="outline">
-            Activate a key
+          <Button href="/pricing">Why it is free</Button>
+          <Button href="/" variant="outline">
+            Back to home
           </Button>
         </div>
       </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { useLicense } from '@/components/LicenseProvider';
 import { track } from '@/lib/analytics';
 import { friendlyError } from '@/lib/pdf/errors';
 import type { ToolResult } from '@/types/pdf';
@@ -13,12 +12,11 @@ export type RunProgress = {
 };
 
 /**
- * Shared task lifecycle: gate the free daily limit, track analytics, turn
- * library errors into readable messages, and refund a task if processing
- * fails before producing a file.
+ * Shared task lifecycle for every tool. There are no accounts, no quotas, and
+ * no paywalls: every run is allowed. The hook only manages busy/error/result
+ * state, readable error messages, and anonymous analytics.
  */
 export function useTaskRunner(tool: string) {
-  const { consumeTask, refundTask, openUpgrade } = useLicense();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ToolResult | null>(null);
@@ -32,11 +30,6 @@ export function useTaskRunner(tool: string) {
       setResult(null);
       setProgress(null);
 
-      if (!consumeTask()) {
-        openUpgrade();
-        return;
-      }
-
       running.current = true;
       setBusy(true);
       track('run_start', { tool, action });
@@ -46,7 +39,6 @@ export function useTaskRunner(tool: string) {
         setResult(next);
         track('run_success', { tool, action });
       } catch (caught) {
-        refundTask();
         setError(friendlyError(caught));
         track('run_error', { tool, action });
       } finally {
@@ -55,7 +47,7 @@ export function useTaskRunner(tool: string) {
         setProgress(null);
       }
     },
-    [consumeTask, openUpgrade, refundTask, tool],
+    [tool],
   );
 
   const reset = useCallback(() => {

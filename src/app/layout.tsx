@@ -3,8 +3,6 @@ import { Fraunces, Inter } from 'next/font/google';
 import { Analytics } from '@/components/Analytics';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { LicenseProvider } from '@/components/LicenseProvider';
-import { UpgradeDialog } from '@/components/UpgradeDialog';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -24,7 +22,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'PDFNest — Free PDF Converter, Compressor & Editor',
+    default: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -49,13 +47,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: site.name,
-    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
+    title: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
     description: site.description,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
+    title: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
     description: site.description,
   },
   robots: {
@@ -82,14 +80,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <LicenseProvider>
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <UpgradeDialog />
-        </LicenseProvider>
+        <Header />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
         <Analytics />
       </body>
     </html>

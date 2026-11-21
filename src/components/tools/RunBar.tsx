@@ -1,8 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Sparkles } from 'lucide-react';
-import { useLicense } from '@/components/LicenseProvider';
 import { Button } from '@/components/ui';
 
 export function RunBar({
@@ -20,46 +18,23 @@ export function RunBar({
   note?: ReactNode;
   icon?: ReactNode;
 }) {
-  const { pro, unlimited, creditsRemaining, remaining, dailyLimit, openUpgrade } = useLicense();
-  const blocked = !pro && remaining <= 0;
-
-  const defaultNote = pro ? (
-    unlimited ? (
-      'Plan active · unlimited tasks · no ads.'
-    ) : (
-      <>
-        <strong className="font-medium text-ink-soft">{creditsRemaining}</strong> pack tasks left · they
-        do not expire.
-      </>
-    )
-  ) : (
-    <>
-      <strong className="font-medium text-ink-soft">{remaining}</strong> of {dailyLimit} free tasks left
-      today. Resets at midnight.
-    </>
-  );
-
   return (
     <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 border-t border-line bg-paper/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:mt-5 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:backdrop-blur-none">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-ink-muted">{note ?? defaultNote}</p>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          {note ?? 'Unlimited tasks · always free · no ads · no account.'}
+        </p>
         <Button
           type="button"
-          variant={blocked ? 'primary' : 'secondary'}
+          variant="secondary"
           size="lg"
           loading={busy}
-          disabled={disabled && !blocked}
-          onClick={blocked ? openUpgrade : onRun}
+          disabled={disabled}
+          onClick={onRun}
           className="w-full sm:w-auto sm:min-w-[190px]"
         >
-          {!busy ? (
-            blocked ? (
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              icon
-            )
-          ) : null}
-          {blocked ? 'Upgrade to continue' : label}
+          {!busy ? icon : null}
+          {label}
         </Button>
       </div>
     </div>
