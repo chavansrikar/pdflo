@@ -50,6 +50,10 @@ the meta description, a new FAQ answer (“Do you have India-friendly pricing?�
 cards, the “How PDFNest makes money” section, and the market-comparison row. The FAQ states clearly that
 Gumroad checkout is in USD and the rupee figures are a display reference, not a second billing currency.
 
+`src/app/tools/page.tsx` shows `10 free tasks a day — ₹0 forever` in the free-tier summary and adds the
+India Pro/pass prices to the “Need more than 10 tasks a day?” upgrade callout, so the free message is
+consistent on the tools directory on every domain.
+
 ## Behavior and responsiveness
 
 - The added lines use `text-[11px]`/`text-xs`, so they read as secondary information without competing
@@ -69,6 +73,7 @@ Gumroad checkout is in USD and the rupee figures are a display reference, not a 
 | Pricing constants | `src/lib/pricing.ts` |
 | Plan cards | `src/components/PricingPlans.tsx` |
 | Pricing page copy and metadata | `src/app/pricing/page.tsx` |
+| Tools directory free/upgrade copy | `src/app/tools/page.tsx` |
 | Docs | `docs/features/inr-pricing.md`, `docs/README.md` |
 
 ## Verification
@@ -86,8 +91,10 @@ Manual checks:
 3. Checkout buttons still read the existing USD labels and use the same Gumroad URLs.
 4. The new FAQ answer explains that checkout is USD and the free tier is ₹0 everywhere.
 5. Desktop columns stay aligned; mobile cards stack with the INR line fully visible.
-6. Live check: `curl -s -o /dev/null -w '%{http_code}' https://sheaf.aimldashers.design/pricing` returns 200
-   and the HTML contains `₹0`, `₹499`, and `₹2,999`.
+6. `/tools` shows `10 free tasks a day — ₹0 forever` and the India prices in the upgrade callout.
+7. Live check: `curl -s -o /dev/null -w '%{http_code}' https://sheaf.aimldashers.design/pricing` returns 200
+   and the HTML contains `₹0`, `₹499`, and `₹2,999`; the same check on `/tools` returns 200 and contains
+   `₹0`.
 
 ## Limitations and next steps
 
