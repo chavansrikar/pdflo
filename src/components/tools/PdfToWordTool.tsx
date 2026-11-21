@@ -146,7 +146,7 @@ export function PdfToWordTool() {
           />
 
           <Alert tone="info">
-            <strong className="font-medium text-ink">Text-first, honest by design.</strong> SheafPDF does not
+            <strong className="font-medium text-ink">Text-first, honest by design.</strong> PDFNest does not
             claim pixel-perfect layout conversion. It extracts the text layer into clean paragraphs. Scans
             without text need OCR first.
           </Alert>

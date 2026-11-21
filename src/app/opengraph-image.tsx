@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'SheafPDF — private PDF tools that never upload your files';
+export const alt = 'PDFNest — private PDF tools that never upload your files';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -59,10 +59,10 @@ export default function OpengraphImage() {
               fontWeight: 600,
             }}
           >
-            S
+            P
           </div>
           <div style={{ fontSize: 34, fontWeight: 600, color: '#151814', letterSpacing: -1 }}>
-            SheafPDF
+            PDFNest
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          {['No uploads', 'No accounts', '3 free tasks a day'].map((label) => (
+          {['No uploads', 'No accounts', '10 free tasks a day'].map((label) => (
             <div
               key={label}
               style={{

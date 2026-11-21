@@ -21,8 +21,8 @@ import { site } from '@/lib/site';
 import { FREE_DAILY_TASKS, hasCheckout, PRICING } from '@/lib/pricing';
 
 export const metadata: Metadata = {
-  title: 'Pricing',
-  description: `SheafPDF is free for ${FREE_DAILY_TASKS} tasks a day with small ads. Need more? A $${PRICING.day} Day Pass, $${PRICING.batch} Batch Pack (${PRICING.batchTasks} tasks), or $${PRICING.studio} Studio Pack (${PRICING.studioTasks.toLocaleString()} tasks). One-time payments, no subscription.`,
+  title: 'Pricing — Free PDF Tools & Pro Plans',
+  description: `PDFNest is free for ${FREE_DAILY_TASKS} tasks a day with small ads. Go Pro for $${PRICING.proMonthly}/month or $${PRICING.proYearly}/year (about $${PRICING.proYearlyMonthly}/month), or choose a $${PRICING.day} Day Pass, $${PRICING.batch} Batch Pack (${PRICING.batchTasks} tasks), or $${PRICING.studio} Studio Pack (${PRICING.studioTasks.toLocaleString()} tasks).`,
   alternates: { canonical: '/pricing' },
 };
 
@@ -36,12 +36,20 @@ const PLAN_FAQ = [
     a: 'A small counter in your browser’s local storage. It resets at midnight in your local time. Clearing site data resets it too. We chose honesty over invasive device fingerprinting — the free plan is for people who want to try the tools, not a DRM puzzle.',
   },
   {
-    q: 'Why ads instead of a subscription?',
-    a: 'Most people need a PDF tool a few times a month, not every day. A subscription punishes them and creates churn. Small, clearly marked ads keep the free tier alive; one-time passes remove ads and add capacity for the weeks when you have real work. No recurring billing, no cancellation maze.',
+    q: 'Why ads, Pro, and passes?',
+    a: 'Different people need different things. Small ads keep the free plan alive. Pro Monthly and Pro Yearly are for regular users who want unlimited tasks and no ads. Day, Batch, and Studio passes are for people who would rather pay once than start a subscription. All three are optional, and the free plan never expires.',
+  },
+  {
+    q: 'What do I get with Pro?',
+    a: `Pro Monthly is $${PRICING.proMonthly}/month and Pro Yearly is $${PRICING.proYearly}/year — about $${PRICING.proYearlyMonthly}/month. Both include unlimited tasks, no ads, every current and future tool, and the same local processing. Pro Yearly adds priority email support and six months free compared with paying monthly.`,
+  },
+  {
+    q: 'Can I cancel Pro?',
+    a: 'Yes. Pro is billed through Gumroad, and you can cancel from the Gumroad receipt or subscription page at any time. You keep Pro access until the end of the period you already paid for. No cancellation email, no retention maze, and no charge for the free plan.',
   },
   {
     q: 'Do ads see my PDFs?',
-    a: 'No. Your file never leaves the browser, so an ad script has nothing to read. Ads are loaded only on free pages such as the home page and tools directory, never inside the processing area. Paid passes remove ads entirely. If ad configuration is absent, no ad script loads at all.',
+    a: 'No. Your file never leaves the browser, so an ad script has nothing to read. Ads are loaded only on free pages such as the home page and tools directory, never inside the processing area. Paid plans remove ads entirely. If ad configuration is absent, no ad script loads at all.',
   },
   {
     q: 'How does a Day Pass work?',
@@ -53,36 +61,36 @@ const PLAN_FAQ = [
   },
   {
     q: 'How can paid access work without asking me to log in?',
-    a: 'At activation, SheafPDF verifies your key once with Gumroad, then issues a short signed token bound to this browser. The token proves you paid without a password and without an account. Your browser checks the signature locally; a copied token will not work on a different device. If a pass is refunded or cancelled, SheafPDF re-checks quietly the next time you are online.',
+    a: 'At activation, PDFNest verifies your key once with Gumroad, then issues a short signed token bound to this browser. The token proves you paid without a password and without an account. Your browser checks the signature locally; a copied token will not work on a different device. If a plan is refunded or cancelled, PDFNest re-checks quietly the next time you are online.',
   },
   {
-    q: 'Can I use one pass on more than one device?',
-    a: 'A pass is for the person, not a single tab. Activate the same key on the laptop and desktop you actually work on. Each device gets its own signed token. Please do not share the key publicly or resell it.',
+    q: 'Can I use one paid plan on more than one device?',
+    a: 'A plan is for the person, not a single tab. Activate the same key on the laptop and desktop you actually work on. Each device gets its own signed token. Please do not share the key publicly or resell it.',
   },
   {
     q: 'How does payment work?',
-    a: 'Gumroad handles checkout, receipts, taxes, and pass keys. We never see or store your card details. After purchase, Gumroad emails a key; paste it on the activate page. One-time passes have no recurring charge.',
+    a: 'Gumroad handles checkout, receipts, taxes, renewals, and license keys. We never see or store your card details. After purchase, Gumroad emails a key; paste it on the activate page. Pro renews until you cancel, while passes are charged once.',
   },
   {
     q: 'What is the refund policy?',
     a: `${PRICING.refundDays} days, no interrogation. Email support with your receipt and we will refund you through Gumroad. If the tools did not do what you needed, we would rather have the feedback than your money.`,
   },
   {
-    q: 'Do I need a pass to keep using files I already processed?',
-    a: 'No. Processed files are ordinary downloads on your disk. Nothing in SheafPDF expires, locks, or phones home later. If a pass runs out, you simply return to the free daily limit.',
+    q: 'Do I need a paid plan to keep using files I already processed?',
+    a: 'No. Processed files are ordinary downloads on your disk. Nothing in PDFNest expires, locks, or phones home later. If a paid plan runs out, you simply return to the free daily limit.',
   },
 ];
 
 const INCLUDED = [
-  { feature: 'Every PDF tool', free: true, pass: true },
-  { feature: 'No watermarks', free: true, pass: true },
-  { feature: 'Local, no-upload processing', free: true, pass: true },
-  { feature: 'No account or email', free: true, pass: true },
-  { feature: 'Daily tasks', free: `${FREE_DAILY_TASKS} / day`, pass: 'Unlimited or credits' },
-  { feature: 'Ads', free: 'Small, clearly marked', pass: false },
-  { feature: 'Day Pass', free: false, pass: '24 hours unlimited' },
-  { feature: 'Batch / Studio tasks', free: false, pass: 'Never expire' },
-  { feature: 'Priority support', free: false, pass: 'Studio Pack' },
+  { feature: 'Every PDF tool', free: true, pro: true, pass: true },
+  { feature: 'No watermarks', free: true, pro: true, pass: true },
+  { feature: 'Local, no-upload processing', free: true, pro: true, pass: true },
+  { feature: 'No account or email', free: true, pro: true, pass: true },
+  { feature: 'Daily tasks', free: `${FREE_DAILY_TASKS} / day`, pro: 'Unlimited', pass: 'Unlimited or credits' },
+  { feature: 'Ads', free: 'Small, clearly marked', pro: false, pass: false },
+  { feature: 'Billing', free: 'Free', pro: 'Monthly or yearly', pass: 'One-time' },
+  { feature: 'Cancel anytime', free: true, pro: true, pass: true },
+  { feature: 'Priority support', free: false, pro: 'Pro Yearly', pass: 'Studio Pack' },
 ];
 
 const COMPETITORS = [
@@ -92,19 +100,19 @@ const COMPETITORS = [
     note: 'Subscription; annual or monthly. Free tier has limits and ads.',
   },
   {
-    name: 'Sejda Week Pass',
-    price: '$5 / week',
-    note: 'One-time short pass; monthly and desktop plans also exist.',
-  },
-  {
     name: 'Smallpdf Pro',
     price: '$9–$12 / month',
     note: 'Subscription, region-dependent; yearly plans are discounted.',
   },
   {
-    name: 'SheafPDF passes',
-    price: `$${PRICING.day} day · $${PRICING.batch} / ${PRICING.batchTasks} tasks`,
-    note: `No subscription. Studio Pack is $${PRICING.studio} for ${PRICING.studioTasks.toLocaleString()} tasks.`,
+    name: 'Sejda Week Pass',
+    price: '$5 / week',
+    note: 'One-time short pass; monthly and desktop plans also exist.',
+  },
+  {
+    name: 'PDFNest',
+    price: `$${PRICING.proYearlyMonthly}/mo Pro · $${PRICING.day} day pass`,
+    note: `Free: ${FREE_DAILY_TASKS} tasks/day. Pro: $${PRICING.proMonthly}/mo or $${PRICING.proYearly}/yr. One-time passes from $${PRICING.day}.`,
   },
 ];
 
@@ -122,10 +130,24 @@ export default function PricingPage() {
       },
       {
         '@type': 'Product',
-        name: 'SheafPDF passes',
+        name: 'PDFNest Pro and passes',
         description:
-          'One-time passes for unlimited private PDF tasks in the browser. No subscription, no account, no uploads.',
+          'Optional Pro subscriptions and one-time passes for unlimited private PDF tasks in the browser. No account, no uploads.',
         offers: [
+          {
+            '@type': 'Offer',
+            name: 'Pro Monthly',
+            price: String(PRICING.proMonthly),
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+          {
+            '@type': 'Offer',
+            name: 'Pro Yearly',
+            price: String(PRICING.proYearly),
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
           {
             '@type': 'Offer',
             name: 'Day Pass',
@@ -162,16 +184,17 @@ export default function PricingPage() {
       <div className="mx-auto max-w-3xl text-center">
         <Badge tone="mint">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          Free with small ads · one-time passes · no subscription
+          Free with small ads · Pro from ${PRICING.proYearlyMonthly}/mo · one-time passes
         </Badge>
         <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight text-ink sm:text-6xl">
-          Pay for the job, not another subscription.
+          Free for the everyday. Pro for the heavy days.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-          {FREE_DAILY_TASKS} tasks a day are free, supported by small ads. When you need more, buy a $
-          {PRICING.day} Day Pass, a ${PRICING.batch} Batch Pack ({PRICING.batchTasks} tasks), or a $
-          {PRICING.studio} Studio Pack ({PRICING.studioTasks.toLocaleString()} tasks). One payment, no
-          renewal, no account.
+          {FREE_DAILY_TASKS} tasks a day are free, supported by small ads. Go Pro for unlimited tasks and
+          no ads — ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year (${PRICING.proYearlyMonthly}
+          /month). Prefer to pay once? A ${PRICING.day} Day Pass, ${PRICING.batch} Batch Pack (
+          {PRICING.batchTasks} tasks), or ${PRICING.studio} Studio Pack (
+          {PRICING.studioTasks.toLocaleString()} tasks). No account needed for any of them.
         </p>
       </div>
 
@@ -191,7 +214,7 @@ export default function PricingPage() {
             <KeyRound className="h-3.5 w-3.5 text-mint-600" aria-hidden="true" />
             Already bought?{' '}
             <Link href="/activate" className="font-medium text-mint-700 underline underline-offset-4">
-              Activate your pass
+              Activate your key
             </Link>
           </span>
         </p>
@@ -203,7 +226,7 @@ export default function PricingPage() {
         ) : null}
       </div>
 
-      {/* Why passes */}
+      {/* How the model works */}
       <section className="mx-auto mt-20 max-w-5xl" aria-labelledby="why-passes">
         <div className="text-center">
           <Badge tone="outline">The model</Badge>
@@ -211,9 +234,9 @@ export default function PricingPage() {
             How a free PDF site can stay alive.
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            This is the iLovePDF playbook adapted for a starter product: make the free tools genuinely
-            useful, keep the costs near zero by processing locally, and charge a small one-time amount
-            when someone has a real workload. No growth hacks, no forced trial.
+            This is the iLovePDF playbook adapted for a local-first product: make the free tools genuinely
+            useful, keep costs near zero by processing in the browser, and offer both a subscription for
+            regulars and one-time passes for everyone else. No growth hacks, no forced trial.
           </p>
         </div>
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -225,13 +248,13 @@ export default function PricingPage() {
             },
             {
               icon: Timer,
-              title: 'A pass for one urgent day',
-              body: `$${PRICING.day} unlocks everything for 24 hours. The price of a coffee, no renewal, no “cancel before Friday” trap.`,
+              title: 'Pro for regulars',
+              body: `$${PRICING.proMonthly}/month or $${PRICING.proYearly}/year ($${PRICING.proYearlyMonthly}/month) for unlimited tasks, no ads, and every tool. Cancel anytime.`,
             },
             {
               icon: Coins,
-              title: 'Bulk packs for real work',
-              body: `${PRICING.batchTasks} tasks for $${PRICING.batch}, or ${PRICING.studioTasks.toLocaleString()} for $${PRICING.studio}. One payment, tasks do not expire.`,
+              title: 'Passes for one-off jobs',
+              body: `$${PRICING.day} for a day, ${PRICING.batchTasks} tasks for $${PRICING.batch}, or ${PRICING.studioTasks.toLocaleString()} for $${PRICING.studio}. One payment, no renewal.`,
             },
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -251,21 +274,23 @@ export default function PricingPage() {
             The same privacy on every plan.
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Free and paid both run entirely in the browser, both avoid accounts, and both avoid document
-            uploads. A pass buys capacity and removes ads — not permission to handle your files.
+            Free, Pro, and passes all run entirely in the browser, all avoid accounts, and all avoid
+            document uploads. Paid plans buy capacity and remove ads — not permission to handle your
+            files.
           </p>
         </div>
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="hidden grid-cols-[1.6fr_0.7fr_0.7fr] gap-3 border-b border-line bg-cream px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
+          <div className="hidden grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr] gap-3 border-b border-line bg-cream px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
             <span>What you get</span>
             <span className="text-center">Free</span>
-            <span className="text-center text-mint-800">Pass</span>
+            <span className="text-center text-mint-800">Pro</span>
+            <span className="text-center">Passes</span>
           </div>
           {INCLUDED.map((row, index) => (
             <div
               key={row.feature}
-              className={`grid grid-cols-[1.6fr_0.7fr_0.7fr] items-center gap-2 px-4 py-3 text-xs sm:gap-3 sm:px-5 sm:text-sm ${
+              className={`grid grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr] items-center gap-2 px-4 py-3 text-xs sm:gap-3 sm:px-5 sm:text-sm ${
                 index !== INCLUDED.length - 1 ? 'border-b border-line/70' : ''
               }`}
             >
@@ -280,6 +305,15 @@ export default function PricingPage() {
                 )}
               </span>
               <span className="flex justify-center text-center font-medium text-mint-800">
+                {row.pro === true ? (
+                  <Check className="h-4 w-4 text-mint-600" aria-label="Included" />
+                ) : row.pro === false ? (
+                  <X className="h-4 w-4 text-rose-400" aria-label="Not included" />
+                ) : (
+                  row.pro
+                )}
+              </span>
+              <span className="flex justify-center text-center text-ink-muted">
                 {row.pass === true ? (
                   <Check className="h-4 w-4 text-mint-600" aria-label="Included" />
                 ) : row.pass === false ? (
@@ -293,7 +327,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* How SheafPDF makes money */}
+      {/* How PDFNest makes money */}
       <section className="mx-auto mt-20 max-w-4xl" aria-labelledby="business-model">
         <div className="rounded-3xl border border-mint-200 bg-mint-50/70 p-6 sm:p-9">
           <div className="max-w-2xl">
@@ -302,28 +336,36 @@ export default function PricingPage() {
               A small, honest business
             </Badge>
             <h2 id="business-model" className="mt-3 font-display text-3xl tracking-tight text-ink sm:text-4xl">
-              How SheafPDF makes money
+              How PDFNest makes money
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               There is no venture capital, no ad network reading your documents, and no data broker behind
-              this site. Two simple revenue lines keep the lights on:
+              this site. Three simple revenue lines keep the lights on:
             </p>
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-mint-200 bg-white p-4">
               <Megaphone className="h-4 w-4 text-mint-700" aria-hidden="true" />
               <p className="mt-2 text-sm font-medium text-ink">Free-tier ads</p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                 Clearly marked placements on public pages. Ads never see a file, because the file never
-                leaves your device. Paid passes remove them.
+                leaves your device. Paid plans remove them.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-mint-200 bg-white p-4">
+              <Sparkles className="h-4 w-4 text-mint-700" aria-hidden="true" />
+              <p className="mt-2 text-sm font-medium text-ink">Pro subscriptions</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year for unlimited tasks and no ads.
+                Billed through Gumroad; cancel whenever you like.
               </p>
             </div>
             <div className="rounded-2xl border border-mint-200 bg-white p-4">
               <Ticket className="h-4 w-4 text-mint-700" aria-hidden="true" />
               <p className="mt-2 text-sm font-medium text-ink">One-time passes</p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                Day Pass, Batch Pack, and Studio Pack. No recurring billing, no card on file, no
-                cancellation maze. You buy capacity when you need it.
+                Day Pass, Batch Pack, and Studio Pack for people who prefer a single payment. No
+                recurring charge, no cancellation maze.
               </p>
             </div>
           </div>
@@ -349,19 +391,19 @@ export default function PricingPage() {
         </div>
         <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
           {COMPETITORS.map((item) => {
-            const sheaf = item.name.startsWith('SheafPDF');
+            const isUs = item.name === 'PDFNest';
             return (
               <div
                 key={item.name}
                 className={`rounded-2xl border p-4 ${
-                  sheaf ? 'border-mint-400 bg-mint-50' : 'border-line bg-white'
+                  isUs ? 'border-mint-400 bg-mint-50' : 'border-line bg-white'
                 }`}
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className={`text-sm font-medium ${sheaf ? 'text-mint-900' : 'text-ink'}`}>
+                  <p className={`text-sm font-medium ${isUs ? 'text-mint-900' : 'text-ink'}`}>
                     {item.name}
                   </p>
-                  <p className={`shrink-0 text-sm font-semibold ${sheaf ? 'text-mint-800' : 'text-ink'}`}>
+                  <p className={`shrink-0 text-sm font-semibold ${isUs ? 'text-mint-800' : 'text-ink'}`}>
                     {item.price}
                   </p>
                 </div>
@@ -371,7 +413,7 @@ export default function PricingPage() {
           })}
         </div>
         <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-muted">
-          SheafPDF is a focused toolkit, not a direct feature-for-feature replacement for every suite.
+          PDFNest is a focused toolkit, not a direct feature-for-feature replacement for every suite.
           What it does, it does locally.
         </p>
       </section>
@@ -394,7 +436,7 @@ export default function PricingPage() {
             </p>
           </div>
           <Button
-            href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('SheafPDF team passes')}`}
+            href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('PDFNest team passes')}`}
             variant="secondary"
             className="shrink-0"
           >
@@ -437,7 +479,7 @@ export default function PricingPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
           <Button href="/activate" variant="outline">
-            Activate a pass
+            Activate a key
           </Button>
         </div>
       </section>

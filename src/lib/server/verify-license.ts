@@ -54,9 +54,9 @@ function splitIds(value: string | undefined): string[] {
 }
 
 /**
- * Product IDs are grouped by pass so the signed token can carry the right
- * access: a 24-hour day pass, a 100-task batch pack, or a 1,000-task studio
- * pack. Legacy subscription/lifetime product IDs still work for old buyers.
+ * Product IDs are grouped by plan so the signed token can carry the right
+ * access: Pro monthly/yearly, a 24-hour day pass, a 100-task batch pack, or a
+ * 1,000-task studio pack. Lifetime product IDs still work for old buyers.
  */
 function productTargets(): ProductTarget[] {
   const targets: ProductTarget[] = [];
@@ -86,7 +86,7 @@ function productTargets(): ProductTarget[] {
     credits: 1000,
   });
 
-  // Legacy products: existing customers keep unlimited Pro access.
+  // Pro subscriptions and the legacy lifetime plan both grant unlimited access.
   add(splitIds(process.env.GUMROAD_MONTHLY_PRODUCT_IDS), {
     plan: 'monthly',
     access: 'unlimited',
@@ -134,7 +134,7 @@ export async function verifyLicenseKey(rawKey: string): Promise<LicenseVerificat
       valid: false,
       status: 503,
       message:
-        'Pass activation is not open yet. If you just purchased, contact support and we will sort it out.',
+        'Plan activation is not open yet. If you just purchased, contact support and we will sort it out.',
     };
   }
 
@@ -142,7 +142,7 @@ export async function verifyLicenseKey(rawKey: string): Promise<LicenseVerificat
     return {
       valid: false,
       status: 200,
-      message: 'That does not look like a pass key. Copy the key from your receipt and try again.',
+      message: 'That does not look like a license key. Copy the key from your receipt and try again.',
     };
   }
 
@@ -186,7 +186,9 @@ export async function verifyLicenseKey(rawKey: string): Promise<LicenseVerificat
         message:
           target.access === 'credits'
             ? `${target.credits?.toLocaleString()} tasks unlocked. They do not expire.`
-            : 'Pass unlocked. Thank you for supporting private software.',
+            : target.plan === 'monthly' || target.plan === 'annual'
+              ? `${target.plan === 'monthly' ? 'Pro Monthly' : 'Pro Yearly'} active. Unlimited tasks and no ads.`
+              : 'Plan unlocked. Thank you for supporting private software.',
       };
     }
     if (attempt.kind === 'inactive') sawInactive = true;
@@ -198,7 +200,7 @@ export async function verifyLicenseKey(rawKey: string): Promise<LicenseVerificat
     return {
       valid: false,
       status: 200,
-      message: 'This pass is no longer active. If you think that is a mistake, contact support.',
+      message: 'This plan is no longer active. If you think that is a mistake, contact support.',
     };
   }
 
@@ -206,14 +208,14 @@ export async function verifyLicenseKey(rawKey: string): Promise<LicenseVerificat
     return {
       valid: false,
       status: 200,
-      message: 'That pass key was not recognized. Check the key from your receipt and try again.',
+      message: 'That license key was not recognized. Check the key from your receipt and try again.',
     };
   }
 
   return {
     valid: false,
     status: 502,
-    message: 'The pass server is unavailable right now. Try again in a moment.',
+    message: 'The activation server is unavailable right now. Try again in a moment.',
   };
 }
 

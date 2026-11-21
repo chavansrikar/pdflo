@@ -1,7 +1,7 @@
 # N-up PDF: multiple pages per sheet
 
 **Branch:** `feature/n-up-pdf`
-**Route:** `/tools/n-up`
+**Route:** `/tools/n-up-pdf`
 **Status:** implemented
 
 ## What it is
@@ -170,7 +170,7 @@ npm run build
 
 Manual checks:
 
-1. Open `/tools/n-up` and load a multi-page PDF.
+1. Open `/tools/n-up-pdf` and load a multi-page PDF.
 2. Switch 2 / 4 / 6 / 9: the preview grid changes and the sheet count updates.
 3. Switch portrait / landscape: the preview aspect and grid change; 2-up becomes side by side.
 4. Choose A4, Letter, and Match first page: the output sheet dimensions follow the choice.

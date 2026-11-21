@@ -1,7 +1,7 @@
 # PDF metadata editor
 
 **Branch:** `feature/metadata-editor`
-**Route:** `/tools/metadata`
+**Route:** `/tools/edit-pdf-metadata`
 **Status:** implemented
 
 ## What it is
@@ -171,7 +171,7 @@ npm run build
 
 Manual checks:
 
-1. Open `/tools/metadata` and load a PDF exported from a word processor.
+1. Open `/tools/edit-pdf-metadata` and load a PDF exported from a word processor.
 2. Confirm the title, author, subject, keywords, creator, and producer match the file’s properties.
 3. Change the title and author, then save. Open the result and confirm the new values.
 4. Clear the author and save. Confirm the field is gone rather than unchanged.

@@ -196,7 +196,7 @@ export function PdfToTextTool() {
           />
 
           <Alert tone="info">
-            Scanned PDFs without a text layer will not produce text. SheafPDF does not upload the file to an
+            Scanned PDFs without a text layer will not produce text. PDFNest does not upload the file to an
             OCR service; if this is a scan, use a local OCR app first.
           </Alert>
         </div>

@@ -207,9 +207,9 @@ export async function textToDocx(
   });
 
   const doc = new Document({
-    creator: 'SheafPDF',
+    creator: 'PDFNest',
     title: extracted.title || title,
-    description: 'Text extracted locally by SheafPDF. Layout is not preserved.',
+    description: 'Text extracted locally by PDFNest. Layout is not preserved.',
     sections: [{ properties: {}, children }],
   });
 

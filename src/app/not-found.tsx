@@ -10,7 +10,7 @@ export default function NotFound() {
         <FileQuestion className="h-6 w-6" aria-hidden="true" />
       </span>
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-mint-700">404</p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">This page is not in the sheaf.</h1>
+      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">This page is not in the nest.</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
         The link may be old, or the tool may have moved. Nothing is broken on your device.
       </p>

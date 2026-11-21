@@ -1,4 +1,4 @@
-# SheafPDF feature documentation
+# PDFNest feature documentation
 
 This folder documents individual product features: what they do, why they exist, how they are built, how
 they behave on different screen sizes, which tools they use, and where the code lives.
@@ -15,6 +15,7 @@ they behave on different screen sizes, which tools they use, and where the code 
 | N-up PDF (multiple pages per sheet) | `feature/n-up-pdf` | [n-up-pdf.md](features/n-up-pdf.md) |
 | PDF metadata editor | `feature/metadata-editor` | [metadata-editor.md](features/metadata-editor.md) |
 | Page size / resize PDF | `feature/page-size` | [page-size.md](features/page-size.md) |
+| PDFNest SEO rebrand, 10-task free tier, Pro plans | `feature/seo-rebrand` | [seo-rebrand.md](features/seo-rebrand.md) |
 
 ## How features are shipped
 

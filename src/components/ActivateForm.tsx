@@ -67,7 +67,7 @@ export function ActivateForm() {
     setSuccess(null);
     const result = await refresh();
     setRefreshing(false);
-    if (result.ok) setSuccess('Pass re-checked. Your activation is current.');
+    if (result.ok) setSuccess('Plan re-checked. Your activation is current.');
     else setError(result.message);
   }
 
@@ -76,7 +76,7 @@ export function ActivateForm() {
       <Card className="p-6 sm:p-8">
         <div className="h-6 w-40 animate-pulse rounded-md bg-line/60" aria-hidden="true" />
         <div className="mt-4 h-11 w-full animate-pulse rounded-xl bg-line/40" aria-hidden="true" />
-        <p className="sr-only">Checking this browser for a saved pass…</p>
+        <p className="sr-only">Checking this browser for a saved plan…</p>
       </Card>
     );
   }
@@ -96,8 +96,8 @@ export function ActivateForm() {
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
               {unlimited
                 ? 'No daily task limit on any tool, and ads are off.'
-                : `${creditsRemaining} of ${creditsTotal} pass tasks remaining. Ads are off.`}
-              {email ? ` Pass email: ${email}.` : ''} Your pass is stored locally in this browser;
+                : `${creditsRemaining} of ${creditsTotal} pack tasks remaining. Ads are off.`}
+              {email ? ` Plan email: ${email}.` : ''} Your plan is stored locally in this browser;
               nothing about your documents is attached to it.
             </p>
           </div>
@@ -105,7 +105,7 @@ export function ActivateForm() {
 
         <dl className="mt-6 grid gap-2 rounded-xl border border-line bg-paper/60 p-3 text-xs sm:grid-cols-2">
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Pass</dt>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-ink-muted">Plan</dt>
             <dd className="mt-0.5 font-medium text-ink">{planName}</dd>
           </div>
           <div>
@@ -146,7 +146,7 @@ export function ActivateForm() {
         <div className="mt-7 border-t border-line pt-5">
           <p className="text-xs leading-relaxed text-ink-muted">
             Moving to another device? Paste the same key there; each device gets its own signed token.
-            If you need to remove the pass from this browser — for example on a shared computer —
+            If you need to remove the plan from this browser — for example on a shared computer —
             deactivate it below. You can reactivate later with the same key.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -157,18 +157,18 @@ export function ActivateForm() {
               className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-mint-700 underline decoration-mint-200 underline-offset-4 hover:decoration-mint-500 disabled:opacity-60"
             >
               <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
-              Re-check pass now
+              Re-check plan now
             </button>
             <button
               type="button"
               onClick={() => {
                 if (
                   window.confirm(
-                    'Remove the pass from this browser? You can activate it again with the same key.',
+                    'Remove the plan from this browser? You can activate it again with the same key.',
                   )
                 ) {
                   deactivate();
-                  setSuccess('Pass removed from this browser. The free daily limit now applies.');
+                  setSuccess('Plan removed from this browser. The free daily limit now applies.');
                 }
               }}
               className="rounded-lg text-xs font-medium text-rose-600 underline decoration-rose-200 underline-offset-4 hover:decoration-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
@@ -192,7 +192,7 @@ export function ActivateForm() {
     <Card className="p-6 sm:p-8">
       <div className="flex items-center gap-2 text-mint-700">
         <KeyRound className="h-4 w-4" aria-hidden="true" />
-        <span className="text-xs font-semibold uppercase tracking-[0.14em]">Pass activation</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.14em]">Activate a plan</span>
       </div>
       <h2 className="mt-2 font-display text-2xl tracking-tight text-ink">Paste the key from your receipt.</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -203,7 +203,7 @@ export function ActivateForm() {
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <Field
-          label="Pass key"
+          label="License key"
           htmlFor="license-key"
           hint={
             process.env.NODE_ENV !== 'production'
@@ -233,7 +233,7 @@ export function ActivateForm() {
 
         <Button type="submit" variant="secondary" size="lg" loading={busy} className="w-full sm:w-auto">
           <KeyRound className="h-4 w-4" aria-hidden="true" />
-          Activate pass
+          Activate plan
         </Button>
       </form>
 
@@ -244,13 +244,13 @@ export function ActivateForm() {
         </p>
         <p className="flex items-start gap-2">
           <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
-          One pass covers the devices you personally work on.
+          One plan covers the devices you personally work on.
         </p>
         <p className="flex items-start gap-2">
           <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
           Key not arriving?{' '}
           <a
-            href={`mailto:${site.contactEmail}?subject=Pass%20key%20help`}
+            href={`mailto:${site.contactEmail}?subject=License%20key%20help`}
             className="font-medium text-mint-700 underline decoration-mint-200 underline-offset-2"
           >
             {site.contactEmail}
@@ -261,11 +261,11 @@ export function ActivateForm() {
       <p className="mt-5 text-xs text-ink-muted">
         No key yet?{' '}
         <Link href="/pricing" className="font-medium text-mint-700 underline decoration-mint-200 underline-offset-4">
-          See the passes
+          See the plans
         </Link>{' '}
-        — ${PRICING.day} for a day, ${PRICING.batch} for {PRICING.batchTasks} tasks, or $
-        {PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. No subscription, and a{' '}
-        {PRICING.refundDays}-day refund.
+        — Pro from ${PRICING.proYearlyMonthly}/month, or pay once: ${PRICING.day} for a day, $
+        {PRICING.batch} for {PRICING.batchTasks} tasks, ${PRICING.studio} for{' '}
+        {PRICING.studioTasks.toLocaleString()}. {PRICING.refundDays}-day refund.
       </p>
     </Card>
   );

@@ -38,7 +38,7 @@ export function Header() {
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-          aria-label="SheafPDF home"
+          aria-label="PDFNest home"
         >
           <Logo />
         </Link>
@@ -62,16 +62,16 @@ export function Header() {
             <Link
               href="/activate"
               className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-              aria-label="Manage your pass"
+              aria-label="Manage your plan"
             >
               <Badge tone="mint" className="px-3 py-1">
                 <KeyRound className="h-3 w-3" aria-hidden="true" />
-                Pass
+                Active
               </Badge>
             </Link>
           ) : (
             <Button href="/pricing" size="sm">
-              Get a pass
+              Go Pro
             </Button>
           )}
         </div>
@@ -106,18 +106,18 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="rounded-lg px-2 py-3 text-[15px] text-ink-soft hover:bg-ink/5 hover:text-ink"
             >
-              Activate a pass
+              Activate a key
             </Link>
           </nav>
           <div className="mt-3 border-t border-line pt-4">
             {pro ? (
               <Badge tone="mint" className="px-3 py-1">
                 <KeyRound className="h-3 w-3" aria-hidden="true" />
-                Pass active
+                Plan active
               </Badge>
             ) : (
               <Button href="/pricing" className="w-full" onClick={() => setOpen(false)}>
-                Get a pass
+                Go Pro
               </Button>
             )}
           </div>

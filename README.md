@@ -1,19 +1,21 @@
-# SheafPDF
+# PDFNest
 
-**A sheaf of PDF tools. None of them upload your files.**
+**Free PDF tools that never upload your files.**
 
 **Live:** <https://sheaf-eight.vercel.app> · **Code:** <https://github.com/chavansrikar/sheaf>
 
-SheafPDF is a browser-based PDF toolkit. Every document is processed inside the tab with
+PDFNest is a browser-based PDF, image, and Word toolkit. Every document is processed inside the tab with
 [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/); there is no upload
-endpoint, no document storage, and no account required. The only server-side work is verifying a pass key
-with Gumroad and issuing a signed activation token.
+endpoint, no document storage, and no account required. The only server-side work is verifying a license
+key with Gumroad and issuing a signed activation token.
 
-- **Free plan:** 3 tasks per day, reset at local midnight, small clearly marked ads on public pages.
+- **Free plan:** 10 tasks per day, reset at local midnight, small clearly marked ads on public pages.
+- **Pro Monthly:** $6/month for unlimited tasks and no ads. Cancel anytime.
+- **Pro Yearly:** $36/year (about $3/month) for unlimited tasks, no ads, and priority support.
 - **Day Pass:** $2 for unlimited tasks for 24 hours.
 - **Batch Pack:** $6 for 100 tasks that never expire.
 - **Studio Pack:** $24 for 1,000 tasks that never expire.
-- **No subscriptions** are promoted. One-time payments, no card on file, no renewal.
+- **Subscriptions are optional.** One-time passes stay available for people who prefer a single payment.
 - **No file-upload infrastructure.** Hosting is a static-ish Next.js app on Vercel's free tier.
 
 ## Tools
@@ -25,8 +27,8 @@ with Gumroad and issuing a signed activation token.
 | Organize PDF | Reorder, rotate, restore, or delete pages with real thumbnails. |
 | Page numbers | Position, format, start number, size, margin, colour, skip first page. |
 | Watermark | Diagonal or tiled text watermark with opacity and colour control. |
-| Images to PDF | JPG, PNG, and WebP, with page size, orientation, and margin options. |
-| PDF to images | PNG or JPG at 72–300 DPI, selected pages, individual downloads or ZIP. |
+| JPG to PDF | JPG, PNG, and WebP, with page size, orientation, and margin options. |
+| PDF to JPG | PNG or JPG at 72–300 DPI, selected pages, individual downloads or ZIP. |
 | Compress PDF | Rebuilds pages as JPEGs at Light / Balanced / Strong levels. Rasterizing trade-off is disclosed in the UI. |
 | Rotate PDF | Rotate all or selected pages by 90°, 180°, or 270°. |
 | Extract pages | Pull selected pages into a new PDF. |
@@ -37,6 +39,9 @@ with Gumroad and issuing a signed activation token.
 | Clean PDF | Strip metadata, annotations, JavaScript, and embedded files. |
 | PDF to text | Extract selectable text locally, with page markers. |
 | PDF to Word | Convert text-first PDFs to an editable `.docx`. |
+| N-up PDF | Put 2, 4, 6, or 9 pages on one sheet for handouts and printing. |
+| Edit metadata | Change the title, author, subject, keywords, creator, and dates. |
+| Resize PDF | Give every page A4, Letter, Legal, A3, A5, or first-page dimensions. |
 
 ## Stack
 
@@ -45,7 +50,7 @@ with Gumroad and issuing a signed activation token.
 - pdf-lib 1.17 for PDF writing, pdfjs-dist 6.5 for rendering
 - JSZip for multi-file downloads, lucide-react for icons
 - Vitest 5.1 for unit and PDF integration tests
-- Gumroad for checkout and pass keys; no database
+- Gumroad for checkout and license keys; no database
 
 ## Local development
 
@@ -81,10 +86,10 @@ Browser tab
   ├─ File input / drag-and-drop
   ├─ ArrayBuffer in memory ──► pdf-lib (write) / pdf.js (render)
   ├─ Blob + <a download> (single file, individual files, or ZIP)
-  └─ localStorage: daily usage count, pass key, credits used, signed token
+  └─ localStorage: daily usage count, license key, credits used, signed token
 Server (Vercel)
   ├─ Static pages, tool guides, legal pages, metadata
-  ├─ POST /api/license → Gumroad pass verification → signed device-bound token
+  ├─ POST /api/license → Gumroad license verification → signed device-bound token
   └─ GET /api/health
 ```
 
@@ -125,9 +130,13 @@ development; the app degrades honestly when a value is missing.
 | --- | --- | --- |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | public | Support address in footer, pricing fallback, activation, legal pages. |
 | `NEXT_PUBLIC_SITE_URL` | public | Canonical URL for metadata, sitemap, and JSON-LD. Auto-detected on Vercel. |
+| `NEXT_PUBLIC_CHECKOUT_MONTHLY_URL` | public | Gumroad checkout URL for Pro Monthly ($6/month). |
+| `NEXT_PUBLIC_CHECKOUT_ANNUAL_URL` | public | Gumroad checkout URL for Pro Yearly ($36/year). |
 | `NEXT_PUBLIC_CHECKOUT_DAY_URL` | public | Gumroad checkout URL for the $2 Day Pass. |
 | `NEXT_PUBLIC_CHECKOUT_BATCH_URL` | public | Gumroad checkout URL for the $6 Batch Pack. |
 | `NEXT_PUBLIC_CHECKOUT_STUDIO_URL` | public | Gumroad checkout URL for the $24 Studio Pack. |
+| `GUMROAD_MONTHLY_PRODUCT_IDS` | server secret | Comma-separated product IDs for Pro Monthly. |
+| `GUMROAD_ANNUAL_PRODUCT_IDS` | server secret | Comma-separated product IDs for Pro Yearly. |
 | `GUMROAD_DAY_PRODUCT_IDS` | server secret | Comma-separated product IDs for Day Pass products. |
 | `GUMROAD_BATCH_PRODUCT_IDS` | server secret | Comma-separated product IDs for Batch Pack products. |
 | `GUMROAD_STUDIO_PRODUCT_IDS` | server secret | Comma-separated product IDs for Studio Pack products. |
@@ -140,10 +149,15 @@ development; the app degrades honestly when a value is missing.
 | `NEXT_PUBLIC_UMAMI_SRC` | public | Optional Umami script URL. Empty means no analytics. |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | public | Optional Umami website ID. |
 
-Legacy `NEXT_PUBLIC_CHECKOUT_MONTHLY_URL`, `NEXT_PUBLIC_CHECKOUT_ANNUAL_URL`,
-`NEXT_PUBLIC_CHECKOUT_LIFETIME_URL`, `GUMROAD_MONTHLY_PRODUCT_IDS`, `GUMROAD_ANNUAL_PRODUCT_IDS`,
-`GUMROAD_LIFETIME_PRODUCT_IDS`, `GUMROAD_PRODUCT_IDS`, and `GUMROAD_PRODUCT_ID` remain supported for
-customers who bought before the pass model.
+Legacy `NEXT_PUBLIC_CHECKOUT_LIFETIME_URL`, `GUMROAD_LIFETIME_PRODUCT_IDS`, `GUMROAD_PRODUCT_IDS`, and
+`GUMROAD_PRODUCT_ID` remain supported for customers who bought before the Pro/pass model.
+
+### Custom domain
+
+The current live URL is the Vercel project URL. For search, set `NEXT_PUBLIC_SITE_URL` to a real domain
+once one is purchased. At the time of the rebrand audit, `pdfnest.tools` and `pdfnest.co` appeared to be
+available while `pdfnest.com`, `pdfnest.app`, and `pdfnest.io` were registered. A custom domain is not
+required for the app to work, but it is required for canonical URLs and a clean brand in search results.
 
 If checkout URLs are empty, pricing buttons open a pre-filled email instead of a dead link. If Gumroad
 product IDs are empty, activation returns a clear "not open yet" message and the free plan keeps working.
@@ -158,7 +172,7 @@ node scripts/generate-license-keys.mjs
 
 - Up to 200 MB per PDF, 30 files per merge, and 5,000 total pages. These are guardrails, not promises:
   very large documents are limited by device memory and browser tab stability.
-- Password-protected PDFs are rejected with instructions; SheafPDF does not guess passwords.
+- Password-protected PDFs are rejected with instructions; PDFNest does not guess passwords.
 - Compression rasterizes pages. Text stops being selectable or searchable, and vector files often get
   **larger**. The result panel says so and recommends keeping the original when that happens.
 - PDF to images is raster output by definition. 150 DPI is the default; 300 DPI is sharp but heavy.
@@ -168,6 +182,8 @@ node scripts/generate-license-keys.mjs
   features.
 - Free usage and pack credits are stored in `localStorage`. Clearing site data resets them. The signed
   token protects plan/unlimited access, not local counters.
+- Pro subscriptions are billed and renewed by Gumroad. Cancelling keeps access until the paid period
+  ends; the browser re-checks the key when it is online.
 
 ## Tests
 
@@ -199,13 +215,13 @@ Gumroad's per-sale fee; there is no database, queue, or file storage to pay for.
 
 ## Legal
 
-The privacy and terms pages describe the actual data flow (pass key, random device ID, and optional ad
+The privacy and terms pages describe the actual data flow (license key, random device ID, and optional ad
 cookies; documents never leave the device) and contain placeholders that need review by a qualified
-lawyer in your jurisdiction before you take real payments. SheafPDF is not certified HIPAA, GDPR, SOC 2,
+lawyer in your jurisdiction before you take real payments. PDFNest is not certified HIPAA, GDPR, SOC 2,
 or "government-grade"; do not claim that it is. Gumroad acts as the merchant of record for checkout;
 confirm tax and refund handling in your own Gumroad account.
 
 ## License
 
-MIT. The SheafPDF name and visual identity are not included in the code license; choose your own branding
+MIT. The PDFNest name and visual identity are not included in the code license; choose your own branding
 if you fork the project.

@@ -4,7 +4,7 @@ import { Button, Badge } from '@/components/ui';
 import { getRelatedTools, type Tool } from '@/lib/tools';
 import { getToolExtra } from '@/lib/tool-extras';
 import { ToolIcon } from '@/components/ToolIcon';
-import { PRICING } from '@/lib/pricing';
+import { FREE_DAILY_TASKS, PRICING } from '@/lib/pricing';
 
 export function ToolGuide({ tool }: { tool: Tool }) {
   const related = getRelatedTools(tool);
@@ -20,7 +20,7 @@ export function ToolGuide({ tool }: { tool: Tool }) {
               <h2 className="mt-3 font-display text-3xl tracking-tight text-ink">How it works</h2>
               <ol className="mt-7 space-y-6">
                 {tool.steps.map((step, index) => (
-                  <li key={step.title} className="flex gap-4">
+                  <li key={step.title} id={`step-${index + 1}`} className="flex gap-4 scroll-mt-24">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-mint-200 bg-white font-display text-sm text-mint-700">
                       {index + 1}
                     </span>
@@ -133,7 +133,7 @@ export function ToolGuide({ tool }: { tool: Tool }) {
                   })}
                 </ul>
                 <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
-                  SheafPDF does not upload your file to any of these routes. External tools have their own
+                  PDFNest does not upload your file to any of these routes. External tools have their own
                   privacy terms — read them before sending anything sensitive.
                 </p>
               </section>
@@ -143,25 +143,26 @@ export function ToolGuide({ tool }: { tool: Tool }) {
           <div className="mt-14 flex flex-col gap-5 rounded-3xl bg-ink p-7 text-cream sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mint-300">
-                SheafPDF passes
+                PDFNest plans
               </p>
               <h2 className="mt-2 font-display text-3xl leading-tight tracking-tight text-cream">
-                For the days when three tasks is not enough.
+                For the days when {FREE_DAILY_TASKS} free tasks is not enough.
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-cream/65">
-                A ${PRICING.day} Day Pass for one urgent job, ${PRICING.batch} for{' '}
-                {PRICING.batchTasks} tasks, or ${PRICING.studio} for{' '}
-                {PRICING.studioTasks.toLocaleString()}. One payment, no subscription, and no ads on any
-                pass. {PRICING.refundDays}-day refund.
+                Pro is ${PRICING.proMonthly}/month or ${PRICING.proYearly}/year ($
+                {PRICING.proYearlyMonthly}/month) for unlimited tasks and no ads. Prefer to pay once? A $
+                {PRICING.day} Day Pass for one urgent job, ${PRICING.batch} for {PRICING.batchTasks}{' '}
+                tasks, or ${PRICING.studio} for {PRICING.studioTasks.toLocaleString()}. No ads on any paid
+                plan. {PRICING.refundDays}-day refund.
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
               <Button href="/pricing" variant="secondary">
-                See passes
+                See plans
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button href="/activate" variant="onDark">
-                Activate a pass
+                Activate a key
               </Button>
             </div>
           </div>

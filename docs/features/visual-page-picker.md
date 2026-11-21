@@ -1,7 +1,7 @@
 # Visual page picker for Extract, Delete, and Rotate
 
 **Branch:** `feature/visual-page-picker`
-**Routes:** `/tools/extract-pages`, `/tools/delete-pages`, `/tools/rotate`
+**Routes:** `/tools/extract-pdf-pages`, `/tools/delete-pdf-pages`, `/tools/rotate-pdf`
 **Status:** implemented
 
 ## What it is

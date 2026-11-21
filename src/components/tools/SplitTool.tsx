@@ -106,7 +106,7 @@ export function SplitTool() {
           />
 
           <fieldset className="space-y-3" disabled={busy}>
-            <legend className="text-sm font-medium text-ink">How should SheafPDF split it?</legend>
+            <legend className="text-sm font-medium text-ink">How should PDFNest split it?</legend>
             <SegmentedControl label="Split mode">
               <RadioPill name="split-mode" value="each" checked={mode === 'each'} onChange={(value) => setMode(value as SplitMode)}>
                 Every page

@@ -41,7 +41,7 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
             <ShieldCheck className="h-5 w-5 text-mint-700" aria-hidden="true" />
             <p className="mt-2 text-sm font-medium text-ink">Your file stays here</p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              SheafPDF has no upload endpoint. Processing happens in this tab, using your device’s memory and
+              PDFNest has no upload endpoint. Processing happens in this tab, using your device’s memory and
               CPU. Even we cannot see your document.
             </p>
           </div>

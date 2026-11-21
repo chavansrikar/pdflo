@@ -147,7 +147,7 @@ export function MergeTool() {
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-ink-muted">
         <Plus className="h-3 w-3" aria-hidden="true" />
         Need to remove pages first?{' '}
-        <a href="/tools/organize" className="underline decoration-line underline-offset-4 hover:text-ink">
+        <a href="/tools/organize-pdf" className="underline decoration-line underline-offset-4 hover:text-ink">
           Organize the PDF
         </a>{' '}
         before merging.

@@ -1,7 +1,7 @@
 # Duplicate pages and undo/redo in Organize
 
 **Branch:** `feature/organize-undo-duplicate`
-**Route:** `/tools/organize`
+**Route:** `/tools/organize-pdf`
 **Status:** implemented
 
 ## What it is
@@ -179,7 +179,7 @@ npm run build
 
 Manual checks:
 
-1. Open `/tools/organize` and load a multi-page PDF.
+1. Open `/tools/organize-pdf` and load a multi-page PDF.
 2. Open page 2, press **Duplicate**: a copy appears at position 3 and the dialog shows “Page 2 copy”.
 3. Close the dialog: the grid shows `p. 2 · copy` on the new tile.
 4. Drag the copy to the front, then press `Ctrl/Cmd+Z`: it returns to its previous position.

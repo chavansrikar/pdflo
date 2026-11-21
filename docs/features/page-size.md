@@ -1,7 +1,7 @@
 # Page size: resize every PDF page
 
 **Branch:** `feature/page-size`
-**Route:** `/tools/page-size`
+**Route:** `/tools/resize-pdf`
 **Status:** implemented
 
 ## What it is
@@ -79,7 +79,7 @@ The returned `box` is the visible rectangle. Page Size uses it for the preview; 
    output.
 8. Saves with object streams.
 
-Unlike most tools, Page Size does **not** call `sealPdf()`, because replacing the author with “SheafPDF”
+Unlike most tools, Page Size does **not** call `sealPdf()`, because replacing the author with “PDFNest”
 would be wrong for a layout-only operation. The new file keeps the original document properties.
 
 ### Preview
@@ -157,7 +157,7 @@ npm run build
 
 Manual checks:
 
-1. Open `/tools/page-size` and load a Letter PDF.
+1. Open `/tools/resize-pdf` and load a Letter PDF.
 2. Choose A4 portrait, Fit, 12 pt margin. The preview shows the page centered with margins.
 3. Save and inspect the result: every page is A4 and content is not distorted.
 4. Switch to Stretch: the preview fills the content box; the output may distort.

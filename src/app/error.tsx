@@ -15,7 +15,7 @@ export default function ErrorPage({
   useEffect(() => {
     // Keep the report free of file names or document data. The digest is a
     // server-side reference, safe to log.
-    console.error('SheafPDF page error', error.digest ?? 'no-digest');
+    console.error('PDFNest page error', error.digest ?? 'no-digest');
   }, [error]);
 
   return (

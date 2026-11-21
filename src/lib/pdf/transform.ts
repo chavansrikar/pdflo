@@ -256,8 +256,8 @@ export async function sanitizePdf(
   document.setAuthor('');
   document.setSubject('');
   document.setKeywords([]);
-  document.setCreator('SheafPDF — private PDF tools');
-  document.setProducer('SheafPDF (pdf-lib)');
+  document.setCreator('PDFNest — private PDF tools');
+  document.setProducer('PDFNest (pdf-lib)');
   document.setCreationDate(new Date(0));
   document.setModificationDate(new Date(0));
 

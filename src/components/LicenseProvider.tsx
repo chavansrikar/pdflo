@@ -320,7 +320,7 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const stored = readStoredLicense();
-    if (!stored) return { ok: false, message: 'No pass is saved on this browser.' };
+    if (!stored) return { ok: false, message: 'No plan is saved on this browser.' };
     return revalidate(stored);
   }, [revalidate]);
 
