@@ -231,7 +231,7 @@ export function ResultPanel({
       className="-mx-4 -my-4 min-h-[70vh] bg-[#f5f4fb] sm:-mx-6 sm:-my-6"
       role="status"
     >
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-4xl px-4 pb-28 pt-7 sm:px-6 sm:pb-14 sm:pt-14">
         <div className="flex justify-center">
           <Button type="button" variant="ghost" size="sm" onClick={onReset}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function ResultPanel({
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-mint-600 text-white shadow-sm">
             <Check className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-4xl">
             {heading}
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -258,7 +258,7 @@ export function ResultPanel({
           ) : null}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="mt-5 hidden flex-wrap items-center justify-center gap-2 sm:flex sm:gap-3">
           <Button type="button" size="lg" onClick={primaryDownload} disabled={zipBusy}>
             <Download className="h-5 w-5" aria-hidden="true" />
             {primaryLabel}
@@ -292,7 +292,7 @@ export function ResultPanel({
         </div>
         {zipError ? <p className="mt-2 text-center text-xs text-rose-600">{zipError}</p> : null}
 
-        <div className="mt-9">
+        <div className="mt-7 sm:mt-9">
           {multiple ? (
             <FileCardGrid>
               {files.map((file, index) => {
@@ -384,6 +384,25 @@ export function ResultPanel({
           <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" aria-hidden="true" />
           Saved to your device. Nothing was uploaded.
         </p>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(10,12,9,0.08)] backdrop-blur-sm sm:hidden">
+        <div className="flex items-center gap-2">
+          <Button type="button" size="md" onClick={primaryDownload} disabled={zipBusy} className="min-w-0 flex-1">
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{primaryLabel}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={() => setViewerIndex(0)}
+            className="shrink-0"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+            View
+          </Button>
+        </div>
       </div>
 
       {viewerIndex !== null ? (

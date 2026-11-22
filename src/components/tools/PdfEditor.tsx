@@ -145,7 +145,7 @@ export function PdfEditor({
         if (cancelled) return;
         setInfo(nextInfo);
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        const task = pdfjs.getDocument({ data: new Uint8Array(nextBytes) });
+        const task = pdfjs.getDocument({ data: new Uint8Array(nextBytes), verbosity: 0 });
         loadingTask = task;
         const loaded = await task.promise;
         if (cancelled) return;
