@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import {
@@ -92,7 +92,7 @@ export function PdfEditor({
     height: number;
     scale: number;
   } | null>(null);
-  const [activeLine, setActiveLine] = useState<number | null>(null);
+  const [inlineEdit, setInlineEdit] = useState<{ index: number; value: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,7 +114,8 @@ export function PdfEditor({
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inlineInputRef = useRef<HTMLInputElement>(null);
+  const skipBlurRef = useRef(false);
   const lastTapRef = useRef({ time: 0, index: -1 });
 
   const pageCount = doc?.numPages ?? 0;
@@ -132,6 +133,7 @@ export function PdfEditor({
     setPageInput('1');
     setPageText({});
     setDrafts({});
+    setInlineEdit(null);
 
     void (async () => {
       try {
@@ -253,34 +255,42 @@ export function PdfEditor({
     scrollRef.current?.scrollTo({ top: 0, left: 0 });
   }, [pageNumber, zoom]);
 
-  // Double-clicking / double-tapping a text line on the page jumps straight
-  // into the editor with that line selected.
-  function focusLine(index: number) {
-    if (!pageText[pageNumber]) return;
+  // Double-click / double-tap opens an inline input on top of the exact text
+  // line on the page, with the caret already in the text.
+  function startInlineEdit(index: number) {
+    const line = pageText[pageNumber]?.lines[index];
+    if (!line) return;
+    setInlineEdit({ index, value: line.text });
     setTab('edit');
-    setActiveLine(index);
+  }
+
+  function commitInlineEdit() {
+    const edit = inlineEdit;
+    const page = pageText[pageNumber];
+    if (!edit || !page) return;
+    const nextLines = page.lines.map((line, index) =>
+      index === edit.index ? edit.value : line.text,
+    );
+    setDrafts((current) => ({ ...current, [pageNumber]: nextLines.join('\n') }));
+    setInlineEdit(null);
+  }
+
+  function cancelInlineEdit() {
+    skipBlurRef.current = true;
+    setInlineEdit(null);
   }
 
   useEffect(() => {
-    if (tab !== 'edit' || activeLine === null) return;
-    const page = pageText[pageNumber];
-    const textarea = textareaRef.current;
-    if (!page || !textarea) return;
-    const line = page.lines[activeLine];
-    if (!line) return;
-    const before = page.lines
-      .slice(0, activeLine)
-      .map((item) => item.text)
-      .join('\n');
-    const start = before.length + (activeLine > 0 ? 1 : 0);
-    textarea.focus();
-    textarea.setSelectionRange(start, start + line.text.length);
-    textarea.scrollTop = Math.max(
-      0,
-      (activeLine / Math.max(1, page.lines.length)) * textarea.scrollHeight -
-        textarea.clientHeight / 2,
-    );
-  }, [tab, activeLine, pageText, pageNumber]);
+    if (!inlineEdit) return;
+    const input = inlineInputRef.current;
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, [inlineEdit?.index]);
+
+  useEffect(() => {
+    setInlineEdit(null);
+  }, [pageNumber]);
 
   function stepZoom(direction: -1 | 1) {
     setZoom((current) => {
@@ -609,29 +619,72 @@ export function PdfEditor({
                   {currentPage && viewGeometry && !loading && !error ? (
                     <div className="absolute inset-0">
                       {currentPage.lines.map((line, index) => (
-                        <button
-                          key={`${index}-${line.text}`}
-                          type="button"
-                          onDoubleClick={() => focusLine(index)}
-                          onTouchEnd={() => {
-                            const now = Date.now();
-                            const previous = lastTapRef.current;
-                            lastTapRef.current = { time: now, index };
-                            if (previous.index === index && now - previous.time < 350) {
-                              focusLine(index);
-                            }
-                          }}
-                          title="Double-click to edit this line"
-                          aria-label={`Edit line: ${line.text}`}
-                          className="absolute rounded-sm ring-1 ring-transparent transition-colors hover:bg-lime/20 hover:ring-mint-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-                          style={{
-                            left: line.x * viewGeometry.scale,
-                            top:
-                              (viewGeometry.height - line.y - line.height) * viewGeometry.scale,
-                            width: Math.max(4, line.width * viewGeometry.scale),
-                            height: Math.max(4, line.height * viewGeometry.scale),
-                          }}
-                        />
+                        <Fragment key={`${index}-${line.text}`}>
+                          <button
+                            type="button"
+                            onDoubleClick={() => startInlineEdit(index)}
+                            onTouchEnd={() => {
+                              const now = Date.now();
+                              const previous = lastTapRef.current;
+                              lastTapRef.current = { time: now, index };
+                              if (previous.index === index && now - previous.time < 350) {
+                                startInlineEdit(index);
+                              }
+                            }}
+                            title="Double-click to edit this line"
+                            aria-label={`Edit line: ${line.text}`}
+                            className="absolute rounded-sm ring-1 ring-transparent transition-colors hover:bg-lime/20 hover:ring-mint-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+                            style={{
+                              left: line.x * viewGeometry.scale,
+                              top:
+                                (viewGeometry.height - line.y - line.height) * viewGeometry.scale,
+                              width: Math.max(4, line.width * viewGeometry.scale),
+                              height: Math.max(4, line.height * viewGeometry.scale),
+                            }}
+                          />
+                          {inlineEdit?.index === index ? (
+                            <input
+                              ref={inlineInputRef}
+                              value={inlineEdit.value}
+                              onChange={(event) =>
+                                setInlineEdit((current) =>
+                                  current ? { ...current, value: event.target.value } : current,
+                                )
+                              }
+                              onBlur={() => {
+                                if (skipBlurRef.current) {
+                                  skipBlurRef.current = false;
+                                  return;
+                                }
+                                commitInlineEdit();
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                  event.preventDefault();
+                                  commitInlineEdit();
+                                } else if (event.key === 'Escape') {
+                                  event.preventDefault();
+                                  cancelInlineEdit();
+                                }
+                              }}
+                              aria-label={`Inline text editor for line ${index + 1}`}
+                              spellCheck={false}
+                              className="absolute z-20 rounded-sm border-2 border-mint-500 bg-white px-1.5 text-ink shadow-lg outline-none"
+                              style={{
+                                left: Math.max(0, line.x * viewGeometry.scale - 2),
+                                top: Math.max(
+                                  0,
+                                  (viewGeometry.height - line.y - line.height) * viewGeometry.scale -
+                                    2,
+                                ),
+                                width: Math.max(90, line.width * viewGeometry.scale + 24),
+                                height: Math.max(24, line.height * viewGeometry.scale + 6),
+                                fontSize: Math.max(11, line.fontSize * viewGeometry.scale),
+                                caretColor: '#178A60',
+                              }}
+                            />
+                          ) : null}
+                        </Fragment>
                       ))}
                     </div>
                   ) : null}
@@ -816,7 +869,6 @@ export function PdfEditor({
                   ) : null}
 
                   <textarea
-                    ref={textareaRef}
                     value={currentDraft}
                     onChange={(event) =>
                       setDrafts((current) => ({ ...current, [pageNumber]: event.target.value }))
