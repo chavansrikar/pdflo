@@ -63,7 +63,10 @@ export function DocxToPdfTool() {
   }
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card
+      className="p-4 sm:p-6"
+      data-has-result={result ? 'true' : undefined}
+    >
       {!selected ? (
         <Dropzone
           onFiles={addFiles}

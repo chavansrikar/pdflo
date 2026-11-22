@@ -145,7 +145,7 @@ The tool uses the existing breakpoints (`sm` = 640 px, `lg` = 1024 px).
 | React 19 | Form state and async load | Existing stack. |
 | Tailwind CSS | Responsive form layout | Existing tokens and breakpoints. |
 | `lucide-react` | `Tags` and `CalendarClock` icons | Existing icon set and stroke weight. |
-| `useTaskRunner` | Free-task gating, refunds, result state | Shared lifecycle used by every tool. |
+| `useTaskRunner` | Busy, error, and result state | Shared lifecycle used by every tool; no quotas or paywalls. |
 
 No new npm packages were added.
 

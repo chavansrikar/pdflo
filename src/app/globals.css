@@ -67,6 +67,32 @@
 }
 
 @layer components {
+  /* Once a tool has a result, the shared result screen replaces the workspace
+     so every tool gets the same download-focused view without extra wiring. */
+  [data-has-result='true'] {
+    @apply !border-transparent !bg-transparent !p-0 !shadow-none;
+  }
+
+  [data-has-result='true'] > *:not([data-result-panel]) {
+    display: none;
+  }
+
+  /* The tool's own card blends into the workspace canvas. */
+  .tool-canvas > div:not([data-result-panel]) {
+    @apply !rounded-none !border-0 !bg-transparent !p-0 !shadow-none;
+  }
+
+  /* The result screen has its own headings and related tools, so the tool
+     sidebar is removed and the result fills the whole workspace. */
+  body:has([data-has-result='true']) .tool-hero,
+  body:has([data-has-result='true']) .tool-side {
+    display: none;
+  }
+
+  body:has([data-has-result='true']) #tool-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .prose-legal {
     @apply text-[15px] leading-7 text-ink-soft;
   }

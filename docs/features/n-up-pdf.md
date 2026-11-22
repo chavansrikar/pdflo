@@ -181,7 +181,7 @@ Manual checks:
 9. Use a PDF with a rotated page: the page appears upright in the handout.
 10. Use a PDF with a CropBox smaller than its MediaBox: the visible area is used, not the bleed.
 11. On a phone-width viewport: fields stack, the preview remains visible, and the run bar stays reachable.
-12. Try an encrypted PDF: a readable error appears and the task is refunded.
+12. Try an encrypted PDF: a readable error appears and the original file is unchanged.
 
 ## Limitations and trade-offs
 

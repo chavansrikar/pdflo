@@ -17,6 +17,7 @@
     "postinstall": "node scripts/copy-pdf-worker.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "docx": "9.5.1",
     "jszip": "3.10.1",
     "lucide-react": "0.474.0",
@@ -24,7 +25,8 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

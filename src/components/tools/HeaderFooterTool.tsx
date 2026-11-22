@@ -103,7 +103,10 @@ export function HeaderFooterTool() {
   const ready = (headerEnabled && headerText.trim()) || (footerEnabled && footerText.trim());
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card
+      className="p-4 sm:p-6"
+      data-has-result={result ? 'true' : undefined}
+    >
       {!single.file ? (
         <Dropzone
           onFiles={addFiles}
@@ -121,12 +124,17 @@ export function HeaderFooterTool() {
                 id: single.file.id,
                 name: single.file.name,
                 size: single.file.size,
+                data: single.file.data,
                 meta: `${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'}`,
               },
             ]}
             onRemove={startOver}
             showOrder={false}
             disabled={busy}
+            onReplace={(_id, next) => {
+              reset();
+              single.replace(next);
+            }}
           />
 
           <div className="grid gap-4 rounded-xl border border-line bg-cream/60 p-4">

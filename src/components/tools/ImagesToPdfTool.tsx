@@ -152,7 +152,10 @@ export function ImagesToPdfTool() {
   const errorMessage = error ?? fileError;
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card
+      className="p-4 sm:p-6"
+      data-has-result={result ? 'true' : undefined}
+    >
       {!items.length ? (
         <Dropzone
           onFiles={(files) => void addFiles(files)}

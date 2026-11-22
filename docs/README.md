@@ -21,6 +21,12 @@ Documentation for the product, organized into three sections: **Features** (what
 | WhatsApp community link on the homepage and footer | `feature/community-link` | [community.md](features/community.md) |
 | Word .docx to PDF converter | `feature/docx-to-pdf` | [docx-to-pdf.md](features/docx-to-pdf.md) |
 | Visible native radio controls in tool options | `feature/visible-radios` | [visible-radios.md](features/visible-radios.md) |
+| Tool-first homepage, directory, and per-tool related tools | `feature/ilovepdf-ui` | [tool-first-ui.md](features/tool-first-ui.md) |
+| Document cards, editor/OCR, and shared download view | `feature/ilovepdf-ui` | [document-cards-editor.md](features/document-cards-editor.md) |
+
+## Maintenance
+
+- [Architecture and conventions](ARCHITECTURE.md) — layer boundaries, naming, and how to add a tool.
 
 ## Research
 

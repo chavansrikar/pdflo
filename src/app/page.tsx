@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  FileCheck2,
   Fingerprint,
   Gauge,
   Lock,
@@ -15,14 +14,14 @@ import {
   X,
 } from 'lucide-react';
 import { QuickCheck } from '@/components/QuickCheck';
-import { ToolIcon } from '@/components/ToolIcon';
+import { ToolCard, TOOL_GRID } from '@/components/ToolCard';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
-import { POPULAR_TOOLS, TOOLS } from '@/lib/tools';
+import { POPULAR_TOOLS, TOOLS, TOOLS_BY_CATEGORY } from '@/lib/tools';
 
 export const metadata: Metadata = {
   title: 'Free PDF Converter, Compressor & Editor',
-  description: `Merge, split, compress, convert, sign, and edit PDFs, images, and Word files in your browser. unlimited and free forever, no uploads, no account.`,
+  description: `Merge, split, compress, convert, sign, and edit PDFs, images, and Word files in your browser. Unlimited and free forever, no uploads, no account.`,
   keywords: [
     'free pdf converter',
     'pdf compressor',
@@ -39,13 +38,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'Free PDF Converter, Compressor & Editor · PDFNest',
-    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. unlimited and free forever, no uploads, no account.`,
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. Unlimited and free forever, no uploads, no account.`,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Free PDF Converter, Compressor & Editor · PDFNest',
-    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. unlimited and free forever.`,
+    description: `Merge, split, compress, convert, sign, and edit PDFs in your browser. Unlimited and free forever.`,
   },
 };
 
@@ -64,7 +63,7 @@ const HOME_FAQS = [
   },
   {
     q: 'Can PDFNest edit the text inside a PDF?',
-    a: 'PDFNest can pull text into TXT, Markdown, or a real .docx, then you edit it in your word processor. It does not yet provide an in-place text editor on the page. Structure and presentation tools — merge, split, rotate, crop, page numbers, signatures, metadata cleanup, and compression — are all covered.',
+    a: 'Yes. Open a PDF in any tool and choose Edit on its file card to inspect pages, edit extracted text in place, or run OCR on a scanned page. Changes are applied locally and saved as a new PDF — nothing is uploaded.',
   },
   {
     q: 'What happens to my files after I close the tab?',
@@ -150,18 +149,18 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* Hero ---------------------------------------------------------------- */}
-      <section className="relative overflow-hidden">
+      {/* Hero + popular tools ------------------------------------------------ */}
+      <section className="relative overflow-hidden border-b border-line">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_72%)]" />
         <div className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-mint-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -left-24 top-40 -z-10 h-[300px] w-[300px] rounded-full bg-amber-100/50 blur-3xl" />
 
-        <div className="mx-auto grid max-w-content gap-14 px-5 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-28">
-          <div>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700">
+        <div className="mx-auto max-w-content px-5 pb-12 pt-12 sm:pt-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700">
               sheaf - PDF Nest
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <Badge tone="mint">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Private by architecture
@@ -169,29 +168,33 @@ export default function HomePage() {
               <Badge tone="outline">No uploads. No accounts.</Badge>
             </div>
 
-            <h1 className="mt-6 font-display text-[2.9rem] leading-[0.98] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[4.15rem]">
+            <h1 className="mt-5 font-display text-[2.7rem] leading-[1.02] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.9rem]">
               Free PDF tools that never see your files.
             </h1>
 
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
-              Merge, split, compress, convert, sign, and clean PDFs — plus JPG, PNG, and Word conversions —
-              right here in your browser. Your document is read from your disk, processed on your device,
-              and saved straight back. There is no upload button because there is no upload.
+            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-muted sm:text-[17px]">
+              Merge, split, compress, convert, sign, and organize PDFs — plus JPG, PNG, and Word
+              conversions — right here in your browser. Your document is read from your disk, processed
+              on your device, and saved straight back.
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-ink-muted">
+              Faster processing, conversion, and export from your own storage. We only provide the
+              logic and libraries — no uploads, no storage, no account.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Button href="/tools" size="lg" variant="primary">
-                Choose a tool
+                Browse all {TOOLS.length} tools
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="/tools" size="lg" variant="outline">
-                See all {TOOLS.length} tools
+              <Button href="/tools/compress-pdf" size="lg" variant="outline">
+                Compress a PDF
               </Button>
             </div>
 
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-4">
+            <dl className="mx-auto mt-7 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid-cols-4">
               {TRUST_POINTS.map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2">
+                <div key={label} className="flex items-center justify-center gap-2">
                   <Icon className="h-4 w-4 shrink-0 text-mint-700" aria-hidden="true" />
                   <dt className="text-[11px] leading-tight text-ink-muted">{label}</dt>
                 </div>
@@ -199,87 +202,86 @@ export default function HomePage() {
             </dl>
           </div>
 
-          {/* Document-stack illustration, decorative only. */}
-          <div className="relative mx-auto w-full max-w-[440px]" aria-hidden="true">
-            <div className="absolute inset-x-6 top-6 h-full rotate-[7deg] rounded-3xl border border-line bg-white/70 shadow-card" />
-            <div className="absolute inset-x-3 top-3 h-full rotate-[3deg] rounded-3xl border border-line bg-cream shadow-card" />
-
-            <div className="relative rounded-3xl border border-line bg-white p-4 shadow-lift sm:p-5">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-rose-500/60" />
-                  <span className="h-2 w-2 rounded-full bg-amber-500/60" />
-                  <span className="h-2 w-2 rounded-full bg-mint-500/60" />
-                </div>
-                <span className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-muted">
-                  quarterly-report.pdf
-                </span>
+          <div className="mt-10 rounded-2xl border border-line bg-white/70 p-4 shadow-card backdrop-blur-sm sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-mint-700">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Most-used tools
+                </p>
+                <h2 className="mt-1.5 font-display text-2xl tracking-tight text-ink sm:text-3xl">
+                  Start with the job in front of you.
+                </h2>
               </div>
-
-              <div className="mt-4 rounded-xl bg-paper p-5 sm:p-6">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-mint-700">
-                      Northwind Studio
-                    </p>
-                    <p className="mt-2 font-display text-2xl leading-tight text-ink">Q4 Field Notes</p>
-                  </div>
-                  <span className="font-display text-3xl text-ink-muted">03</span>
-                </div>
-
-                <div className="mt-5 space-y-2">
-                  <div className="h-1.5 w-[92%] rounded-full bg-ink/10" />
-                  <div className="h-1.5 w-[84%] rounded-full bg-ink/10" />
-                  <div className="h-1.5 w-[88%] rounded-full bg-ink/10" />
-                  <div className="h-1.5 w-[64%] rounded-full bg-ink/10" />
-                </div>
-
-                <div className="relative mt-5 overflow-hidden rounded-lg border border-line/80 bg-cream p-3">
-                  <div className="space-y-1.5">
-                    {[86, 74, 90, 58].map((width, index) => (
-                      <div
-                        key={index}
-                        className="h-1 rounded-full bg-ink/10"
-                        style={{ width: `${width}%` }}
-                      />
-                    ))}
-                  </div>
-                  <span className="absolute inset-0 grid place-items-center">
-                    <span className="rotate-[-14deg] rounded border border-mint-600/20 bg-mint-50/70 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.24em] text-mint-700">
-                      Local only
-                    </span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {[
-                  { label: 'Pages', value: '24' },
-                  { label: 'Uploaded', value: '0 B' },
-                  { label: 'Account', value: 'None' },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-lg border border-line bg-cream px-2.5 py-2">
-                    <p className="text-[9px] uppercase tracking-[0.12em] text-ink-muted">{stat.label}</p>
-                    <p className="mt-0.5 font-display text-sm text-ink">{stat.value}</p>
-                  </div>
-                ))}
-              </div>
+              <Link
+                href="/tools"
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
+              >
+                See all {TOOLS.length} tools
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-
-            <div className="absolute -left-4 bottom-16 hidden animate-float items-center gap-2 rounded-full border border-mint-200 bg-white px-3 py-1.5 text-[11px] font-medium text-mint-800 shadow-card sm:flex">
-              <Lock className="h-3 w-3" />
-              Processed on this device
-            </div>
-            <div className="absolute -right-3 top-10 hidden items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-ink-soft shadow-card sm:flex">
-              <FileCheck2 className="h-3 w-3 text-mint-600" />
-              Ready in seconds
+            <div className={`${TOOL_GRID} mt-4`}>
+              {POPULAR_TOOLS.slice(0, 6).map((tool) => (
+                <ToolCard key={tool.slug} slug={tool.slug} />
+              ))}
             </div>
           </div>
         </div>
       </section>
 
+      {/* All tools ----------------------------------------------------------- */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-content px-5 py-16 sm:py-20">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
+                The full toolkit
+              </p>
+              <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+                Every PDF job, one quiet place.
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
+                Browse by category or open the searchable directory. Every tool is free, unlimited, and
+                processed on your device.
+              </p>
+            </div>
+            <Link
+              href="/tools"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
+            >
+              Open the directory
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-8 space-y-9">
+            {TOOLS_BY_CATEGORY.map((group) => (
+              <div key={group.category}>
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h3 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">
+                      {group.label}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-ink-muted">{group.description}</p>
+                  </div>
+                  <span className="text-[11px] tabular-nums text-ink-muted">
+                    {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
+                  </span>
+                </div>
+                <div className={`${TOOL_GRID} mt-3`}>
+                  {group.tools.map((tool) => (
+                    <ToolCard key={tool.slug} slug={tool.slug} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Quick check --------------------------------------------------------- */}
-      <section className="relative overflow-hidden border-y border-line bg-cream/70">
+      <section className="relative overflow-hidden border-b border-line bg-cream/70">
         <div className="mx-auto max-w-content px-5 py-14 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
@@ -308,66 +310,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Tools --------------------------------------------------------------- */}
-      <section className="border-b border-line">
-        <div className="mx-auto max-w-content px-5 py-20">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
-                Most-used tools
-              </p>
-              <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-[2.9rem]">
-                The everyday jobs, first.
-              </h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
-                Organized the way people actually work: merge, compress, split, convert. The full
-                toolkit of {TOOLS.length} tools is one click away, grouped by task.
-              </p>
-            </div>
-            <Link
-              href="/tools"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
-            >
-              Browse all {TOOLS.length} tools
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="mt-9 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-            {POPULAR_TOOLS.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="group relative flex min-h-[132px] flex-col rounded-2xl border border-line bg-white p-3.5 transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 sm:p-5"
-              >
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white sm:h-11 sm:w-11">
-                  <ToolIcon name={tool.icon} className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
-                </span>
-                <span className="mt-3 font-medium text-ink sm:mt-4">{tool.name}</span>
-                <span className="mt-1 line-clamp-2 flex-1 text-[11px] leading-relaxed text-ink-muted sm:mt-1.5 sm:text-[13px]">
-                  {tool.blurb}
-                </span>
-                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-mint-700 sm:mt-4 sm:text-xs">
-                  Open tool
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Why local ----------------------------------------------------------- */}
       <section id="why-local" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-content gap-12 px-5 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16 lg:py-24">
+        <div className="mx-auto grid max-w-content gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
               Why local processing
             </p>
-            <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-[2.9rem]">
+            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
               The safest file is the one that never moves.
             </h2>
             <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-ink-muted">
@@ -401,7 +351,7 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
             <div className="hidden grid-cols-[1.15fr_1fr_1fr] gap-3 border-b border-line bg-cream px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:grid">
               <span />
               <span>Typical PDF site</span>
@@ -443,17 +393,17 @@ export default function HomePage() {
 
       {/* How it works -------------------------------------------------------- */}
       <section className="border-y border-line bg-ink text-cream">
-        <div className="mx-auto max-w-content px-5 py-20">
+        <div className="mx-auto max-w-content px-5 py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-300">
               How it works
             </p>
-            <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-cream">
+            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-cream sm:text-4xl">
               Three steps. No queue, no email, no mystery.
             </h2>
           </div>
 
-          <ol className="mt-10 grid gap-8 sm:grid-cols-3">
+          <ol className="mt-9 grid gap-8 sm:grid-cols-3">
             {[
               {
                 title: 'Pick a tool',
@@ -470,7 +420,7 @@ export default function HomePage() {
             ].map((step, index) => (
               <li key={step.title} className="border-t border-cream/15 pt-5">
                 <span className="font-display text-sm text-mint-300">0{index + 1}</span>
-                <h3 className="mt-2 font-display text-2xl text-cream">{step.title}</h3>
+                <h3 className="mt-2 font-display text-xl text-cream">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-cream/60">{step.body}</p>
               </li>
             ))}
@@ -479,22 +429,22 @@ export default function HomePage() {
       </section>
 
       {/* Free forever ------------------------------------------------------- */}
-      <section className="mx-auto max-w-content px-5 py-20">
-        <div className="grid gap-8 rounded-4xl border border-mint-200 bg-mint-50/70 p-7 shadow-card sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <section className="mx-auto max-w-content px-5 py-16 sm:py-20">
+        <div className="grid gap-8 rounded-2xl border border-mint-200 bg-mint-50/70 p-6 shadow-card sm:p-9 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <Badge tone="mint">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               Free forever, for everyone
             </Badge>
-            <h2 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight text-ink">
+            <h2 className="mt-3 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
               Every tool. No limits. No sign-up. No charge.
             </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-muted">
               All {TOOLS.length} tools — merge, split, compress, convert, rotate, sign, organize, and more —
               are free and unlimited. No watermarks, no daily counter, no ads, and no card details. The work
               happens in your browser, so there is no server bill to pass on to you.
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Button href="/tools" variant="primary">
                 Open the toolkit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -512,9 +462,9 @@ export default function HomePage() {
               ['No ads', 'No ad script or tracking pixels'],
               ['No watermark', 'Clean output, every time'],
             ].map(([title, body]) => (
-              <div key={title} className="rounded-2xl border border-line bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mint-700">{title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
+              <div key={title} className="rounded-xl border border-line bg-white p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint-700">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{body}</p>
               </div>
             ))}
           </div>
@@ -523,10 +473,10 @@ export default function HomePage() {
 
       {/* FAQ ----------------------------------------------------------------- */}
       <section className="border-t border-line bg-cream/60">
-        <div className="mx-auto grid max-w-content gap-10 px-5 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="mx-auto grid max-w-content gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">FAQ</p>
-            <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-ink">
+            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
               Questions worth asking.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-muted">
@@ -562,8 +512,8 @@ export default function HomePage() {
 
       {/* Community ----------------------------------------------------------- */}
       <section className="border-t border-line bg-white">
-        <div className="mx-auto max-w-content px-5 py-16">
-          <div className="relative overflow-hidden rounded-4xl border border-line bg-cream px-6 py-8 sm:px-10 sm:py-10">
+        <div className="mx-auto max-w-content px-5 py-14 sm:py-16">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-cream px-6 py-8 sm:px-10 sm:py-9">
             <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-mint-200/50 blur-2xl" />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -578,7 +528,7 @@ export default function HomePage() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
                     {site.communityName}
                   </p>
-                  <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+                  <h2 className="mt-2 font-display text-2xl leading-[1.05] tracking-tight text-ink sm:text-3xl">
                     Learn with us, not alone.
                   </h2>
                   <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
@@ -620,22 +570,22 @@ export default function HomePage() {
       </section>
 
       {/* Final CTA ----------------------------------------------------------- */}
-      <section className="mx-auto max-w-content px-5 pb-20 pt-16">
-        <div className="relative overflow-hidden rounded-4xl border border-mint-200 bg-mint-50 px-6 py-12 text-center sm:px-12 sm:py-16">
+      <section className="mx-auto max-w-content px-5 pb-16 pt-4">
+        <div className="relative overflow-hidden rounded-2xl border border-mint-200 bg-mint-50 px-6 py-10 text-center sm:px-12 sm:py-14">
           <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint-200/60 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-100/70 blur-2xl" />
           <div className="relative">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-mint-600 text-white shadow-sm">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="mx-auto mt-5 max-w-2xl font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
+            <h2 className="mx-auto mt-4 max-w-2xl font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
               Your files are none of our business.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
+            <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-ink-muted">
               Open a tool and see how quiet PDF work can be. No sign-up, no upload spinner, no “we’ll
               email you when it’s ready.”
             </p>
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Button href="/tools" size="lg" variant="secondary">
                 Open the toolkit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
