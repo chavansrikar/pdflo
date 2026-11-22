@@ -35,14 +35,14 @@ export function HomeToolBrowser() {
           {TOOLS.length} free tools. Private, unlimited, and processed on your device.
         </p>
 
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {FILTERS.map((filter) => (
             <button
               key={filter.id}
               type="button"
               onClick={() => setActive(filter.id)}
               aria-pressed={active === filter.id}
-              className={`min-h-[44px] shrink-0 touch-manipulation rounded-full border px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${
+              className={`min-h-[44px] w-full touch-manipulation rounded-full border px-4 text-sm font-semibold transition-colors active:scale-[0.97] sm:w-auto ${
                 active === filter.id
                   ? 'border-ink bg-ink text-cream'
                   : 'border-line bg-white text-ink-soft hover:border-mint-400'

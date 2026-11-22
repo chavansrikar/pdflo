@@ -158,10 +158,10 @@ export default function HomePage() {
 
         <div className="mx-auto max-w-content px-5 pb-7 pt-8 sm:pb-12 sm:pt-16">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700">
+            <p className="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700 sm:block">
               sheaf - PDF Nest
             </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-3 hidden flex-wrap items-center justify-center gap-2 sm:flex">
               <Badge tone="mint">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Private by architecture
@@ -169,7 +169,7 @@ export default function HomePage() {
               <Badge tone="outline" className="hidden sm:inline-flex">No uploads. No accounts.</Badge>
             </div>
 
-            <h1 className="mt-4 font-display text-[2rem] leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.9rem]">
+            <h1 className="mt-0 font-sans text-[1.85rem] font-bold leading-[1.1] tracking-tight text-ink sm:mt-4 sm:font-display sm:text-5xl sm:font-semibold sm:tracking-[-0.02em] lg:text-[3.9rem]">
               Free PDF tools that never see your files.
             </h1>
 
@@ -188,7 +188,7 @@ export default function HomePage() {
               logic and libraries — no uploads, no storage, no account.
             </p>
 
-            <div className="mt-5 flex flex-col justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
+            <div className="mt-5 hidden flex-col justify-center gap-2.5 sm:mt-6 sm:flex sm:flex-row sm:gap-3">
               <Button href="/tools" size="lg" variant="primary">
                 Browse all {TOOLS.length} tools
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -593,7 +593,7 @@ export default function HomePage() {
               Open a tool and see how quiet PDF work can be. No sign-up, no upload spinner, no “we’ll
               email you when it’s ready.”
             </p>
-            <div className="mt-5 flex flex-col justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
+            <div className="mt-5 hidden flex-col justify-center gap-2.5 sm:mt-6 sm:flex sm:flex-row sm:gap-3">
               <Button href="/tools" size="lg" variant="secondary">
                 Open the toolkit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
