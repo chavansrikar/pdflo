@@ -13,6 +13,8 @@ export type PdfItem = {
   pages: number;
 };
 
+export type PdfItemPatch = Partial<Pick<PdfItem, 'name' | 'size' | 'data' | 'pages'>>;
+
 /** Single-PDF selection with validation and page counting. */
 export function useSinglePdf() {
   const [file, setFile] = useState<PdfItem | null>(null);
@@ -47,7 +49,20 @@ export function useSinglePdf() {
     setFileError(null);
   }, []);
 
-  return { file, addFiles, clear, fileError, loadingFile, setFileError, setFile };
+  const replace = useCallback((patch: PdfItemPatch) => {
+    setFile((current) => {
+      if (!current) return current;
+      return {
+        ...current,
+        ...(patch.name !== undefined ? { name: patch.name } : {}),
+        ...(patch.size !== undefined ? { size: patch.size } : {}),
+        ...(patch.data !== undefined ? { data: patch.data } : {}),
+        ...(patch.pages !== undefined ? { pages: patch.pages } : {}),
+      };
+    });
+  }, []);
+
+  return { file, addFiles, clear, replace, fileError, loadingFile, setFileError, setFile };
 }
 
 /** Multiple-PDF selection, preserving order, for the merge tool. */
@@ -89,6 +104,34 @@ export function useMultiPdf() {
     setItems((current) => current.filter((item) => item.id !== id));
   }, []);
 
+  const reorder = useCallback((from: number, to: number) => {
+    setItems((current) => {
+      if (from === to || from < 0 || to < 0 || from >= current.length || to >= current.length) {
+        return current;
+      }
+      const next = [...current];
+      const [moved] = next.splice(from, 1);
+      if (!moved) return current;
+      next.splice(to, 0, moved);
+      return next;
+    });
+  }, []);
+
+  const replace = useCallback((id: string, patch: PdfItemPatch) => {
+    setItems((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        return {
+          ...item,
+          ...(patch.name !== undefined ? { name: patch.name } : {}),
+          ...(patch.size !== undefined ? { size: patch.size } : {}),
+          ...(patch.data !== undefined ? { data: patch.data } : {}),
+          ...(patch.pages !== undefined ? { pages: patch.pages } : {}),
+        };
+      }),
+    );
+  }, []);
+
   const move = useCallback((index: number, direction: -1 | 1) => {
     setItems((current) => {
       const target = index + direction;
@@ -105,5 +148,5 @@ export function useMultiPdf() {
     setFileError(null);
   }, []);
 
-  return { items, addFiles, remove, move, clear, fileError, loadingFile, setFileError };
+  return { items, addFiles, remove, move, reorder, replace, clear, fileError, loadingFile, setFileError };
 }

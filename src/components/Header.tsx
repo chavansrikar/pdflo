@@ -8,9 +8,11 @@ import { Logo } from './Logo';
 import { Badge } from './ui';
 
 const NAV_LINKS = [
-  { href: '/tools', label: 'Tools' },
+  { href: '/tools', label: 'All tools' },
+  { href: '/tools/merge-pdf', label: 'Merge PDF' },
+  { href: '/tools/compress-pdf', label: 'Compress PDF' },
+  { href: '/tools/pdf-to-word', label: 'Convert' },
   { href: '/pricing', label: 'Always free' },
-  { href: '/#why-local', label: 'Why local' },
 ];
 
 export function Header() {
@@ -31,7 +33,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-content items-center justify-between gap-4 px-5">
         <Link
           href="/"
@@ -41,16 +43,25 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-md text-sm text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+          {NAV_LINKS.map((link) => {
+            const active =
+              link.href === '/tools'
+                ? pathname === '/tools'
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-md text-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 ${
+                  active ? 'font-medium text-ink' : 'text-ink-soft'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">

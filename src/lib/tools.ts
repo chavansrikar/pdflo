@@ -156,7 +156,7 @@ export const TOOLS: Tool[] = [
         a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through PDFNest.',
       },
     ],
-    related: ['merge-pdf', 'organize-pdf', 'pdf-to-jpg'],
+    related: ['merge-pdf', 'extract-pdf-pages', 'organize-pdf'],
   },
   {
     slug: 'organize-pdf',
@@ -200,7 +200,7 @@ export const TOOLS: Tool[] = [
         a: 'Every visible thumbnail is rendered on your device with pdf.js, not downloaded from a server. Large documents are capped at 150 previews so the tab stays responsive; page order and saving still cover every page.',
       },
     ],
-    related: ['merge-pdf', 'split-pdf', 'add-page-numbers-to-pdf'],
+    related: ['merge-pdf', 'split-pdf', 'rotate-pdf'],
   },
   {
     slug: 'edit-pdf-metadata',
@@ -255,7 +255,7 @@ export const TOOLS: Tool[] = [
         a: 'No. Remove the password with the app that created it first, then edit the metadata here.',
       },
     ],
-    related: ['clean-pdf', 'pdf-to-word', 'sign-pdf'],
+    related: ['clean-pdf', 'pdf-to-word', 'compress-pdf'],
   },
   {
     slug: 'add-page-numbers-to-pdf',
@@ -343,7 +343,7 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Choose “First page only” for a cover stamp, or “Every page” to mark the whole document.',
       },
     ],
-    related: ['add-page-numbers-to-pdf', 'compress-pdf', 'merge-pdf'],
+    related: ['sign-pdf', 'add-page-numbers-to-pdf', 'compress-pdf'],
   },
   {
     slug: 'jpg-to-pdf',
@@ -475,7 +475,7 @@ export const TOOLS: Tool[] = [
         a: 'No. Rendering and rebuilding happen in your browser using pdf.js and pdf-lib. The file never travels over the network.',
       },
     ],
-    related: ['merge-pdf', 'pdf-to-jpg', 'organize-pdf'],
+    related: ['merge-pdf', 'resize-pdf', 'split-pdf'],
   },
   {
     slug: 'rotate-pdf',
@@ -651,7 +651,7 @@ export const TOOLS: Tool[] = [
         a: 'This tool applies one margin set to every page, which is what scanner borders usually need. Split the PDF first if pages require different crops.',
       },
     ],
-    related: ['rotate-pdf', 'clean-pdf', 'organize-pdf'],
+    related: ['rotate-pdf', 'resize-pdf', 'organize-pdf'],
   },
   {
     slug: 'add-header-footer-to-pdf',
@@ -695,7 +695,7 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Turn on “Skip the first page”. The header and footer are omitted from page one and numbering continues on the rest.',
       },
     ],
-    related: ['add-page-numbers-to-pdf', 'watermark-pdf', 'clean-pdf'],
+    related: ['add-page-numbers-to-pdf', 'watermark-pdf', 'sign-pdf'],
   },
   {
     slug: 'sign-pdf',
@@ -739,7 +739,7 @@ export const TOOLS: Tool[] = [
         a: 'Yes. Choose “Every page”. Most people use the last page or a specific signature line; placement controls let you get close without a visual drag editor.',
       },
     ],
-    related: ['add-header-footer-to-pdf', 'extract-pdf-pages', 'clean-pdf'],
+    related: ['add-header-footer-to-pdf', 'watermark-pdf', 'add-page-numbers-to-pdf'],
   },
   {
     slug: 'clean-pdf',
@@ -783,7 +783,7 @@ export const TOOLS: Tool[] = [
         a: 'Comment, highlight, and note annotations are removed. Page content, including any text those annotations covered, remains.',
       },
     ],
-    related: ['crop-pdf', 'watermark-pdf', 'sign-pdf'],
+    related: ['edit-pdf-metadata', 'compress-pdf', 'pdf-to-word'],
   },
   {
     slug: 'pdf-to-text',
@@ -827,7 +827,7 @@ export const TOOLS: Tool[] = [
         a: 'Yes. After extraction, a quick preview appears with a Copy button for the first part of the result. Download the file for everything.',
       },
     ],
-    related: ['pdf-to-word', 'pdf-to-jpg', 'clean-pdf'],
+    related: ['pdf-to-word', 'docx-to-pdf', 'clean-pdf'],
   },
   {
     slug: 'pdf-to-word',
@@ -871,7 +871,7 @@ export const TOOLS: Tool[] = [
         a: 'Yes. It is a real Office Open XML document, not a renamed HTML file. Word, LibreOffice, Pages, and Google Docs can open it.',
       },
     ],
-    related: ['pdf-to-text', 'pdf-to-jpg', 'clean-pdf'],
+    related: ['pdf-to-text', 'docx-to-pdf', 'clean-pdf'],
   },
   {
     slug: 'docx-to-pdf',
@@ -921,7 +921,7 @@ export const TOOLS: Tool[] = [
         a: 'No. The .docx is unzipped and rebuilt as a PDF inside your browser tab. There is no upload endpoint and no account.',
       },
     ],
-    related: ['pdf-to-word', 'pdf-to-text', 'jpg-to-pdf'],
+    related: ['pdf-to-word', 'merge-pdf', 'compress-pdf'],
   },
   {
     slug: 'n-up-pdf',
@@ -981,7 +981,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'resize-pdf',
     amount: 0,
-    name: 'Page Size',
+    name: 'Resize PDF',
     h1: 'Change PDF page size to A4, Letter, or Legal',
     metaTitle: 'Resize PDF Pages to A4, Letter, or Legal — Free',
     metaDescription:

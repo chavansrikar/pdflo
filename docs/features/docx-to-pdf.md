@@ -18,7 +18,7 @@ This is a text-first converter. It keeps headings, paragraphs, bullet/numbered t
 ## Privacy and revenue
 
 - No upload endpoint. The file is read in the tab and rebuilt with pdf-lib, so the local-only promise holds.
-- The tool participates in the existing task meter: free users get the daily free tier, and Pro/passes remove limits and ads. A `Pro`-aware limit is enforced by the shared `useTaskRunner`.
+- The tool is free and unlimited like every other PDFNest tool. There is no task meter, Pro tier, ad, or upgrade path; the browser does the work, so there is nothing to meter.
 
 ## Verification
 

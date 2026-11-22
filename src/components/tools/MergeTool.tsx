@@ -1,12 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { Combine, Plus } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
-import { FileList } from '@/components/FileList';
 import { Alert, Card } from '@/components/ui';
+import { FileCard, FileCardGrid } from '@/components/tools/PdfFileCard';
+import { PdfEditor, type PdfEditorTab } from '@/components/tools/PdfEditor';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
-import { useMultiPdf } from '@/hooks/use-pdf-files';
+import { useMultiPdf, type PdfItem } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { datedName, formatBytes } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
@@ -16,6 +18,8 @@ import { mergePdfs } from '@/lib/pdf/merge';
 export function MergeTool() {
   const multi = useMultiPdf();
   const { busy, error, result, run, reset } = useTaskRunner('merge');
+  const [editing, setEditing] = useState<{ item: PdfItem; tab: PdfEditorTab } | null>(null);
+  const [dragged, setDragged] = useState<number | null>(null);
 
   const totalPages = multi.items.reduce((sum, item) => sum + item.pages, 0);
   const totalSize = multi.items.reduce((sum, item) => sum + item.size, 0);
@@ -44,6 +48,7 @@ export function MergeTool() {
   function startOver() {
     reset();
     multi.clear();
+    setEditing(null);
   }
 
   async function merge() {
@@ -59,14 +64,17 @@ export function MergeTool() {
   }
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card
+      className="p-4 sm:p-6"
+      data-has-result={result ? 'true' : undefined}
+    >
       {!multi.items.length ? (
         <Dropzone
           onFiles={addFiles}
           accept="application/pdf,.pdf"
           multiple
           title="Drop your PDFs here"
-          hint="Two or more PDFs. Use the arrows after adding files to set the final order."
+          hint="Two or more PDFs. Drag the cards or use the arrows to set the final order."
           disabled={busy}
         />
       ) : (
@@ -87,17 +95,40 @@ export function MergeTool() {
             ) : null}
           </div>
 
-          <FileList
-            items={multi.items.map((item) => ({
-              id: item.id,
-              name: item.name,
-              size: item.size,
-              meta: `${item.pages} ${item.pages === 1 ? 'page' : 'pages'}`,
-            }))}
-            onRemove={removeFile}
-            onMove={moveFile}
-            disabled={busy}
-          />
+          <FileCardGrid>
+            {multi.items.map((item, index) => (
+              <FileCard
+                key={item.id}
+                item={{
+                  id: item.id,
+                  name: item.name,
+                  size: item.size,
+                  mime: 'application/pdf',
+                  pages: item.pages,
+                  data: item.data,
+                }}
+                index={index}
+                total={multi.items.length}
+                showIndex
+                disabled={busy}
+                draggable={!busy}
+                dragging={dragged === index}
+                onDragStart={() => setDragged(index)}
+                onDragEnd={() => setDragged(null)}
+                onDrop={() => {
+                  if (dragged !== null && dragged !== index) {
+                    reset();
+                    multi.reorder(dragged, index);
+                  }
+                  setDragged(null);
+                }}
+                onMove={moveFile}
+                onRemove={() => removeFile(item.id)}
+                onOpen={() => setEditing({ item, tab: 'inspect' })}
+                onEdit={() => setEditing({ item, tab: 'edit' })}
+              />
+            ))}
+          </FileCardGrid>
 
           {multi.items.length < MAX_FILES ? (
             <Dropzone
@@ -152,6 +183,23 @@ export function MergeTool() {
         </a>{' '}
         before merging.
       </p>
+
+      {editing ? (
+        <PdfEditor
+          data={editing.item.data}
+          name={editing.item.name}
+          initialTab={editing.tab}
+          onClose={() => setEditing(null)}
+          onSaved={(bytes, name) => {
+            reset();
+            multi.replace(editing.item.id, {
+              data: bytes,
+              name,
+              size: bytes.byteLength,
+            });
+          }}
+        />
+      ) : null}
     </Card>
   );
 }

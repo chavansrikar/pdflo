@@ -18,6 +18,7 @@ coverage/
 
 # generated
 public/pdf.worker.min.mjs
+public/tesseract/
 
 # misc
 .DS_Store

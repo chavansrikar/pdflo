@@ -1,84 +1,95 @@
 import Link from 'next/link';
-import { ChevronRight, Lock, ShieldCheck, Upload } from 'lucide-react';
-import { Badge, Button } from '@/components/ui';
+import { ChevronRight, Lock } from 'lucide-react';
+import { ProcessingNote } from '@/components/ProcessingNote';
+import { ToolIcon } from '@/components/ToolIcon';
+import { Badge } from '@/components/ui';
 import { getRelatedTools, TOOL_CATEGORIES, type Tool } from '@/lib/tools';
 
 export function ToolShell({ tool, children }: { tool: Tool; children: React.ReactNode }) {
   const related = getRelatedTools(tool);
 
   return (
-    <div className="mx-auto max-w-content px-5 pb-20 pt-8 sm:pt-10">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5 sm:pt-8">
       <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
         <Link href="/tools" className="rounded-sm underline-offset-4 hover:text-ink hover:underline">
-          Tools
+          All tools
         </Link>
         <ChevronRight className="h-3 w-3" aria-hidden="true" />
         <span className="text-ink-soft">{tool.name}</span>
       </nav>
 
-      <div className="mx-auto mt-6 max-w-2xl text-center">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Badge tone="mint">
-            <Lock className="h-3 w-3" aria-hidden="true" />
-            Runs locally
-          </Badge>
-          <Badge tone="outline">Always free</Badge>
-          <Badge tone="neutral">{TOOL_CATEGORIES[tool.category].label}</Badge>
-        </div>
-
-        <h1 className="mx-auto mt-5 max-w-3xl font-display text-[2.5rem] leading-[1.04] tracking-tight text-ink sm:text-5xl">
+      <div className="tool-hero mx-auto mt-5 max-w-3xl text-center lg:hidden">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-mint-50 text-mint-700">
+          <ToolIcon name={tool.icon} className="h-6 w-6" />
+        </span>
+        <h1 className="mx-auto mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink">
           {tool.h1}
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-muted sm:text-[17px]">
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
           {tool.blurb}
         </p>
-
-        <Button href="#tool-workspace" size="lg" className="mt-6">
-          <Upload className="h-4 w-4" aria-hidden="true" />
-          Add files
-        </Button>
-        <p className="mt-2.5 text-xs text-ink-muted">
-          Free and unlimited · no sign-up · files never leave your device
-        </p>
       </div>
 
-      <div id="tool-workspace" className="mx-auto mt-8 max-w-4xl scroll-mt-24">
-        {children}
-      </div>
-
-      <div className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-mint-200 bg-mint-50 p-5">
-          <ShieldCheck className="h-5 w-5 text-mint-700" aria-hidden="true" />
-          <p className="mt-2 text-sm font-medium text-ink">Your file stays here</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            There is no upload endpoint. Processing happens in this tab, using your device’s memory and CPU.
-            Even we cannot see your document.
-          </p>
+      <div
+        id="tool-workspace"
+        className="mx-auto mt-6 grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]"
+      >
+        <div className="tool-canvas min-w-0 rounded-2xl border border-line bg-[#f5f4fb] p-4 sm:p-6">
+          {children}
         </div>
 
-        {related.length ? (
-          <div className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-              Related tools
+        <aside className="tool-side flex flex-col rounded-2xl border border-line bg-white p-5 sm:p-6 lg:rounded-l-none lg:border-l-0">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-mint-50 text-mint-700">
+            <ToolIcon name={tool.icon} className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 text-xl font-semibold leading-tight tracking-tight text-ink">
+            {tool.name}
+          </h2>
+          <p className="mt-2 text-xs leading-relaxed text-ink-muted">{tool.blurb}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <Badge tone="mint">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Runs locally
+            </Badge>
+            <Badge tone="outline">Always free</Badge>
+            <Badge tone="neutral">{TOOL_CATEGORIES[tool.category].label}</Badge>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
+            <p className="text-[11px] leading-relaxed text-blue-900">
+              Drag the file cards or use their arrows to set the order. Add more files at any time
+              before running the tool.
             </p>
-            <ul className="mt-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+          </div>
+
+          <div id="tool-action-slot" className="mt-auto pt-6" />
+
+          <div className="mt-6 border-t border-line pt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+              Works well with
+            </p>
+            <ul className="mt-2 space-y-1">
               {related.map((item) => (
                 <li key={item.slug}>
                   <Link
                     href={`/tools/${item.slug}`}
-                    className="group flex items-center justify-between gap-2 py-2.5 text-sm text-ink-soft hover:text-mint-700"
+                    className="group flex items-center gap-2.5 rounded-lg py-2 text-xs text-ink-soft hover:text-mint-700"
                   >
-                    {item.name}
-                    <ChevronRight
-                      className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-mint-600"
-                      aria-hidden="true"
-                    />
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white">
+                      <ToolIcon name={item.icon} className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                    <ChevronRight className="h-3 w-3 text-ink-muted" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-        ) : null}
+
+          <div className="mt-4">
+            <ProcessingNote compact />
+          </div>
+        </aside>
       </div>
     </div>
   );

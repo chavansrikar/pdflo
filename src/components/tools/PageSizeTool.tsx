@@ -128,7 +128,10 @@ export function PageSizeTool() {
   }
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card
+      className="p-4 sm:p-6"
+      data-has-result={result ? 'true' : undefined}
+    >
       {!single.file ? (
         <Dropzone
           onFiles={addFiles}
@@ -146,6 +149,7 @@ export function PageSizeTool() {
                 id: single.file.id,
                 name: single.file.name,
                 size: single.file.size,
+                data: single.file.data,
                 meta: `${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'}${
                   sourceSize ? ` · ${Math.round(sourceSize.width)} × ${Math.round(sourceSize.height)} pt` : ''
                 }`,
@@ -154,6 +158,10 @@ export function PageSizeTool() {
             onRemove={startOver}
             showOrder={false}
             disabled={busy}
+            onReplace={(_id, next) => {
+              reset();
+              single.replace(next);
+            }}
           />
 
           {oversized ? (
