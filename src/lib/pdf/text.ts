@@ -22,6 +22,7 @@ async function openDocument(data: Uint8Array): Promise<PDFDocumentProxy> {
     return await pdfjs.getDocument({
       data: new Uint8Array(data),
       useSystemFonts: true,
+      verbosity: 0,
     }).promise;
   } catch (error) {
     const name = error instanceof Error ? error.name : '';

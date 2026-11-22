@@ -42,7 +42,7 @@ export function usePageThumbnails(
       try {
         const pdfjs = await import('pdfjs-dist');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        const doc = await pdfjs.getDocument({ data: new Uint8Array(input.data) }).promise;
+        const doc = await pdfjs.getDocument({ data: new Uint8Array(input.data), verbosity: 0 }).promise;
         const totalPages = doc.numPages;
         const limit = Math.min(totalPages, maxPages);
         if (cancelled) {

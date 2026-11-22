@@ -35,7 +35,7 @@ export function PdfThumbnail({
         const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data;
         const pdfjs = await import('pdfjs-dist');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
+        const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
         const page = await doc.getPage(1);
         const base = page.getViewport({ scale: 1 });
         const scale = Math.min(1.5, Math.max(0.12, width / base.width));
