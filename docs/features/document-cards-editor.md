@@ -33,7 +33,8 @@ needs to return a `ToolResult` to get the full card-based workflow.
     **1.5×**, and **2×** are available for closer reading.
   - **Edit text** — extracts selectable text lines with pdf.js, lets the user retype them, then
     covers changed lines and redraws them with pdf-lib. Double-click a line on the page (or
-    double-tap on mobile) to jump into the editor with that line selected.
+    double-tap on mobile) to open an inline input directly over that line with the caret in the
+    text; Enter or blur commits the edit, Escape cancels.
   - **OCR** — runs tesseract.js entirely in the tab on a rendered page, then exposes the recognized
     lines for editing. Worker, LSTM core, and the English model are copied from `node_modules` into
     `public/tesseract/` at install/build time; there is no OCR CDN dependency.
