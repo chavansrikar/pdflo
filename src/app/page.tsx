@@ -13,6 +13,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { HomeToolBrowser } from '@/components/HomeToolBrowser';
 import { QuickCheck } from '@/components/QuickCheck';
 import { ToolCard, TOOL_GRID } from '@/components/ToolCard';
 import { Badge, Button } from '@/components/ui';
@@ -155,7 +156,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-mint-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -left-24 top-40 -z-10 h-[300px] w-[300px] rounded-full bg-amber-100/50 blur-3xl" />
 
-        <div className="mx-auto max-w-content px-5 pb-12 pt-12 sm:pt-16">
+        <div className="mx-auto max-w-content px-5 pb-7 pt-8 sm:pb-12 sm:pt-16">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700">
               sheaf - PDF Nest
@@ -165,34 +166,39 @@ export default function HomePage() {
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Private by architecture
               </Badge>
-              <Badge tone="outline">No uploads. No accounts.</Badge>
+              <Badge tone="outline" className="hidden sm:inline-flex">No uploads. No accounts.</Badge>
             </div>
 
-            <h1 className="mt-5 font-display text-[2.7rem] leading-[1.02] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.9rem]">
+            <h1 className="mt-4 font-display text-[2rem] leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.9rem]">
               Free PDF tools that never see your files.
             </h1>
 
-            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-muted sm:text-[17px]">
-              Merge, split, compress, convert, sign, and organize PDFs — plus JPG, PNG, and Word
-              conversions — right here in your browser. Your document is read from your disk, processed
-              on your device, and saved straight back.
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-[17px]">
+              <span className="sm:hidden">
+                Merge, split, compress, convert, sign, and edit PDFs — private and free.
+              </span>
+              <span className="hidden sm:inline">
+                Merge, split, compress, convert, sign, and organize PDFs — plus JPG, PNG, and Word
+                conversions — right here in your browser. Your document is read from your disk,
+                processed on your device, and saved straight back.
+              </span>
             </p>
-            <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-ink-muted">
+            <p className="mx-auto mt-3 hidden max-w-2xl text-xs leading-relaxed text-ink-muted sm:block">
               Faster processing, conversion, and export from your own storage. We only provide the
               logic and libraries — no uploads, no storage, no account.
             </p>
 
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
               <Button href="/tools" size="lg" variant="primary">
                 Browse all {TOOLS.length} tools
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="/tools/compress-pdf" size="lg" variant="outline">
+              <Button href="/tools/compress-pdf" size="lg" variant="outline" className="hidden sm:inline-flex">
                 Compress a PDF
               </Button>
             </div>
 
-            <dl className="mx-auto mt-7 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid-cols-4">
+            <dl className="mx-auto mt-7 hidden max-w-2xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid sm:grid-cols-4">
               {TRUST_POINTS.map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center justify-center gap-2">
                   <Icon className="h-4 w-4 shrink-0 text-mint-700" aria-hidden="true" />
@@ -202,7 +208,7 @@ export default function HomePage() {
             </dl>
           </div>
 
-          <div className="mt-10 rounded-2xl border border-line bg-white/70 p-4 shadow-card backdrop-blur-sm sm:p-6">
+          <div className="mt-10 hidden rounded-2xl border border-line bg-white/70 p-4 shadow-card backdrop-blur-sm sm:p-6 lg:block">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-mint-700">
@@ -229,6 +235,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeToolBrowser />
 
       {/* All tools ----------------------------------------------------------- */}
       <section className="border-b border-line">
@@ -585,7 +593,7 @@ export default function HomePage() {
               Open a tool and see how quiet PDF work can be. No sign-up, no upload spinner, no “we’ll
               email you when it’s ready.”
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
               <Button href="/tools" size="lg" variant="secondary">
                 Open the toolkit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

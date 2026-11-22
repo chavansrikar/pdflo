@@ -86,3 +86,12 @@ tool and then guess what to do next.
   `/tools/merge-pdf`, `/tools/docx-to-pdf`, and `/tools/clean-pdf`: no horizontal overflow and no
   console errors.
 - Related-tool audit: every slug resolves, no self-links, and every tool has three suggestions.
+
+
+## Mobile tool browser
+
+`src/components/HomeToolBrowser.tsx` gives phones a compact, thumb-friendly tool picker: a short
+heading, horizontally scrollable category pills (All, Organize, Optimize, Convert, Edit, Secure),
+and a single-column list of all 21 tools with 44px+ touch targets. The desktop hero and category
+grids are unchanged; this browser replaces the long mobile hero and popular-tools card so tools are
+visible in the first screen.
