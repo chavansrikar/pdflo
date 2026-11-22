@@ -29,8 +29,11 @@ needs to return a `ToolResult` to get the full card-based workflow.
 
 - `src/components/tools/PdfEditor.tsx` is the shared modal opened from any PDF card:
   - **Inspect** — page thumbnails, page geometry, document metadata, zip-free local rendering.
+    The preview defaults to **Page** zoom, which fits the whole page in the viewport; **Width**,
+    **1.5×**, and **2×** are available for closer reading.
   - **Edit text** — extracts selectable text lines with pdf.js, lets the user retype them, then
-    covers changed lines and redraws them with pdf-lib.
+    covers changed lines and redraws them with pdf-lib. Double-click a line on the page (or
+    double-tap on mobile) to jump into the editor with that line selected.
   - **OCR** — runs tesseract.js entirely in the tab on a rendered page, then exposes the recognized
     lines for editing. Worker, LSTM core, and the English model are copied from `node_modules` into
     `public/tesseract/` at install/build time; there is no OCR CDN dependency.
