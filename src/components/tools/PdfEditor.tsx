@@ -22,6 +22,7 @@ import {
   countPageText,
   readEditablePage,
   readPdfInfo,
+  type EditableLine,
   type EditablePage,
   type PageTextEdit,
   type PdfInfo,
@@ -31,6 +32,9 @@ import { downloadBlob } from '@/lib/pdf/download';
 import { cx, formatBytes, safeBaseName } from '@/lib/format';
 
 export type PdfEditorTab = 'inspect' | 'edit' | 'ocr';
+
+type ZoomMode = 'page' | 'width' | 1.5 | 2;
+const ZOOM_STEPS: ZoomMode[] = ['page', 'width', 1.5, 2];
 
 async function renderPageCanvas(page: PDFPageProxy, scale: number): Promise<HTMLCanvasElement> {
   const viewport = page.getViewport({ scale });
@@ -80,8 +84,15 @@ export function PdfEditor({
   const [info, setInfo] = useState<PdfInfo | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageInput, setPageInput] = useState('1');
-  const [zoom, setZoom] = useState<1 | 1.5 | 2>(1);
+  const [zoom, setZoom] = useState<ZoomMode>('page');
   const [containerWidth, setContainerWidth] = useState(0);
+  const [containerHeight, setContainerHeight] = useState(0);
+  const [viewGeometry, setViewGeometry] = useState<{
+    width: number;
+    height: number;
+    scale: number;
+  } | null>(null);
+  const [activeLine, setActiveLine] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +114,8 @@ export function PdfEditor({
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lastTapRef = useRef({ time: 0, index: -1 });
 
   const pageCount = doc?.numPages ?? 0;
   const currentPage = pageText[pageNumber];
@@ -155,7 +168,10 @@ export function PdfEditor({
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
-    const measure = () => setContainerWidth(element.clientWidth);
+    const measure = () => {
+      setContainerWidth(element.clientWidth);
+      setContainerHeight(element.clientHeight);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -165,7 +181,7 @@ export function PdfEditor({
   // Main page render.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!doc || !canvas || containerWidth <= 0) return;
+    if (!doc || !canvas || containerWidth <= 0 || containerHeight <= 0) return;
 
     let cancelled = false;
     let task: { cancel: () => void; promise: Promise<unknown> } | null = null;
@@ -177,8 +193,18 @@ export function PdfEditor({
         const page = await doc.getPage(pageNumber);
         if (cancelled) return;
         const base = page.getViewport({ scale: 1 });
-        const available = Math.max(160, containerWidth - 24);
-        const cssWidth = Math.round(available * zoom);
+        const availableWidth = Math.max(160, containerWidth - 24);
+        const availableHeight = Math.max(160, containerHeight - 48);
+        let targetWidth: number;
+        if (zoom === 'page') {
+          targetWidth = Math.min(availableWidth, (availableHeight * base.width) / base.height);
+        } else if (zoom === 'width') {
+          targetWidth = availableWidth;
+        } else {
+          targetWidth = availableWidth * zoom;
+        }
+        const cssWidth = Math.round(Math.max(120, targetWidth));
+        setViewGeometry({ width: base.width, height: base.height, scale: cssWidth / base.width });
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const scale = Math.min(
           (cssWidth * dpr) / base.width,
@@ -220,12 +246,49 @@ export function PdfEditor({
       cancelled = true;
       task?.cancel();
     };
-  }, [doc, pageNumber, zoom, containerWidth]);
+  }, [doc, pageNumber, zoom, containerWidth, containerHeight]);
 
   useEffect(() => {
     setPageInput(String(pageNumber));
     scrollRef.current?.scrollTo({ top: 0, left: 0 });
   }, [pageNumber, zoom]);
+
+  // Double-clicking / double-tapping a text line on the page jumps straight
+  // into the editor with that line selected.
+  function focusLine(index: number) {
+    if (!pageText[pageNumber]) return;
+    setTab('edit');
+    setActiveLine(index);
+  }
+
+  useEffect(() => {
+    if (tab !== 'edit' || activeLine === null) return;
+    const page = pageText[pageNumber];
+    const textarea = textareaRef.current;
+    if (!page || !textarea) return;
+    const line = page.lines[activeLine];
+    if (!line) return;
+    const before = page.lines
+      .slice(0, activeLine)
+      .map((item) => item.text)
+      .join('\n');
+    const start = before.length + (activeLine > 0 ? 1 : 0);
+    textarea.focus();
+    textarea.setSelectionRange(start, start + line.text.length);
+    textarea.scrollTop = Math.max(
+      0,
+      (activeLine / Math.max(1, page.lines.length)) * textarea.scrollHeight -
+        textarea.clientHeight / 2,
+    );
+  }, [tab, activeLine, pageText, pageNumber]);
+
+  function stepZoom(direction: -1 | 1) {
+    setZoom((current) => {
+      const index = ZOOM_STEPS.indexOf(current);
+      const next = Math.min(ZOOM_STEPS.length - 1, Math.max(0, index + direction));
+      return ZOOM_STEPS[next]!;
+    });
+  }
 
   // Read the text layer for the page that is open. This also tells the
   // inspector whether the page is scanned or text-first.
@@ -279,10 +342,10 @@ export function PdfEditor({
         setPageNumber((current) => Math.min(pageCount, current + 1));
       } else if (event.key === '+' || event.key === '=') {
         event.preventDefault();
-        setZoom((current) => (current === 1 ? 1.5 : 2));
+        stepZoom(1);
       } else if (event.key === '-') {
         event.preventDefault();
-        setZoom((current) => (current === 2 ? 1.5 : 1));
+        stepZoom(-1);
       }
     }
 
@@ -510,7 +573,7 @@ export function PdfEditor({
 
               <div className="ml-auto flex items-center gap-2">
                 <SegmentedControl label="Preview zoom" className="gap-1">
-                  {([1, 1.5, 2] as const).map((level) => (
+                  {ZOOM_STEPS.map((level) => (
                     <RadioPill
                       key={level}
                       name="editor-zoom"
@@ -518,7 +581,7 @@ export function PdfEditor({
                       checked={zoom === level}
                       onChange={() => setZoom(level)}
                     >
-                      {level === 1 ? 'Fit' : `${level}×`}
+                      {level === 'page' ? 'Page' : level === 'width' ? 'Width' : `${level}×`}
                     </RadioPill>
                   ))}
                 </SegmentedControl>
@@ -529,16 +592,50 @@ export function PdfEditor({
               <div
                 className={cx(
                   'flex min-h-full',
-                  zoom > 1 ? 'justify-start' : 'justify-center',
+                  zoom === 'page' ? 'justify-center' : 'justify-start',
                   (loading || error) && 'hidden',
                 )}
               >
-                <canvas
-                  ref={canvasRef}
-                  role="img"
-                  aria-label={`Page ${pageNumber} of ${name}`}
-                  className="rounded-lg bg-white shadow-card"
-                />
+                <div
+                  className="relative shrink-0"
+                  style={viewGeometry ? { width: viewGeometry.width * viewGeometry.scale } : undefined}
+                >
+                  <canvas
+                    ref={canvasRef}
+                    role="img"
+                    aria-label={`Page ${pageNumber} of ${name}`}
+                    className="block rounded-lg bg-white shadow-card"
+                  />
+                  {currentPage && viewGeometry && !loading && !error ? (
+                    <div className="absolute inset-0">
+                      {currentPage.lines.map((line, index) => (
+                        <button
+                          key={`${index}-${line.text}`}
+                          type="button"
+                          onDoubleClick={() => focusLine(index)}
+                          onTouchEnd={() => {
+                            const now = Date.now();
+                            const previous = lastTapRef.current;
+                            lastTapRef.current = { time: now, index };
+                            if (previous.index === index && now - previous.time < 350) {
+                              focusLine(index);
+                            }
+                          }}
+                          title="Double-click to edit this line"
+                          aria-label={`Edit line: ${line.text}`}
+                          className="absolute rounded-sm ring-1 ring-transparent transition-colors hover:bg-lime/20 hover:ring-mint-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+                          style={{
+                            left: line.x * viewGeometry.scale,
+                            top:
+                              (viewGeometry.height - line.y - line.height) * viewGeometry.scale,
+                            width: Math.max(4, line.width * viewGeometry.scale),
+                            height: Math.max(4, line.height * viewGeometry.scale),
+                          }}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               </div>
 
               {loading ? (
@@ -719,6 +816,7 @@ export function PdfEditor({
                   ) : null}
 
                   <textarea
+                    ref={textareaRef}
                     value={currentDraft}
                     onChange={(event) =>
                       setDrafts((current) => ({ ...current, [pageNumber]: event.target.value }))
