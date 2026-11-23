@@ -7,7 +7,7 @@ structure is that a new PDF tool can be added by writing one tool component and 
 ## Layers
 
 ```
-src/app/                    Routes and pages (thin; compose components)
+src/app/                    Routes and pages (thin; compose components, including /guides)
 src/components/             Reusable UI (shared across tools)
   ProcessingNote.tsx        Product promise used on tool + result screens
   ToolCard.tsx              Homepage / directory card
@@ -26,7 +26,7 @@ src/hooks/                  Stateful browser concerns
   use-task-runner.ts        Busy/error/result lifecycle
   use-ocr.ts                tesseract.js worker lifecycle and progress
 src/lib/                    Pure logic, no React
-  pdf/                      pdf-lib / pdf.js operations
+  pdf/                      pdf-lib / pdf.js operations (including advanced.ts page logic)
   tools.ts                  Tool registry, categories, related tools
   format.ts                 Formatting helpers
 src/types/                  Shared TypeScript types

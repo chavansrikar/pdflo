@@ -9,6 +9,7 @@ import { Badge } from './ui';
 
 const NAV_LINKS = [
   { href: '/tools', label: 'All tools' },
+  { href: '/guides', label: 'Guides' },
   { href: '/tools/merge-pdf', label: 'Merge PDF' },
   { href: '/tools/compress-pdf', label: 'Compress PDF' },
   { href: '/tools/pdf-to-word', label: 'Convert' },

@@ -1033,6 +1033,124 @@ export const TOOLS: Tool[] = [
     ],
     related: ['crop-pdf', 'n-up-pdf', 'rotate-pdf'],
   },
+  {
+    slug: 'reverse-pdf-pages',
+    amount: 0,
+    name: 'Reverse PDF pages',
+    h1: 'Reverse the pages in a PDF',
+    metaTitle: 'Reverse PDF Pages Online — Free & Private',
+    metaDescription:
+      'Flip a PDF so the last page comes first. Pages are copied in reverse order in your browser, with no upload and no quality loss.',
+    blurb: 'Flip the whole document — the last page becomes the first.',
+    intro:
+      'Useful for scanned documents saved back-to-front, booklets, or any export that came out in the wrong order. The pages are copied, never re-rendered.',
+    category: 'organize',
+    icon: 'organize',
+    keywords: ['reverse pdf pages', 'flip pdf order', 'reverse pdf online', 'private pdf tool'],
+    steps: [
+      { title: 'Add one PDF', body: 'Drop the document you want to flip. Nothing is uploaded.' },
+      { title: 'Reverse it', body: 'PDFNest copies the pages from last to first into a new file.' },
+      { title: 'Download', body: 'Your reversed PDF is saved straight to your device.' },
+    ],
+    faqs: [
+      {
+        q: 'Does reversing re-render the pages?',
+        a: 'No. Pages are copied with their original vectors and images, so quality and selectable text are preserved.',
+      },
+      {
+        q: 'Will bookmarks or form fields survive?',
+        a: 'Page content does. Interactive forms, outlines, and signatures may not carry over after a page-order rebuild.',
+      },
+      {
+        q: 'Can I reverse only some pages?',
+        a: 'This tool flips the whole document. Extract a range first, reverse it, then merge it back if you need a partial flip.',
+      },
+      {
+        q: 'Is my PDF uploaded?',
+        a: 'No. Everything happens in this browser tab with pdf-lib.',
+      },
+    ],
+    related: ['organize-pdf', 'split-pdf', 'merge-pdf'],
+  },
+  {
+    slug: 'remove-blank-pages',
+    amount: 0,
+    name: 'Remove blank pages',
+    h1: 'Remove blank pages from a PDF',
+    metaTitle: 'Remove Blank PDF Pages Online — Free & Private',
+    metaDescription:
+      'Find and delete empty pages from a PDF locally. Blank scans and empty exports are detected in your browser with no upload.',
+    blurb: 'Find empty scans and blank exports, then delete only the pages you choose.',
+    intro:
+      'Every page is rendered at low resolution in this tab and checked for visible ink. You review the detected pages before anything is removed.',
+    category: 'organize',
+    icon: 'delete-pages',
+    keywords: ['remove blank pdf pages', 'delete empty pdf pages', 'clean pdf scans', 'private pdf tool'],
+    steps: [
+      { title: 'Add a PDF', body: 'Drop a scan or export that has empty pages. The scan stays on your device.' },
+      { title: 'Review detected pages', body: 'Blank pages are listed with checkboxes. Uncheck any page you want to keep.' },
+      { title: 'Remove and download', body: 'Only the selected pages are dropped from a rebuilt copy.' },
+    ],
+    faqs: [
+      {
+        q: 'How does it detect a blank page?',
+        a: 'Each page is rasterised at a small scale and checked for non-white pixels. That catches blank scans with no text layer too.',
+      },
+      {
+        q: 'Could a nearly blank page be removed?',
+        a: 'Faint watermarks or off-white backgrounds count as content. Always review the checkbox list before removing.',
+      },
+      {
+        q: 'Does it change the other pages?',
+        a: 'No. Remaining pages are copied through with their original content and quality.',
+      },
+      {
+        q: 'Is the file uploaded?',
+        a: 'No. Detection and removal both run inside your browser.',
+      },
+    ],
+    related: ['clean-pdf', 'delete-pdf-pages', 'compress-pdf'],
+  },
+  {
+    slug: 'interleave-pdf-pages',
+    amount: 0,
+    name: 'Interleave PDF pages',
+    h1: 'Interleave pages from two PDFs',
+    metaTitle: 'Interleave PDF Pages Online — Free & Private',
+    metaDescription:
+      'Alternate pages from two PDFs — A1, B1, A2, B2 — in your browser. No upload, no re-rendering, no account.',
+    blurb: 'Alternate pages from two PDFs into one ordered document.',
+    intro:
+      'Made for scanned spreads, invoices with their receipts, or two versions of a form. The longer file keeps its extra pages at the end.',
+    category: 'organize',
+    icon: 'merge',
+    keywords: ['interleave pdf pages', 'alternate pdf pages', 'combine pdfs page by page', 'private pdf tool'],
+    steps: [
+      { title: 'Add two PDFs', body: 'Drop the two files in the order you want them to alternate.' },
+      { title: 'Interleave', body: 'PDFNest copies page 1 from each file, then page 2 from each, and so on.' },
+      { title: 'Download', body: 'One combined PDF is saved to your device.' },
+    ],
+    faqs: [
+      {
+        q: 'What if the PDFs have different page counts?',
+        a: 'The shorter file simply runs out. Remaining pages from the longer file are appended in their original order.',
+      },
+      {
+        q: 'Can I interleave more than two files?',
+        a: 'This tool handles two files. Merge groups first, then interleave the two results if you need a larger rotation.',
+      },
+      {
+        q: 'Is quality preserved?',
+        a: 'Yes. Pages are copied rather than re-encoded, so text and images are unchanged.',
+      },
+      {
+        q: 'Is anything uploaded?',
+        a: 'No. Both files stay in this browser tab.',
+      },
+    ],
+    related: ['merge-pdf', 'organize-pdf', 'reverse-pdf-pages'],
+  },
+
 ];
 
 /** Order used on the home page and the top of the tools directory. */

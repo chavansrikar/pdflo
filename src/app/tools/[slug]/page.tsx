@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
+import { InterleaveTool } from '@/components/tools/InterleaveTool';
+import { RemoveBlankPagesTool } from '@/components/tools/RemoveBlankPagesTool';
+import { ReverseTool } from '@/components/tools/ReverseTool';
 import { CompressTool } from '@/components/tools/CompressTool';
 import { CropTool } from '@/components/tools/CropTool';
 import { DocxToPdfTool } from '@/components/tools/DocxToPdfTool';
@@ -52,6 +55,9 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'n-up-pdf': NUpTool,
   'edit-pdf-metadata': MetadataTool,
   'resize-pdf': PageSizeTool,
+  'reverse-pdf-pages': ReverseTool,
+  'remove-blank-pages': RemoveBlankPagesTool,
+  'interleave-pdf-pages': InterleaveTool,
 };
 
 export const dynamicParams = false;
