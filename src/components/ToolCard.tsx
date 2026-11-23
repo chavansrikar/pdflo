@@ -9,6 +9,9 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'n-up-pdf',
   'resize-pdf',
   'edit-pdf-metadata',
+  'reverse-pdf-pages',
+  'remove-blank-pages',
+  'interleave-pdf-pages',
 ]);
 
 export const TOOL_GRID =

@@ -62,6 +62,11 @@ export function Footer() {
                   All {TOOLS.length} tools →
                 </Link>
               </li>
+              <li>
+                <Link href="/guides" className="text-sm text-ink-soft transition-colors hover:text-mint-700">
+                  Guides & advanced methods
+                </Link>
+              </li>
             </ul>
           </div>
 
