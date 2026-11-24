@@ -103,7 +103,8 @@ const TRUST_POINTS = [
   { icon: Lock, label: '0 bytes uploaded' },
   { icon: WifiOff, label: 'Works in this tab' },
   { icon: Fingerprint, label: 'No account, no profile' },
-  { icon: Gauge, label: 'Free forever' },
+  { icon: Check, label: 'Free forever' },
+  { icon: Gauge, label: 'Large-file paced' },
 ];
 
 export default function HomePage() {
@@ -154,7 +155,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-line">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_72%)]" />
         <div className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-mint-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 top-40 -z-10 h-[300px] w-[300px] rounded-full bg-amber-100/50 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 top-40 -z-10 h-[300px] w-[300px] rounded-full bg-mint-100/60 blur-3xl" />
 
         <div className="mx-auto max-w-content px-5 pb-7 pt-8 sm:pb-12 sm:pt-16">
           <div className="mx-auto max-w-3xl text-center">
@@ -198,7 +199,7 @@ export default function HomePage() {
               </Button>
             </div>
 
-            <dl className="mx-auto mt-7 hidden max-w-2xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid sm:grid-cols-4">
+            <dl className="mx-auto mt-7 hidden max-w-2xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid sm:grid-cols-5">
               {TRUST_POINTS.map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center justify-center gap-2">
                   <Icon className="h-4 w-4 shrink-0 text-mint-700" aria-hidden="true" />
@@ -581,7 +582,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-content px-5 pb-16 pt-4">
         <div className="relative overflow-hidden rounded-2xl border border-mint-200 bg-mint-50 px-6 py-10 text-center sm:px-12 sm:py-14">
           <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint-200/60 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-100/70 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-mint-100/60 blur-2xl" />
           <div className="relative">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-mint-600 text-white shadow-sm">
               <Lock className="h-5 w-5" aria-hidden="true" />

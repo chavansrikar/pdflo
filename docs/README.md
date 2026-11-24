@@ -24,10 +24,15 @@ Documentation for the product, organized into three sections: **Features** (what
 | Tool-first homepage, directory, and per-tool related tools | `feature/ilovepdf-ui` | [tool-first-ui.md](features/tool-first-ui.md) |
 | Document cards, editor/OCR, and shared download view | `feature/ilovepdf-ui` | [document-cards-editor.md](features/document-cards-editor.md) |
 | More tools, advanced logic, and Guides section | `feature/more-tools-guides` | [more-tools-and-guides.md](features/more-tools-and-guides.md) |
+| Professional UX pass and large-file pacing | `feature/professional-ux-scale` | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 
 ## Maintenance
 
 - [Architecture and conventions](ARCHITECTURE.md) — layer boundaries, naming, and how to add a tool.
+
+## Maintenance
+
+- [Design system, UX rules, and scaling architecture](DESIGN_SYSTEM.md) — visual hierarchy, colour tokens, large-file processing, and component map.
 
 ## Research
 

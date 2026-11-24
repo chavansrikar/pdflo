@@ -95,7 +95,7 @@ export function CompressTool() {
           accept="application/pdf,.pdf"
           multiple={false}
           title="Drop one PDF here"
-          hint="Best for scans, photo-heavy reports, and slide exports. Everything happens on your device."
+          hint="Best for scans, photo-heavy reports, and slide exports. Large files are processed page by page, so the tab stays responsive."
           disabled={busy}
         />
       ) : (

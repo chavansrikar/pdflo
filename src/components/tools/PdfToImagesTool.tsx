@@ -279,7 +279,7 @@ export function PdfToImagesTool() {
         disabled={!single.file || !selection || Boolean(selection.error) || !selection.pages.length || single.loadingFile}
         busy={busy}
         icon={<FileImage className="h-4 w-4" aria-hidden="true" />}
-        note="Rendering is the slow part. Keep this tab open until the ZIP is ready."
+        note="Pages render one at a time so the tab stays responsive. Keep it open until the ZIP is ready."
       />
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">

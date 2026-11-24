@@ -241,7 +241,7 @@ export function ToolsDirectory() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 id="popular-tools" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <Sparkles className="h-4 w-4 text-mint-700" aria-hidden="true" />
                 Most-used tools
               </h2>
               <p className="mt-1 text-xs text-ink-muted">The everyday jobs people open first.</p>
@@ -267,7 +267,7 @@ export function ToolsDirectory() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 id="popular-tools-all" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <Sparkles className="h-4 w-4 text-mint-700" aria-hidden="true" />
                 Most-used tools
               </h2>
               <p className="mt-1 text-xs text-ink-muted">Start here if you are not sure which tool you need.</p>
