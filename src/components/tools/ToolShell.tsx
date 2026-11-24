@@ -55,8 +55,8 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
             <Badge tone="neutral">{TOOL_CATEGORIES[tool.category].label}</Badge>
           </div>
 
-          <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
-            <p className="text-[11px] leading-relaxed text-blue-900">
+          <div className="mt-5 rounded-xl border border-mint-200 bg-mint-50/70 p-3">
+            <p className="text-[11px] leading-relaxed text-mint-900">
               Drag the file cards or use their arrows to set the order. Add more files at any time
               before running the tool.
             </p>

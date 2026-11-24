@@ -3,6 +3,7 @@ import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
+import { yieldToBrowser } from './progress';
 
 export type ImageMime = 'image/jpeg' | 'image/png';
 
@@ -41,6 +42,7 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
   const document = await PDFDocument.create();
 
   for (const image of images) {
+    await yieldToBrowser();
     if (!image.mime || (image.mime !== 'image/jpeg' && image.mime !== 'image/png')) {
       throw new PdfError(`“${image.name}” is not a JPEG or PNG image.`, 'unsupported');
     }

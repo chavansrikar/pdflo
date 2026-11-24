@@ -26,7 +26,7 @@ src/hooks/                  Stateful browser concerns
   use-task-runner.ts        Busy/error/result lifecycle
   use-ocr.ts                tesseract.js worker lifecycle and progress
 src/lib/                    Pure logic, no React
-  pdf/                      pdf-lib / pdf.js operations (including advanced.ts page logic)
+  pdf/                      pdf-lib / pdf.js operations (advanced.ts, progress.ts for large files)
   tools.ts                  Tool registry, categories, related tools
   format.ts                 Formatting helpers
 src/types/                  Shared TypeScript types
@@ -39,6 +39,7 @@ scripts/                    Build-time asset copy (pdf.js + tesseract assets)
 
 - **Server by default, client where needed.** Only components that use state, effects, or browser
   APIs are marked `'use client'`. Pages stay server components.
+- **Visual rules live in `docs/DESIGN_SYSTEM.md`.** Read it before changing palette, hierarchy, or spacing.
 - **Pure logic lives in `src/lib`.** If a function can be tested without React or a DOM, put it
   there. OCR coordinate conversion is in `src/lib/pdf/ocr.ts`; text editing is in
   `src/lib/pdf/edit.ts`.

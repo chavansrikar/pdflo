@@ -31,6 +31,11 @@ const ADVANCED = [
     tools: ['pdf-to-text'],
   },
   {
+    title: 'Large-file pacing',
+    body: 'Long conversions process one page at a time and yield to the browser between pages. pdf.js already parses in its own worker; cooperative yielding lets the progress bar, scroll, and buttons keep responding even on a 200-page document.',
+    tools: ['compress-pdf', 'pdf-to-jpg'],
+  },
+  {
     title: 'Compression trade-off',
     body: 'Compress rebuilds each page as a JPEG. That is why image-heavy scans shrink dramatically while selectable text disappears. Keep the original if you need to search or copy text later.',
     tools: ['compress-pdf'],

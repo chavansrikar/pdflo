@@ -32,7 +32,7 @@ export function ToolCard({ slug }: { slug: string }) {
           <ToolIcon name={tool.icon} className="h-[19px] w-[19px] sm:h-5 sm:w-5" />
         </span>
         {isNew ? (
-          <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-sky-700">
+          <span className="rounded-full bg-mint-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-mint-800 ring-1 ring-mint-200">
             New!
           </span>
         ) : null}
