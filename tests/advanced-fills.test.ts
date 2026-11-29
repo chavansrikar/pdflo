@@ -1,7 +1,8 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { fillPdfForm, inspectFormFields } from '@/lib/pdf/forms';
 import { addInvisibleTextLayer } from '@/lib/pdf/searchable';
+import { addPageLabels } from '@/lib/pdf/labels';
 
 describe('form filling', () => {
   async function buildForm(): Promise<Uint8Array> {
@@ -65,5 +66,20 @@ describe('invisible OCR text layer', () => {
     const pdf = await PDFDocument.create();
     pdf.addPage([300, 400]);
     await expect(addInvisibleTextLayer(await pdf.save(), {})).rejects.toThrow();
+  });
+});
+
+
+describe('page labels', () => {
+  it('adds a PageLabels number tree to the catalog', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([300, 400]);
+    pdf.addPage([300, 400]);
+    const bytes = await addPageLabels(
+      { name: 'doc.pdf', data: await pdf.save() },
+      [{ start: 1, style: 'roman-lower' }],
+    );
+    const output = await PDFDocument.load(bytes);
+    expect(output.catalog.lookup(PDFName.of('PageLabels'))).toBeDefined();
   });
 });

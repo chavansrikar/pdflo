@@ -224,3 +224,77 @@ export async function compressPdf(
   output.setModificationDate(new Date());
   return output.save({ useObjectStreams: true });
 }
+
+
+/**
+ * Rebuilds each page as a grayscale JPEG. Like compression, this rasterises
+ * the page, so selectable text and vector sharpness are lost by design.
+ */
+export async function grayscalePdf(
+  input: PdfInput,
+  onProgress?: ProgressCallback,
+): Promise<Uint8Array> {
+  const document = await openDocument(input.data);
+  const total = document.numPages;
+  if (!total) {
+    await document.loadingTask.destroy();
+    throw new PdfError('This PDF has no pages.', 'empty');
+  }
+  if (total > 250) {
+    await document.loadingTask.destroy();
+    throw new RangeError('Convert 250 pages or fewer at a time. Split the PDF first.');
+  }
+
+  const output = await PDFDocument.create();
+  try {
+    for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const maxScale = Math.min(
+        4200 / Math.max(baseViewport.width, baseViewport.height),
+        Math.sqrt(24_000_000 / (baseViewport.width * baseViewport.height)),
+      );
+      const scale = Math.min(150 / 72, Math.max(0.1, maxScale));
+      const { canvas } = await renderPage(page, scale);
+
+      const context = canvas.getContext('2d');
+      if (!context) throw new PdfError('Your browser could not read the rendered page.', 'internal');
+      const image = context.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = image.data;
+      for (let index = 0; index < pixels.length; index += 4) {
+        const luma = Math.round(
+          0.299 * pixels[index]! + 0.587 * pixels[index + 1]! + 0.114 * pixels[index + 2]!,
+        );
+        pixels[index] = luma;
+        pixels[index + 1] = luma;
+        pixels[index + 2] = luma;
+      }
+      context.putImageData(image, 0, 0);
+
+      const jpeg = await canvasToJpegBytes(canvas, 0.8);
+      canvas.width = 0;
+      canvas.height = 0;
+      page.cleanup();
+
+      const embedded = await output.embedJpg(jpeg);
+      const outputPage = output.addPage([baseViewport.width, baseViewport.height]);
+      outputPage.drawImage(embedded, {
+        x: 0,
+        y: 0,
+        width: baseViewport.width,
+        height: baseViewport.height,
+      });
+      onProgress?.(pageNumber, total);
+      await yieldToBrowser();
+    }
+  } finally {
+    await document.loadingTask.destroy();
+  }
+
+  output.setTitle(`${safeBaseName(input.name)} — grayscale`);
+  output.setAuthor('PDFNest');
+  output.setCreator('PDFNest — private PDF tools');
+  output.setProducer('PDFNest (pdf.js + pdf-lib)');
+  output.setModificationDate(new Date());
+  return output.save({ useObjectStreams: true });
+}

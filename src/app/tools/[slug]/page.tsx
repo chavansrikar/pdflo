@@ -5,6 +5,8 @@ import { InterleaveTool } from '@/components/tools/InterleaveTool';
 import { RemoveBlankPagesTool } from '@/components/tools/RemoveBlankPagesTool';
 import { ReverseTool } from '@/components/tools/ReverseTool';
 import { FillFormsTool } from '@/components/tools/FillFormsTool';
+import { GrayscaleTool } from '@/components/tools/GrayscaleTool';
+import { PageLabelsTool } from '@/components/tools/PageLabelsTool';
 import { SearchablePdfTool } from '@/components/tools/SearchablePdfTool';
 import { CompressTool } from '@/components/tools/CompressTool';
 import { CropTool } from '@/components/tools/CropTool';
@@ -59,6 +61,8 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'resize-pdf': PageSizeTool,
   'reverse-pdf-pages': ReverseTool,
   'fill-pdf-forms': FillFormsTool,
+  'grayscale-pdf': GrayscaleTool,
+  'add-page-labels': PageLabelsTool,
   'make-pdf-searchable': SearchablePdfTool,
   'remove-blank-pages': RemoveBlankPagesTool,
   'interleave-pdf-pages': InterleaveTool,

@@ -26,6 +26,7 @@ Documentation for the product, organized into three sections: **Features** (what
 | More tools, advanced logic, and Guides section | `feature/more-tools-guides` | [more-tools-and-guides.md](features/more-tools-and-guides.md) |
 | Professional UX pass and large-file pacing | `feature/professional-ux-scale` | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | Form filling and searchable scans | `feature/advanced-tools` | [advanced-fill-and-ocr.md](features/advanced-fill-and-ocr.md) |
+| Grayscale and page labels | `feature/more-tool-batch` | [more-tool-batch.md](features/more-tool-batch.md) |
 
 ## Maintenance
 

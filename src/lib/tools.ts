@@ -1206,6 +1206,59 @@ export const TOOLS: Tool[] = [
     related: ['pdf-to-text', 'pdf-to-word', 'clean-pdf'],
   },
 
+  {
+    slug: 'grayscale-pdf',
+    amount: 0,
+    name: 'Grayscale PDF',
+    h1: 'Convert a PDF to grayscale',
+    metaTitle: 'Convert PDF to Grayscale Online — Free & Private',
+    metaDescription:
+      'Turn a colour scan or photo-heavy PDF into a grayscale document in your browser. No upload, no account, no watermark.',
+    blurb: 'Turn colour pages into clean grayscale, one page at a time.',
+    intro:
+      'Useful for printing, archives, and documents where colour adds noise. Each page is rebuilt as a grayscale JPEG.',
+    category: 'optimize',
+    icon: 'compress',
+    keywords: ['grayscale pdf', 'black and white pdf', 'convert pdf to grayscale', 'private pdf tool'],
+    steps: [
+      { title: 'Add a PDF', body: 'Drop a colour scan or image-heavy document. It stays on your device.' },
+      { title: 'Convert', body: 'Every page is rendered and converted to grayscale locally.' },
+      { title: 'Download', body: 'Save the grayscale copy. Your original is untouched.' },
+    ],
+    faqs: [
+      { q: 'Does grayscale keep text selectable?', a: 'No. Pages are rebuilt as images, so text becomes pixels. Keep the original if you need to search or copy words.' },
+      { q: 'Will it reduce file size?', a: 'Often, but not always. Very detailed pages can stay large after JPEG encoding.' },
+      { q: 'Is the PDF uploaded?', a: 'No. Rendering and encoding run inside this browser tab.' },
+    ],
+    related: ['compress-pdf', 'pdf-to-jpg', 'clean-pdf'],
+  },
+  {
+    slug: 'add-page-labels',
+    amount: 0,
+    name: 'Add page labels',
+    h1: 'Add roman numerals and custom page numbers',
+    metaTitle: 'Add PDF Page Labels Online — Free & Private',
+    metaDescription:
+      'Label front matter i, ii, iii and start main numbering wherever you want. Page labels run locally in your browser.',
+    blurb: 'Show i, ii, iii for front matter, then start numbering at any page.',
+    intro:
+      'Page labels are what PDF viewers show in the page navigator. This changes those numbers without touching the content on the page.',
+    category: 'edit',
+    icon: 'page-numbers',
+    keywords: ['pdf page labels', 'roman numeral pdf pages', 'custom page numbering', 'private pdf tool'],
+    steps: [
+      { title: 'Add a PDF', body: 'Drop the document whose page navigator you want to fix.' },
+      { title: 'Set the ranges', body: 'Choose how many front pages use roman numerals and where main numbering starts.' },
+      { title: 'Download', body: 'The labelled copy is saved locally. Page content is unchanged.' },
+    ],
+    faqs: [
+      { q: 'Is this the same as printed page numbers?', a: 'No. Page labels only change what a PDF viewer shows in its navigator. Use Page Numbers to print numbers on the page.' },
+      { q: 'Can I add a prefix?', a: 'Yes, for example A- or Fig. before each number.' },
+      { q: 'Is anything uploaded?', a: 'No. The label dictionary is written into a new PDF inside this tab.' },
+    ],
+    related: ['add-page-numbers-to-pdf', 'organize-pdf', 'add-header-footer-to-pdf'],
+  },
+
 ];
 
 /** Order used on the home page and the top of the tools directory. */
