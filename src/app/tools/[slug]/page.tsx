@@ -8,6 +8,7 @@ import { FillFormsTool } from '@/components/tools/FillFormsTool';
 import { GrayscaleTool } from '@/components/tools/GrayscaleTool';
 import { PageLabelsTool } from '@/components/tools/PageLabelsTool';
 import { SearchablePdfTool } from '@/components/tools/SearchablePdfTool';
+import { CompareTool } from '@/components/tools/CompareTool';
 import { CompressTool } from '@/components/tools/CompressTool';
 import { CropTool } from '@/components/tools/CropTool';
 import { DocxToPdfTool } from '@/components/tools/DocxToPdfTool';
@@ -53,6 +54,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'sign-pdf': SignTool,
   'add-header-footer-to-pdf': HeaderFooterTool,
   'clean-pdf': SanitizeTool,
+  'compare-pdfs': CompareTool,
   'pdf-to-text': PdfToTextTool,
   'pdf-to-word': PdfToWordTool,
   'docx-to-pdf': DocxToPdfTool,

@@ -1258,6 +1258,56 @@ export const TOOLS: Tool[] = [
     ],
     related: ['add-page-numbers-to-pdf', 'organize-pdf', 'add-header-footer-to-pdf'],
   },
+  {
+    slug: 'compare-pdfs',
+    amount: 0,
+    name: 'Compare PDFs',
+    h1: 'Compare two PDFs line by line',
+    metaTitle: 'Compare PDFs Online — Free Text Diff, No Upload',
+    metaDescription:
+      'Find what changed between two PDFs with a line-by-line text diff. Page markers keep results readable, and both files stay in your browser. Free and private.',
+    blurb: 'See what changed between two PDFs, line by line — right in your browser.',
+    intro:
+      'Load an original and a revised PDF and get a plain-text diff with page markers. Additions are marked with +, removals with -, and both files stay on your device.',
+    category: 'edit',
+    icon: 'clean-pdf',
+    keywords: [
+      'compare pdf',
+      'diff pdf',
+      'compare two pdfs',
+      'pdf text diff',
+      'private pdf comparison',
+    ],
+    steps: [
+      {
+        title: 'Add two PDFs',
+        body: 'Drop the original into the first slot and the revised file into the second. Each card can be edited or replaced before you run.',
+      },
+      {
+        title: 'Compare the text layers',
+        body: 'PDFNest extracts the selectable text from both files with page markers and builds a LCS-based line diff. Nothing is uploaded.',
+      },
+      {
+        title: 'View or download the diff',
+        body: 'Open comparison.txt in the result viewer to copy the text, or download it to keep a record of every added and removed line.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does this compare the pages visually?',
+        a: 'No. It compares the PDF text layer line by line. Images, fonts, layout, and other visual changes are not detected. Use PDF to JPG to inspect pages side by side when appearance matters.',
+      },
+      {
+        q: 'Why does my scan show no differences?',
+        a: 'A scan has no text layer. Run OCR first with Make PDF searchable, then compare the searchable copies. PDFNest does not upload documents to an OCR service.',
+      },
+      {
+        q: 'Are my PDFs uploaded for comparison?',
+        a: 'No. Text extraction and the diff both run inside your browser tab. There is no upload endpoint and no account.',
+      },
+    ],
+    related: ['pdf-to-text', 'make-pdf-searchable', 'pdf-to-word'],
+  },
 
 ];
 
