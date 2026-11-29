@@ -14,6 +14,8 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'interleave-pdf-pages',
   'fill-pdf-forms',
   'make-pdf-searchable',
+  'grayscale-pdf',
+  'add-page-labels',
 ]);
 
 export const TOOL_GRID =
@@ -36,6 +38,8 @@ const ALIASES: Record<string, string> = {
   'pdf-to-jpg': 'PDF to images',
   'fill-pdf-forms': 'Complete a form',
   'make-pdf-searchable': 'OCR a scan',
+  'grayscale-pdf': 'Black and white PDF',
+  'add-page-labels': 'Roman numeral pages',
 };
 
 export function ToolCard({ slug }: { slug: string }) {
