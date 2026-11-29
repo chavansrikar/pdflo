@@ -176,6 +176,7 @@ export function FileCard({
               type="button"
               onClick={onEdit}
               disabled={disabled}
+              aria-label={`Edit ${item.name}`}
               className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-mint-700 transition-colors hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:opacity-40"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1323,6 +1323,42 @@ export const POPULAR_SLUGS = [
   'organize-pdf',
 ] as const;
 
+export const NEW_TOOL_SLUGS = new Set<string>([
+  'docx-to-pdf',
+  'n-up-pdf',
+  'resize-pdf',
+  'edit-pdf-metadata',
+  'reverse-pdf-pages',
+  'remove-blank-pages',
+  'interleave-pdf-pages',
+  'fill-pdf-forms',
+  'make-pdf-searchable',
+  'grayscale-pdf',
+  'add-page-labels',
+  'compare-pdfs',
+]);
+
+export const TOOL_ALIASES: Record<string, string> = {
+  'merge-pdf': 'Combine PDF files',
+  'split-pdf': 'Break a PDF apart',
+  'compress-pdf': 'Make a PDF smaller',
+  'extract-pdf-pages': 'Pull out selected pages',
+  'delete-pdf-pages': 'Remove pages',
+  'clean-pdf': 'Strip hidden data',
+  'n-up-pdf': 'Pages per sheet',
+  'resize-pdf': 'Change page size',
+  'pdf-to-text': 'Extract text',
+  'pdf-to-word': 'PDF to Word',
+  'docx-to-pdf': 'Word to PDF',
+  'jpg-to-pdf': 'Images to PDF',
+  'pdf-to-jpg': 'PDF to images',
+  'fill-pdf-forms': 'Complete a form',
+  'make-pdf-searchable': 'OCR a scan',
+  'grayscale-pdf': 'Black and white PDF',
+  'add-page-labels': 'Roman numeral pages',
+  'compare-pdfs': 'Find text changes',
+};
+
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(TOOLS.map((tool) => [tool.slug, tool]));
 
 export const POPULAR_TOOLS: Tool[] = POPULAR_SLUGS.map((slug) => TOOL_MAP[slug]).filter(

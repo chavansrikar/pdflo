@@ -40,7 +40,7 @@ device, a copy exists somewhere else, and "free" usually means "a few tasks per 
 
 - **Local-only:** all processing happens in the tab with `pdf-lib` and `pdf.js`. There is no upload
   endpoint, no document database, and no file storage.
-- **Free forever:** all 28 tools are free, unlimited, and ad-free. No Pro tier, day passes, credit
+- **Free forever:** all 29 tools are free, unlimited, and ad-free. No Pro tier, day passes, credit
   packs, checkout, license keys, or activation.
 - **No account:** nothing to sign up for, nothing to log in to, no device binding.
 - **No watermarks or limits:** output files are complete, with no page caps or daily counters.

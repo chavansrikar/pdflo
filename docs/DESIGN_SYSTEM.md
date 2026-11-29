@@ -35,7 +35,7 @@ visual hierarchy and ergonomics of modern file tools while keeping the studio's 
 Rules:
 - Small text on cream uses `ink-soft` or `ink-muted` (never mint below 600).
 - Decorative blobs use mint, not amber, so the palette stays calm.
-- The **New!** badge uses mint, not a unrelated blue, so it reads as part of the system.
+- The **New!** badge uses mint, not an unrelated blue, so it reads as part of the system.
 
 ## 3. Typography and spacing
 
@@ -97,6 +97,6 @@ function in `src/lib/pdf/` so it remains unit-testable.
 
 ## 7. Verification record
 
-This pass includes: typecheck, 103 tests including the new registry tests, production build,
+This pass includes: typecheck, 125 tests including the new registry tests, production build,
 and browser checks at 390px and 1440px for the homepage, tools, guides, result view, and editor.
 Colour changes were limited to harmonising mint/sky/amber accents; no semantics were removed.

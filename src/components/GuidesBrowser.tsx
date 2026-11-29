@@ -50,7 +50,20 @@ export function GuidesBrowser() {
 
   return (
     <Card className="p-4 sm:p-6" data-has-result={undefined}>
-      <div className="flex flex-wrap gap-1 border-b border-line px-1 pt-1">
+      <div
+        className="flex flex-wrap gap-1 border-b border-line px-1 pt-1"
+        role="tablist"
+        aria-label="Guide sections"
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const tabs: Tab[] = ['tools', 'advanced', 'privacy'];
+          const index = tabs.indexOf(tab);
+          const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
+          setTab(next);
+          document.getElementById(`guide-tab-${next}`)?.focus();
+        }}
+      >
         {(
           [
             { id: 'tools' as const, label: 'How to use' },
@@ -62,7 +75,11 @@ export function GuidesBrowser() {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            aria-pressed={tab === item.id}
+            role="tab"
+            id={`guide-tab-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`guide-panel-${item.id}`}
+            tabIndex={tab === item.id ? 0 : -1}
             className={`min-h-[44px] rounded-t-lg border-b-2 px-3 text-xs font-semibold transition-colors sm:text-sm ${
               tab === item.id
                 ? 'border-mint-600 text-mint-800'
@@ -75,7 +92,7 @@ export function GuidesBrowser() {
       </div>
 
       {tab === 'tools' ? (
-        <div className="pt-5">
+        <div id="guide-panel-tools" role="tabpanel" aria-labelledby="guide-tab-tools" className="pt-5">
           <div className="flex flex-wrap gap-2">
             {TOOLS_BY_CATEGORY.map((group) => (
               <button
@@ -153,7 +170,7 @@ export function GuidesBrowser() {
       ) : null}
 
       {tab === 'advanced' ? (
-        <div className="grid gap-3 pt-5 md:grid-cols-2">
+        <div id="guide-panel-advanced" role="tabpanel" aria-labelledby="guide-tab-advanced" className="grid gap-3 pt-5 md:grid-cols-2">
           {ADVANCED.map((item) => (
             <div key={item.title} className="rounded-xl border border-line bg-white p-4">
               <p className="text-sm font-semibold text-ink">{item.title}</p>
@@ -175,7 +192,7 @@ export function GuidesBrowser() {
       ) : null}
 
       {tab === 'privacy' ? (
-        <div className="space-y-4 pt-5">
+        <div id="guide-panel-privacy" role="tabpanel" aria-labelledby="guide-tab-privacy" className="space-y-4 pt-5">
           <div className="rounded-xl border border-mint-200 bg-mint-50/70 p-5">
             <h2 className="text-sm font-semibold text-ink">One rule: no upload endpoint</h2>
             <p className="mt-2 text-xs leading-relaxed text-ink-muted">

@@ -1,16 +1,25 @@
-# sheaf - PDF Nest
+# PDFNest
 
 **Free PDF tools that never upload your files.**
 
 **Live:** <https://sheaf.aimldashers.design/> · **Code:** <https://github.com/chavansrikar/sheaf>
 
-sheaf - PDF Nest is a browser-based PDF, image, and Word toolkit with **28 tools**. Every document is
+PDFNest is a browser-based PDF, image, and Word toolkit with **29 tools**. Every document is
 processed inside the tab with [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/).
 There is no upload endpoint, no document storage, and no account.
 
 **Every tool is 100% free forever** — unlimited, ad-free, and without watermarks. There are no paid
 tiers, subscriptions, passes, checkout pages, license keys, activation, task limits, or upgrade prompts.
 The only server-side work is serving static pages and metadata; your browser does the PDF work.
+
+| Reverse PDF pages | Flip the page order without re-rendering. |
+| Remove blank pages | Detect near-white pages locally and remove the ones you choose. |
+| Interleave PDF pages | Alternate pages from two PDFs, A1 B1 A2 B2. |
+| Fill PDF forms | Fill AcroForm fields locally and optionally flatten the answers. |
+| Make PDF searchable | Add an invisible OCR text layer over a scan. |
+| Grayscale PDF | Rebuild pages as grayscale JPEGs for print and archives. |
+| Add page labels | Show roman numerals for front matter, then any starting number. |
+| Compare PDFs | Line-by-line text diff between two PDFs, downloaded as `comparison.txt`. |
 
 ## Tools
 
@@ -137,7 +146,7 @@ project target so the wildcard does not shadow it.
 - PDF to images is raster output by definition. 150 DPI is the default; 300 DPI is sharp but heavy.
 - HEIC is rejected because browsers cannot decode it reliably; export from Photos as JPG first.
 - PDF to Word is text-first. Complex layout, tables, and scanned pages will not convert faithfully.
-- No OCR, form filling, digital signatures, or redaction yet.
+- Redaction and certified e-sign are deliberately deferred; see docs/features/compare-pdf.md and docs/features/advanced-fill-and-ocr.md for what is supported.
 
 ## Tests
 

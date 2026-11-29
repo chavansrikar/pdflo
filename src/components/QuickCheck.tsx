@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type DragEvent } from 'react';
+import type { PDFName } from 'pdf-lib';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -12,7 +13,6 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { PDFDocument, PDFName } from 'pdf-lib';
 import { formatBytes } from '@/lib/format';
 
 type CheckResult = {
@@ -63,6 +63,7 @@ export function QuickCheck() {
     setResult(null);
 
     try {
+      const { PDFDocument, PDFName } = await import('pdf-lib');
       const bytes = new Uint8Array(await file.arrayBuffer());
       const doc = await PDFDocument.load(bytes, { updateMetadata: false });
       const pages = doc.getPages();
