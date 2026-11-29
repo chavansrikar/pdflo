@@ -1151,6 +1151,61 @@ export const TOOLS: Tool[] = [
     related: ['merge-pdf', 'organize-pdf', 'reverse-pdf-pages'],
   },
 
+  {
+    slug: 'fill-pdf-forms',
+    amount: 0,
+    name: 'Fill PDF forms',
+    h1: 'Fill a PDF form in your browser',
+    metaTitle: 'Fill PDF Forms Online — Free & Private',
+    metaDescription:
+      'Fill AcroForm fields in a PDF locally and download a filled or flattened copy. No upload, no account, no watermark.',
+    blurb: 'Type into a fillable PDF and save a finished copy — or flatten the answers.',
+    intro:
+      'We read the form fields in your browser, let you fill them, and rebuild the PDF locally. The original file is never changed.',
+    category: 'edit',
+    icon: 'page-numbers',
+    keywords: ['fill pdf form online', 'edit acroform', 'fillable pdf form', 'flatten pdf form', 'private pdf tool'],
+    steps: [
+      { title: 'Add a fillable PDF', body: 'Drop a PDF with AcroForm fields. We list the fields we can fill.' },
+      { title: 'Fill the fields', body: 'Enter text, tick checkboxes, or choose options. Decide whether to flatten the answers.' },
+      { title: 'Download', body: 'A new PDF is saved to your device. Your original stays untouched.' },
+    ],
+    faqs: [
+      { q: 'What kinds of fields can I fill?', a: 'Text boxes, checkboxes, dropdowns, and radio groups in standard AcroForm PDFs.' },
+      { q: 'What is flattening?', a: 'Flattening draws the answers into the page so they cannot be edited again. Turn it off if the recipient needs editable fields.' },
+      { q: 'Why are no fields listed?', a: 'Scanned forms and XFA forms do not expose editable fields to browser libraries. You can still use the Edit action on the file card.' },
+      { q: 'Is the PDF uploaded?', a: 'No. Form reading and filling run inside this tab.' },
+    ],
+    related: ['sign-pdf', 'add-header-footer-to-pdf', 'clean-pdf'],
+  },
+  {
+    slug: 'make-pdf-searchable',
+    amount: 0,
+    name: 'Make PDF searchable',
+    h1: 'Add a searchable text layer to a scan',
+    metaTitle: 'Make a Scanned PDF Searchable — Free & Private',
+    metaDescription:
+      'Run OCR on every page and add an invisible text layer so scanned PDFs become searchable and copyable — locally, with no upload.',
+    blurb: 'Turn a scan into a searchable PDF without changing how it looks.',
+    intro:
+      'Each page is recognised locally with tesseract.js. The recognised words are added as invisible text on top of the original image.',
+    category: 'convert',
+    icon: 'pdf-to-text',
+    keywords: ['make pdf searchable', 'ocr pdf free', 'searchable scanned pdf', 'invisible text layer', 'private ocr'],
+    steps: [
+      { title: 'Add a scanned PDF', body: 'Drop a scan or image-only PDF. The pages stay on your device.' },
+      { title: 'Recognise every page', body: 'Local OCR reads each page and an invisible text layer is added over the original.' },
+      { title: 'Download', body: 'Search and copy words in the new PDF. The picture on the page is unchanged.' },
+    ],
+    faqs: [
+      { q: 'Does this change the look of my scan?', a: 'No. The original page image stays exactly as it is; only invisible text is added.' },
+      { q: 'Which languages work?', a: 'The bundled English model is included. Latin text works best; other scripts are not supported yet.' },
+      { q: 'Is OCR free?', a: 'Yes. The worker, core, and English model are served locally, so there is no per-page fee or upload.' },
+      { q: 'Can I edit the recognised text?', a: 'Open the result card and choose Edit to change visible lines, or use PDF to Text for a plain-text copy.' },
+    ],
+    related: ['pdf-to-text', 'pdf-to-word', 'clean-pdf'],
+  },
+
 ];
 
 /** Order used on the home page and the top of the tools directory. */
