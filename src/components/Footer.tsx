@@ -134,7 +134,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} PDFNest. PDF tools that stay on your device.</p>
+          <p>© {year} {site.legalName}. PDF tools that stay on your device.</p>
           <p>
             Questions?{' '}
             <a href={`mailto:${site.contactEmail}`} className="underline decoration-line underline-offset-4 hover:text-ink">

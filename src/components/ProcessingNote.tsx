@@ -29,8 +29,8 @@ export function ProcessingNote({ compact = false }: { compact?: boolean }) {
               compact ? 'text-[10px]' : 'text-xs',
             )}
           >
-            Faster processing, conversion, and export from your own storage. We only provide the
-            logic and libraries — your files are never uploaded or stored by us.
+            Faster processing, conversion, and export in your browser. We only provide the logic and
+            libraries — your files are never uploaded or stored by us.
           </p>
         </div>
       </div>

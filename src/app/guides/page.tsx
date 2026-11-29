@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { GuidesBrowser } from '@/components/GuidesBrowser';
 import { site } from '@/lib/site';
+import { guidesJsonLd } from '@/lib/structured-data';
+import { TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {
   title: 'Guides & advanced methods',
@@ -8,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/guides' },
   openGraph: {
     type: 'website',
-    title: 'Guides & advanced methods · sheaf - PDF Nest',
+    title: 'Guides & advanced methods · PDFNest',
     description: 'Learn how to use every tool and how its local processing works.',
     url: '/guides',
     siteName: site.name,
@@ -34,6 +37,29 @@ export default function GuidesPage() {
       <div id="guides-browser" className="mx-auto mt-7 max-w-4xl scroll-mt-24">
         <GuidesBrowser />
       </div>
+
+      <div className="mx-auto mt-8 max-w-4xl border-t border-line pt-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+          Every tool guide
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {TOOLS.map((tool) => (
+            <li key={tool.slug}>
+              <Link
+                href={`/tools/${tool.slug}`}
+                className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-white px-3 text-xs text-ink-soft hover:border-mint-300 hover:text-mint-700"
+              >
+                {tool.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(guidesJsonLd()) }}
+      />
     </div>
   );
 }

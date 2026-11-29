@@ -3,11 +3,13 @@ import { site } from '@/lib/site';
 import { TOOLS } from '@/lib/tools';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  // Stable content date so rebuilds do not rewrite every <lastmod>.
+  const lastModified = new Date('2026-11-29T00:00:00.000Z');
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: site.url, lastModified, changeFrequency: 'weekly', priority: 1 },
     { url: `${site.url}/tools`, lastModified, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${site.url}/guides`, lastModified, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${site.url}/pricing`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${site.url}/privacy`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/terms`, lastModified, changeFrequency: 'yearly', priority: 0.3 },

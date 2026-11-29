@@ -28,7 +28,7 @@ describe('buildProofDocument', () => {
     const { json, doc } = parse();
 
     expect(json).toContain('\n  "product"');
-    expect(doc.product).toBe('sheaf - PDF Nest');
+    expect(doc.product).toBe('PDFNest');
     expect(doc.claim).toBe('files processed in browser');
     expect(doc.tool).toBe('merge');
     expect(doc.generatedAt).toBe('2026-11-29T12:00:00.000Z');

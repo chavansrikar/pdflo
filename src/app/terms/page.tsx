@@ -5,7 +5,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Terms of service',
   description:
-    'The terms for using sheaf - PDF Nest: a free, private, browser-based PDF toolkit with no accounts, payments, or uploads.',
+    'The terms for using PDFNest: a free, private, browser-based PDF toolkit with no accounts, payments, or uploads.',
   alternates: { canonical: '/terms' },
 };
 
@@ -23,7 +23,7 @@ export default function TermsPage() {
         <div className="prose-legal mt-10">
           <h2>1. Agreement</h2>
           <p>
-            These terms govern your use of sheaf - PDF Nest, a free browser-based PDF toolkit available at{' '}
+            These terms govern your use of PDFNest, a free browser-based PDF toolkit available at{' '}
             <a href={site.url}>{site.url.replace(/^https?:\/\//, '')}</a>. By using the site, you agree to
             these terms. If you do not agree, do not use the service.
           </p>
@@ -64,7 +64,7 @@ export default function TermsPage() {
 
           <h2>5. Limitation of liability</h2>
           <p>
-            To the extent permitted by law, sheaf - PDF Nest and its operators are not liable for
+            To the extent permitted by law, PDFNest and its operators are not liable for
             indirect, incidental, or consequential damages arising from use of the site. Because the
             service is free and your files never leave your device, there is no document data for us to
             lose, leak, or misuse.

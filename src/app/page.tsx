@@ -100,11 +100,11 @@ const COMPARISON = [
 ];
 
 const TRUST_POINTS = [
-  { icon: Lock, label: '0 bytes uploaded' },
+  { icon: Lock, label: 'No uploads' },
   { icon: WifiOff, label: 'Works in this tab' },
   { icon: Fingerprint, label: 'No account, no profile' },
   { icon: Check, label: 'Free forever' },
-  { icon: Gauge, label: 'Large-file paced' },
+  { icon: Gauge, label: 'Page-by-page' },
 ];
 
 export default function HomePage() {
@@ -160,7 +160,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-content px-5 pb-7 pt-8 sm:pb-12 sm:pt-16">
           <div className="mx-auto max-w-3xl text-center">
             <p className="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700 sm:block">
-              sheaf - PDF Nest
+              PDFNest
             </p>
             <div className="mt-3 hidden flex-wrap items-center justify-center gap-2 sm:flex">
               <Badge tone="mint">
@@ -185,8 +185,8 @@ export default function HomePage() {
               </span>
             </p>
             <p className="mx-auto mt-3 hidden max-w-2xl text-xs leading-relaxed text-ink-muted sm:block">
-              Faster processing, conversion, and export from your own storage. We only provide the
-              logic and libraries — no uploads, no storage, no account.
+              Faster processing, conversion, and export in your browser. We only provide the logic
+              and libraries — no uploads, no storage, no account.
             </p>
 
             <div className="mt-5 hidden flex-col justify-center gap-2.5 sm:mt-6 sm:flex sm:flex-row sm:gap-3">

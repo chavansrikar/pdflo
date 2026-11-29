@@ -22,7 +22,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
+    default: 'PDFNest — Free PDF Converter, Compressor & Editor',
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -47,13 +47,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: site.name,
-    title: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
+    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
     description: site.description,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'sheaf - PDF Nest — Free PDF Converter, Compressor & Editor',
+    title: 'PDFNest — Free PDF Converter, Compressor & Editor',
     description: site.description,
   },
   robots: {

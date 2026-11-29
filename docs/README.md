@@ -27,6 +27,7 @@ Documentation for the product, organized into three sections: **Features** (what
 | Professional UX pass and large-file pacing | `feature/professional-ux-scale` | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | Form filling and searchable scans | `feature/advanced-tools` | [advanced-fill-and-ocr.md](features/advanced-fill-and-ocr.md) |
 | Grayscale and page labels | `feature/more-tool-batch` | [more-tool-batch.md](features/more-tool-batch.md) |
+| Subagent feedback cycle and brand/SEO fixes | `feature/feedback-cycle` | [feedback-cycle-2026-11.md](features/feedback-cycle-2026-11.md) |
 | Compare PDFs (local text diff) | `feature/compare-pdf` | [compare-pdf.md](features/compare-pdf.md) |
 | Downloadable local-processing proof with SHA-256 file hashes | `feature/local-proof` | [local-proof.md](features/local-proof.md) |
 
