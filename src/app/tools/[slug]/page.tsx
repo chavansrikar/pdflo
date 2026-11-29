@@ -4,6 +4,8 @@ import type { ComponentType } from 'react';
 import { InterleaveTool } from '@/components/tools/InterleaveTool';
 import { RemoveBlankPagesTool } from '@/components/tools/RemoveBlankPagesTool';
 import { ReverseTool } from '@/components/tools/ReverseTool';
+import { FillFormsTool } from '@/components/tools/FillFormsTool';
+import { SearchablePdfTool } from '@/components/tools/SearchablePdfTool';
 import { CompressTool } from '@/components/tools/CompressTool';
 import { CropTool } from '@/components/tools/CropTool';
 import { DocxToPdfTool } from '@/components/tools/DocxToPdfTool';
@@ -56,6 +58,8 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'edit-pdf-metadata': MetadataTool,
   'resize-pdf': PageSizeTool,
   'reverse-pdf-pages': ReverseTool,
+  'fill-pdf-forms': FillFormsTool,
+  'make-pdf-searchable': SearchablePdfTool,
   'remove-blank-pages': RemoveBlankPagesTool,
   'interleave-pdf-pages': InterleaveTool,
 };

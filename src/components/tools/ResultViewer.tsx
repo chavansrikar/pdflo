@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   FileText,
   Pencil,
@@ -59,6 +61,7 @@ export function ResultViewer({
   );
   const [text, setText] = useState<string | null>(null);
   const [textError, setTextError] = useState(false);
+  const [copied, setCopied] = useState(false);
   const file = files[index];
 
   const objectUrl = useMemo(() => {
@@ -73,6 +76,7 @@ export function ResultViewer({
   useEffect(() => {
     setText(null);
     setTextError(false);
+    setCopied(false);
     if (!file || !isText(file.mime, file.name)) return;
     let cancelled = false;
     void file.blob
@@ -217,6 +221,22 @@ export function ResultViewer({
             Preview runs in this tab. {pdf ? 'Nothing is uploaded.' : 'Nothing was uploaded.'}
           </p>
           <div className="flex items-center gap-2">
+            {textual && text ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void navigator.clipboard.writeText(text).then(() => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1500);
+                  });
+                }}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                {copied ? 'Copied' : 'Copy text'}
+              </Button>
+            ) : null}
             {pdf && onEditPdf ? (
               <Button type="button" variant="outline" size="sm" onClick={() => onEditPdf(file)}>
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
