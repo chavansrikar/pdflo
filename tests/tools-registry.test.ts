@@ -5,6 +5,8 @@ import {
   TOOL_MAP,
   TOOLS_BY_CATEGORY,
   getRelatedTools,
+  NEW_TOOL_SLUGS,
+  TOOL_ALIASES,
 } from '@/lib/tools';
 
 describe('tool registry', () => {
@@ -44,6 +46,18 @@ describe('tool registry', () => {
   it('resolves the related tools used on tool pages', () => {
     for (const tool of TOOLS) {
       expect(getRelatedTools(tool).length).toBe(tool.related.length);
+    }
+  });
+});
+
+
+describe('tool presentation metadata', () => {
+  it('keeps aliases and new flags resolvable', () => {
+    for (const slug of Object.keys(TOOL_ALIASES)) {
+      expect(TOOL_MAP[slug], `alias slug ${slug}`).toBeDefined();
+    }
+    for (const slug of NEW_TOOL_SLUGS) {
+      expect(TOOL_MAP[slug], `new slug ${slug}`).toBeDefined();
     }
   });
 });

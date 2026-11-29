@@ -1,73 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { ComponentType } from 'react';
-import { InterleaveTool } from '@/components/tools/InterleaveTool';
-import { RemoveBlankPagesTool } from '@/components/tools/RemoveBlankPagesTool';
-import { ReverseTool } from '@/components/tools/ReverseTool';
-import { FillFormsTool } from '@/components/tools/FillFormsTool';
-import { GrayscaleTool } from '@/components/tools/GrayscaleTool';
-import { PageLabelsTool } from '@/components/tools/PageLabelsTool';
-import { SearchablePdfTool } from '@/components/tools/SearchablePdfTool';
-import { CompareTool } from '@/components/tools/CompareTool';
-import { CompressTool } from '@/components/tools/CompressTool';
-import { CropTool } from '@/components/tools/CropTool';
-import { DocxToPdfTool } from '@/components/tools/DocxToPdfTool';
-import { HeaderFooterTool } from '@/components/tools/HeaderFooterTool';
-import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
-import { MergeTool } from '@/components/tools/MergeTool';
-import { MetadataTool } from '@/components/tools/MetadataTool';
-import { NUpTool } from '@/components/tools/NUpTool';
-import { OrganizeTool } from '@/components/tools/OrganizeTool';
-import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
-import { PageSizeTool } from '@/components/tools/PageSizeTool';
-import { DeletePagesTool, ExtractPagesTool } from '@/components/tools/PageSelectionTool';
-import { PdfToImagesTool } from '@/components/tools/PdfToImagesTool';
-import { PdfToTextTool } from '@/components/tools/PdfToTextTool';
-import { PdfToWordTool } from '@/components/tools/PdfToWordTool';
-import { RotateTool } from '@/components/tools/RotateTool';
-import { SanitizeTool } from '@/components/tools/SanitizeTool';
-import { SignTool } from '@/components/tools/SignTool';
-import { SplitTool } from '@/components/tools/SplitTool';
-import { ToolGuide } from '@/components/tools/ToolGuide';
-import { ToolShell } from '@/components/tools/ToolShell';
-import { WatermarkTool } from '@/components/tools/WatermarkTool';
 import { absoluteUrl, site } from '@/lib/site';
 import { getTool, TOOLS } from '@/lib/tools';
+import { ToolGuide } from '@/components/tools/ToolGuide';
+import { ToolRenderer } from '@/components/tools/ToolRenderer';
+import { ToolShell } from '@/components/tools/ToolShell';
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>;
-};
-
-const TOOL_COMPONENTS: Record<string, ComponentType> = {
-  'merge-pdf': MergeTool,
-  'split-pdf': SplitTool,
-  'organize-pdf': OrganizeTool,
-  'add-page-numbers-to-pdf': PageNumbersTool,
-  'watermark-pdf': WatermarkTool,
-  'jpg-to-pdf': ImagesToPdfTool,
-  'pdf-to-jpg': PdfToImagesTool,
-  'compress-pdf': CompressTool,
-  'rotate-pdf': RotateTool,
-  'extract-pdf-pages': ExtractPagesTool,
-  'delete-pdf-pages': DeletePagesTool,
-  'crop-pdf': CropTool,
-  'sign-pdf': SignTool,
-  'add-header-footer-to-pdf': HeaderFooterTool,
-  'clean-pdf': SanitizeTool,
-  'compare-pdfs': CompareTool,
-  'pdf-to-text': PdfToTextTool,
-  'pdf-to-word': PdfToWordTool,
-  'docx-to-pdf': DocxToPdfTool,
-  'n-up-pdf': NUpTool,
-  'edit-pdf-metadata': MetadataTool,
-  'resize-pdf': PageSizeTool,
-  'reverse-pdf-pages': ReverseTool,
-  'fill-pdf-forms': FillFormsTool,
-  'grayscale-pdf': GrayscaleTool,
-  'add-page-labels': PageLabelsTool,
-  'make-pdf-searchable': SearchablePdfTool,
-  'remove-blank-pages': RemoveBlankPagesTool,
-  'interleave-pdf-pages': InterleaveTool,
 };
 
 export const dynamicParams = false;
@@ -103,9 +43,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
 export default async function ToolPage({ params }: ToolPageProps) {
   const { slug } = await params;
   const tool = getTool(slug);
-  const Tool = TOOL_COMPONENTS[slug];
-
-  if (!tool || !Tool) notFound();
+  if (!tool) notFound();
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -165,7 +103,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <ToolShell tool={tool}>
-        <Tool />
+        <ToolRenderer slug={slug} />
       </ToolShell>
       <ToolGuide tool={tool} />
     </>

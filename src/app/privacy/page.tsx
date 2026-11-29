@@ -53,9 +53,13 @@ export default function PrivacyPage() {
 
           <h2>Analytics</h2>
           <p>
-            Optional, privacy-friendly analytics may be enabled to count aggregate page views and tool
-            usage. Event properties never include file names, document contents, or personal details.
-            No advertising or cross-site tracking scripts are loaded.
+            The code can emit four aggregate events when analytics is configured: <code>run_start</code>,
+            <code>run_success</code>, <code>run_error</code>, and <code>download</code>. Their only
+            properties are the tool slug, the action name, and the output type — never a file name, file
+            size, document content, hash, or personal detail. A <code>page_error</code> event carries only
+            a server digest. Analytics is disabled unless a site owner configures it, and it is skipped
+            when your browser sends a Do Not Track signal. No advertising or cross-site tracking scripts
+            are loaded.
           </p>
 
           <h2>Cookies</h2>

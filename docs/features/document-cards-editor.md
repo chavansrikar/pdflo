@@ -11,7 +11,7 @@ needs to return a `ToolResult` to get the full card-based workflow.
 
 - `src/components/tools/ToolShell.tsx` now renders an iLovePDF-style workspace: a light canvas for
   files/options and a right panel with the tool name, guidance, related tools, and the primary run
-  action. The same layout applies to all 28 tools and to future tools.
+  action. The same layout applies to all 29 tools and to future tools.
 - `src/components/tools/RunBar.tsx` portals its main button into that side panel on desktop and
   keeps an inline sticky version on phones. Tools do not need to know about the layout.
 - Merge cards support drag-and-drop ordering as well as the arrow buttons.

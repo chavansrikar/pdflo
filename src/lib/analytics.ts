@@ -12,6 +12,7 @@ type UmamiWindow = Window & {
  */
 export function track(event: string, properties?: AnalyticsProperties): void {
   if (typeof window === 'undefined') return;
+  if (window.navigator.doNotTrack === '1') return;
   try {
     (window as UmamiWindow).umami?.track(event, properties);
   } catch {

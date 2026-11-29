@@ -1,0 +1,11 @@
+export default function ToolLoading() {
+  return (
+    <div className="mx-auto max-w-content px-5 pb-16 pt-8">
+      <div className="mx-auto h-4 w-40 animate-pulse rounded bg-line" />
+      <div className="mx-auto mt-6 grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-line" />
+      <div className="mx-auto mt-4 h-9 w-2/3 animate-pulse rounded bg-line" />
+      <div className="mx-auto mt-4 h-4 w-1/2 animate-pulse rounded bg-line" />
+      <div className="mx-auto mt-6 h-80 w-full max-w-4xl animate-pulse rounded-2xl bg-line/60" />
+    </div>
+  );
+}

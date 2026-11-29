@@ -104,6 +104,7 @@ export function ResultPanel({
   const [hashes, setHashes] = useState<Record<string, string>>({});
   const [hashUnavailable, setHashUnavailable] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -113,6 +114,10 @@ export function ResultPanel({
       panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }, 80);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    headingRef.current?.focus();
   }, []);
 
   const generatedFiles = useMemo<DisplayFile[]>(() => {
@@ -289,7 +294,8 @@ export function ResultPanel({
       ref={panelRef}
       data-result-panel=""
       className="-mx-4 -my-4 min-h-[70vh] bg-[#f5f4fb] sm:-mx-6 sm:-my-6"
-      role="status"
+      role="region"
+      aria-labelledby="result-heading"
     >
       <div className="mx-auto max-w-4xl px-4 pb-28 pt-7 sm:px-6 sm:pb-14 sm:pt-14">
         <div className="flex justify-center">
@@ -299,11 +305,20 @@ export function ResultPanel({
           </Button>
         </div>
 
+        <p className="sr-only" role="status">
+          {heading}. {multiple ? `${files.length} files` : firstFile.name} ready to download.
+        </p>
+
         <div className="mt-4 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-mint-600 text-white shadow-sm">
             <Check className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h1
+            id="result-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-4xl outline-none"
+          >
             {heading}
           </h1>
           <p className="mt-2 text-sm text-ink-muted">

@@ -13,7 +13,7 @@ tool and then guess what to do next.
 
 ### Homepage
 
-- Centered, task-first hero with two primary actions: **Browse all 28 tools** and **Compress a PDF**.
+- Centered, task-first hero with two primary actions: **Browse all 29 tools** and **Compress a PDF**.
 - A **Most-used tools** grid sits above the fold, using the same cards as the directory.
 - Full toolkit is grouped by category, followed by Quick Check, why-local, how-it-works, free-forever,
   FAQ, community, and a final CTA.
@@ -72,7 +72,7 @@ tool and then guess what to do next.
 
 ## Free-forever guarantees preserved
 
-- All 28 tools remain, each with `amount: 0`.
+- All 29 tools remain, each with `amount: 0`.
 - No payments, Pro tier, passes, checkout, Gumroad, license activation, ads, limits, or upgrade
   prompts.
 - `/pricing` explains why everything is free; `/activate` says no key is needed.
@@ -92,6 +92,6 @@ tool and then guess what to do next.
 
 `src/components/HomeToolBrowser.tsx` gives phones a compact, thumb-friendly tool picker: a short
 heading, horizontally scrollable category pills (All, Organize, Optimize, Convert, Edit, Secure),
-and a single-column list of all 28 tools with 44px+ touch targets. The desktop hero and category
+and a single-column list of all 29 tools with 44px+ touch targets. The desktop hero and category
 grids are unchanged; this browser replaces the long mobile hero and popular-tools card so tools are
 visible in the first screen.

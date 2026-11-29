@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { track } from '@/lib/analytics';
 
 export default function ErrorPage({
   error,
@@ -16,6 +17,7 @@ export default function ErrorPage({
     // Keep the report free of file names or document data. The digest is a
     // server-side reference, safe to log.
     console.error('PDFNest page error', error.digest ?? 'no-digest');
+    track('page_error', { digest: error.digest ?? 'no-digest' });
   }, [error]);
 
   return (
