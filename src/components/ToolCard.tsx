@@ -16,6 +16,7 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'make-pdf-searchable',
   'grayscale-pdf',
   'add-page-labels',
+  'compare-pdfs',
 ]);
 
 export const TOOL_GRID =
@@ -40,6 +41,7 @@ const ALIASES: Record<string, string> = {
   'make-pdf-searchable': 'OCR a scan',
   'grayscale-pdf': 'Black and white PDF',
   'add-page-labels': 'Roman numeral pages',
+  'compare-pdfs': 'Find text changes',
 };
 
 export function ToolCard({ slug }: { slug: string }) {
