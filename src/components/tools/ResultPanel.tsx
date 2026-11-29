@@ -12,6 +12,7 @@ import {
   Eye,
   FileArchive,
   RotateCcw,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui';
 import { ProcessingNote } from '@/components/ProcessingNote';
@@ -22,6 +23,7 @@ import { ResultViewer } from '@/components/tools/ResultViewer';
 import { track } from '@/lib/analytics';
 import { formatBytes } from '@/lib/format';
 import { bytesToBlob, downloadBlob, makeZip } from '@/lib/pdf/download';
+import { buildProofDocument, bytesToHex, HASH_UNAVAILABLE } from '@/lib/proof';
 import { getRelatedTools, TOOL_MAP } from '@/lib/tools';
 import type { ToolResult } from '@/types/pdf';
 
@@ -99,6 +101,8 @@ export function ResultPanel({
   const [savedFiles, setSavedFiles] = useState<Record<string, DisplayFile>>({});
   const [editing, setEditing] = useState<EditingFile | null>(null);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [hashes, setHashes] = useState<Record<string, string>>({});
+  const [hashUnavailable, setHashUnavailable] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -152,6 +156,39 @@ export function ResultPanel({
     };
   }, [files]);
 
+  // Hash the actual output bytes so the proof describes what will be saved,
+  // including edits made in the PDF editor. Web Crypto is optional; browsers
+  // without it still get a readable proof instead of a broken download.
+  useEffect(() => {
+    let cancelled = false;
+    setHashes({});
+    setHashUnavailable(false);
+    const subtle = typeof crypto !== 'undefined' ? crypto.subtle : undefined;
+    if (!subtle || typeof subtle.digest !== 'function') {
+      setHashUnavailable(files.length > 0);
+      return;
+    }
+    void (async () => {
+      const entries = await Promise.all(
+        files.map(async (file): Promise<[string, string]> => {
+          try {
+            const bytes = file.data ?? new Uint8Array(await file.blob.arrayBuffer());
+            const digest = await subtle.digest('SHA-256', new Uint8Array(bytes));
+            return [file.id, bytesToHex(new Uint8Array(digest))];
+          } catch {
+            return [file.id, HASH_UNAVAILABLE];
+          }
+        }),
+      );
+      if (cancelled) return;
+      setHashes(Object.fromEntries(entries));
+      setHashUnavailable(entries.some(([, hash]) => hash === HASH_UNAVAILABLE));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [files]);
+
   const firstFile = files[0];
   const multiple = files.length > 1;
   const preferZip = multiple && result.outputMode === 'zip';
@@ -193,6 +230,24 @@ export function ResultPanel({
       return;
     }
     if (firstFile) downloadOne(firstFile);
+  }
+
+  function downloadProof() {
+    const proof = buildProofDocument({
+      tool,
+      generatedAt: new Date().toISOString(),
+      uploads: 0,
+      files: files.map((file) => ({
+        name: file.name,
+        size: file.size,
+        sha256: hashes[file.id] ?? HASH_UNAVAILABLE,
+      })),
+      notes: hashUnavailable
+        ? ['SHA-256 hashing was unavailable in this browser, so hashes could not be computed.']
+        : undefined,
+    });
+    downloadBlob(new Blob([proof], { type: 'application/json' }), 'local-proof.json');
+    track('download', { tool, output: 'proof' });
   }
 
   function openEditor(file: DisplayFile, tab: PdfEditorTab) {
@@ -289,8 +344,21 @@ export function ResultPanel({
           >
             <RotateCcw className="h-5 w-5" aria-hidden="true" />
           </IconButton>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={downloadProof}
+            className="text-ink-muted hover:text-ink"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Download proof
+          </Button>
         </div>
         {zipError ? <p className="mt-2 text-center text-xs text-rose-600">{zipError}</p> : null}
+        <p className="mt-2 text-center text-[11px] text-ink-muted">
+          No file request in DevTools → Network. No counters, no quotas, no account.
+        </p>
 
         <div className="mt-7 sm:mt-9">
           {multiple ? (
@@ -401,6 +469,18 @@ export function ResultPanel({
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
             View
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={downloadProof}
+            aria-label="Download proof"
+            title="Download proof"
+            className="shrink-0 gap-1 px-2 text-[11px] text-ink-muted"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Proof
           </Button>
         </div>
       </div>

@@ -28,6 +28,7 @@ Documentation for the product, organized into three sections: **Features** (what
 | Form filling and searchable scans | `feature/advanced-tools` | [advanced-fill-and-ocr.md](features/advanced-fill-and-ocr.md) |
 | Grayscale and page labels | `feature/more-tool-batch` | [more-tool-batch.md](features/more-tool-batch.md) |
 | Compare PDFs (local text diff) | `feature/compare-pdf` | [compare-pdf.md](features/compare-pdf.md) |
+| Downloadable local-processing proof with SHA-256 file hashes | `feature/local-proof` | [local-proof.md](features/local-proof.md) |
 
 ## Maintenance
 
