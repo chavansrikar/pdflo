@@ -39,7 +39,7 @@ export function Header() {
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-          aria-label="sheaf - PDF Nest home"
+          aria-label="PDFNest home"
         >
           <Logo />
         </Link>
@@ -69,7 +69,7 @@ export function Header() {
           <Link
             href="/pricing"
             className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-            aria-label="Learn why sheaf - PDF Nest is 100% free"
+            aria-label="Learn why PDFNest is 100% free"
           >
             <Badge tone="mint" className="px-3 py-1">
               100% Free

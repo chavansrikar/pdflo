@@ -7,7 +7,7 @@ import { TOOLS } from '@/lib/tools';
 export const metadata: Metadata = {
   title: 'Always free, for everyone',
   description:
-    'sheaf - PDF Nest is 100% free forever. Every PDF, image, and Word tool is unlimited, ad-free, and private — no account, no uploads, no data collection.',
+    'PDFNest is 100% free forever. Every PDF, image, and Word tool is unlimited, ad-free, and private — no account, no uploads, no data collection.',
   alternates: { canonical: '/pricing' },
 };
 

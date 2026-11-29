@@ -3,6 +3,7 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import { ToolsDirectory } from '@/components/ToolsDirectory';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
+import { toolsJsonLd } from '@/lib/structured-data';
 import { TOOLS } from '@/lib/tools';
 
 export const metadata: Metadata = {

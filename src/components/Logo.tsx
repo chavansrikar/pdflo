@@ -2,7 +2,7 @@ import { cx } from '@/lib/format';
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="sheaf PDF Nest">
+    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="PDFNest">
       <rect width="32" height="32" rx="9" fill="#178A60" />
       <path
         d="M10.5 7.5h7.2l4.8 4.8v10.2a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2Z"
@@ -24,9 +24,7 @@ export function Logo({ className, markClassName }: { className?: string; markCla
     <span className={cx('inline-flex items-center gap-2.5', className)}>
       <LogoMark className={cx('h-8 w-8 shrink-0', markClassName)} />
       <span className="font-display text-[23px] font-semibold leading-none tracking-tight text-ink">
-        <span className="text-mint-700">sheaf</span>
-        <span className="mx-1 text-ink-muted">-</span>
-        PDF Nest
+        <span className="text-mint-700">PDF</span>Nest
       </span>
     </span>
   );

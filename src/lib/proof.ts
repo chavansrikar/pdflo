@@ -47,7 +47,7 @@ export function buildProofDocument({
   notes,
 }: BuildProofDocumentInput): string {
   const document: Record<string, unknown> = {
-    product: 'sheaf - PDF Nest',
+    product: 'PDFNest',
     claim: 'files processed in browser',
     uploads,
     tool,

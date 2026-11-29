@@ -1,5 +1,6 @@
 export const site = {
-  name: 'sheaf - PDF Nest',
+  name: 'PDFNest',
+  legalName: 'sheaf - PDF Nest',
   tagline: 'Free PDF tools that never upload your files.',
   description:
     'Free online PDF tools to merge, split, compress, convert, sign, and edit PDFs, images, and Word files. Everything runs in your browser — no uploads, no account.',

@@ -271,13 +271,18 @@ export function ResultPanel({
 
   if (!files.length || !firstFile) return null;
 
+  const noGain = tool === 'compress' && Boolean(result.note?.includes('not smaller'));
   const heading =
-    title ?? SUCCESS_TITLES[tool] ?? (multiple ? 'Your files are ready!' : 'Your file is ready!');
+    title ??
+    (noGain ? 'No size gain — keep your original' : SUCCESS_TITLES[tool]) ??
+    (multiple ? 'Your files are ready!' : 'Your file is ready!');
   const primaryLabel = multiple
     ? preferZip
       ? 'Download all as ZIP'
       : `Download ${files.length} files`
-    : 'Download result';
+    : noGain
+      ? 'Download anyway'
+      : 'Download result';
 
   return (
     <div
@@ -357,7 +362,7 @@ export function ResultPanel({
         </div>
         {zipError ? <p className="mt-2 text-center text-xs text-rose-600">{zipError}</p> : null}
         <p className="mt-2 text-center text-[11px] text-ink-muted">
-          No file request in DevTools → Network. No counters, no quotas, no account.
+          Nothing was uploaded. No counters, no quotas, no account.
         </p>
 
         <div className="mt-7 sm:mt-9">

@@ -5,7 +5,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Privacy policy',
   description:
-    'PDF files never leave your device on sheaf - PDF Nest. No accounts, no uploads, no ads, no document data — just local processing in your browser.',
+    'PDF files never leave your device on PDFNest. No accounts, no uploads, no ads, no document data — just local processing in your browser.',
   alternates: { canonical: '/privacy' },
 };
 

@@ -6,7 +6,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'No key needed',
   description:
-    'sheaf - PDF Nest is completely free. There is no license key, activation, or account — open any tool and start working. Your files never leave your device.',
+    'PDFNest is completely free. There is no license key, activation, or account — open any tool and start working. Your files never leave your device.',
   alternates: { canonical: '/activate' },
 };
 
@@ -22,7 +22,7 @@ export default function ActivatePage() {
           Nothing to activate. Everything is already on.
         </h1>
         <p className="mt-5 text-[17px] leading-relaxed text-ink-muted">
-          There is no license key, no receipt to paste, and no plan to turn on. sheaf - PDF Nest is free for
+          There is no license key, no receipt to paste, and no plan to turn on. PDFNest is free for
           everyone, with every tool unlimited and ad-free. Pick a tool and drop in a file — that is the whole
           process.
         </p>

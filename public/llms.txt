@@ -1,0 +1,18 @@
+# PDFNest
+
+Free, unlimited, ad-free, account-free PDF tools that run entirely in the browser. No upload endpoint; files never leave the device.
+
+- Home: https://sheaf.aimldashers.design/
+- All tools: https://sheaf.aimldashers.design/tools
+- Guides: https://sheaf.aimldashers.design/guides
+- Pricing (why it is always free): https://sheaf.aimldashers.design/pricing
+
+## Tool groups
+
+- Organize: merge, split, extract pages, delete pages, organize, reverse, interleave, remove blank pages, page labels.
+- Edit: rotate, crop, sign, watermark, page numbers, header/footer, metadata, N-up, fill PDF forms.
+- Convert: PDF to JPG, JPG to PDF, PDF to Word, DOCX to PDF, PDF to text, make PDF searchable.
+- Optimize: compress, grayscale.
+- Secure: clean PDF, compare PDFs.
+
+Every tool is free, unlimited, watermark-free, and requires no account. Processing uses pdf-lib, pdf.js, and tesseract.js in the visitor's browser; OCR assets are served locally.
