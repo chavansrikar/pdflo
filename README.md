@@ -4,7 +4,7 @@
 
 **Live:** <https://sheaf.aimldashers.design/> · **Code:** <https://github.com/chavansrikar/sheaf>
 
-PDFNest is a browser-based PDF, image, and Word toolkit with **29 tools**. Every document is
+PDFNest is a browser-based PDF, image, and Word toolkit with **33 tools**. Every document is
 processed inside the tab with [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/).
 There is no upload endpoint, no document storage, and no account.
 
