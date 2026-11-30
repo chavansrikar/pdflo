@@ -31,6 +31,10 @@ Documentation for the product, organized into three sections: **Features** (what
 | Production-grade a11y, performance and registry cycle | `feature/production-grade` | [production-grade-cycle.md](features/production-grade-cycle.md) |
 | Compare PDFs (local text diff) | `feature/compare-pdf` | [compare-pdf.md](features/compare-pdf.md) |
 | Downloadable local-processing proof with SHA-256 file hashes | `feature/local-proof` | [local-proof.md](features/local-proof.md) |
+| Extract images from a PDF into a ZIP | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#extract-images-from-pdf) |
+| Text-first PDF to CSV converter | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#pdf-to-csv) |
+| Add an image stamp to a PDF | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#add-image-to-pdf) |
+| Text-first CSV to PDF converter | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#csv-to-pdf) |
 
 ## Maintenance
 

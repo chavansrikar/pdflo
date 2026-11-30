@@ -1308,6 +1308,137 @@ export const TOOLS: Tool[] = [
     ],
     related: ['pdf-to-text', 'make-pdf-searchable', 'pdf-to-word'],
   },
+  {
+    slug: 'extract-images-from-pdf',
+    amount: 0,
+    name: 'Extract images',
+    h1: 'Extract images from a PDF',
+    metaTitle: 'Extract Images from PDF Online — Free, Private ZIP',
+    metaDescription:
+      'Pull embedded photos and graphics out of a PDF as PNG or JPEG in your browser. Choose pages and download a ZIP. No upload, no account, free forever.',
+    blurb: 'Pull the photos and graphics out of a PDF and download them as one tidy ZIP.',
+    intro:
+      'PDFNest reads the image objects inside your PDF and saves each one as a PNG or JPEG. It is a best-effort local extraction, with a page render whenever an image cannot be pulled out directly.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: [
+      'extract images from pdf',
+      'pdf image extractor',
+      'save images from pdf',
+      'pdf to images zip',
+      'private pdf image extraction',
+    ],
+    steps: [
+      { title: 'Add one PDF', body: 'Drop in the document. It stays on your device the whole time.' },
+      { title: 'Choose pages and format', body: 'Extract every page or a range such as 1-3, 7, then pick PNG for sharpness or JPEG for smaller files.' },
+      { title: 'Download the ZIP', body: 'Images are read with pdf.js and zipped in your browser. Tiled or masked images may be split or skipped; pages without an extractable image are rendered instead.' },
+    ],
+    faqs: [
+      { q: 'Will this get every image exactly as it was inserted?', a: 'Not always. This is a best-effort read of embedded image objects. Tiled, masked, and CMYK images can be reassembled into several files or skipped. When nothing can be extracted from a page, PDFNest renders that page as a PNG instead.' },
+      { q: 'Should I choose PNG or JPEG?', a: 'PNG keeps transparency and is sharp for screenshots and logos. JPEG is much smaller for photos, but transparency is lost and a white background is used.' },
+      { q: 'Are my files uploaded?', a: 'No. Extraction, canvas encoding, and zipping all run in this tab with pdf.js and JSZip. There is no upload endpoint and no queue.' },
+    ],
+    related: ['pdf-to-jpg', 'compress-pdf', 'add-image-to-pdf'],
+  },
+  {
+    slug: 'pdf-to-csv',
+    amount: 0,
+    name: 'PDF to CSV',
+    h1: 'Convert a PDF table to CSV',
+    metaTitle: 'PDF to CSV Converter — Free Online, No Upload',
+    metaDescription:
+      'Turn a text-based PDF table into an RFC 4180 CSV file in your browser. Positioned text is grouped into rows and columns, with no upload or account.',
+    blurb: 'Turn a text-based table into a clean CSV file, with real comma and quote escaping.',
+    intro:
+      'This is a text-first converter: it reads the selectable text layer, groups items into rows and columns, and writes RFC 4180 CSV. Scans need OCR first.',
+    category: 'convert',
+    icon: 'pdf-to-text',
+    keywords: [
+      'pdf to csv',
+      'extract table from pdf',
+      'pdf table to csv',
+      'convert pdf to csv without upload',
+      'private pdf csv converter',
+    ],
+    steps: [
+      { title: 'Add a text-based PDF', body: 'Drop in a PDF with selectable text. A scan without a text layer will not produce rows.' },
+      { title: 'Choose pages', body: 'Convert the whole document or a range such as 1-3, 7. Leave the field blank for everything.' },
+      { title: 'Download the CSV', body: 'Rows are clustered from positioned text and serialized with RFC 4180 quoting. Scans should be made searchable first.' },
+    ],
+    faqs: [
+      { q: 'Is this an Excel-grade table import?', a: 'No. It is text-first. It groups text by position into rows and columns, but merged cells, complex layouts, and graphics-only tables will not match the original. Use CSV to PDF for the reverse text-first conversion.' },
+      { q: 'Why did I get one column per line?', a: 'The text layer had no reliable column gaps. The tool falls back to one value per line rather than guessing. Tables with clear spacing convert best.' },
+      { q: 'What about scanned PDFs?', a: 'A scan has no text layer. Run Make PDF searchable first, then convert the searchable copy. Nothing is sent to a remote OCR service.' },
+      { q: 'How are commas and quotes handled?', a: 'The CSV writer follows RFC 4180: fields with commas, quotes, or newlines are quoted and internal quotes are doubled.' },
+    ],
+    related: ['csv-to-pdf', 'make-pdf-searchable', 'pdf-to-text'],
+  },
+  {
+    slug: 'add-image-to-pdf',
+    amount: 0,
+    name: 'Add image to PDF',
+    h1: 'Add an image or logo to a PDF',
+    metaTitle: 'Add Image to PDF Online — Free & Private Stamp',
+    metaDescription:
+      'Stamp a PNG, JPG, or WebP onto PDF pages in your browser. Pick pages, corner or x/y placement, size, and opacity. No upload, no account.',
+    blurb: 'Stamp a logo, photo, or handwritten mark onto selected pages — locally.',
+    intro:
+      'Upload an image, choose the pages and position, and PDFNest draws it into a new copy of the PDF. It is a visual stamp, not a certified signature.',
+    category: 'edit',
+    icon: 'watermark',
+    keywords: [
+      'add image to pdf',
+      'stamp image on pdf',
+      'insert logo into pdf',
+      'add picture to pdf without upload',
+      'private pdf image stamp',
+    ],
+    steps: [
+      { title: 'Add a PDF and an image', body: 'Drop in the document and a PNG, JPG, or WebP image. WebP is converted to JPEG locally.' },
+      { title: 'Set pages and position', body: 'Type pages or ranges, choose a corner preset or custom x/y coordinates, and adjust width and opacity.' },
+      { title: 'Download the stamped copy', body: 'The image is embedded into a new PDF on your device. Your original file is never modified.' },
+    ],
+    faqs: [
+      { q: 'Is this a certified e-signature?', a: 'No. This is a visual stamp with no identity check, certificate, or audit trail. It does not prove who placed the image. Use a dedicated e-signature service when legal proof is required.' },
+      { q: 'Which image formats work?', a: 'PNG, JPEG, and WebP. WebP is drawn to a canvas and embedded as high-quality JPEG because pdf-lib does not support WebP. HEIC files need to be exported as JPG first.' },
+      { q: 'How do x and y work?', a: 'They are PDF points measured from the bottom-left corner of the page, which is how PDF coordinates work. Corner presets are usually easier.' },
+      { q: 'Can I stamp every page?', a: 'Yes. Leave the page field blank to stamp all pages, or use ranges like 1-3, 5 for only some of them.' },
+    ],
+    related: ['watermark-pdf', 'sign-pdf', 'extract-images-from-pdf'],
+  },
+  {
+    slug: 'csv-to-pdf',
+    amount: 0,
+    name: 'CSV to PDF',
+    h1: 'Convert a CSV file to a PDF table',
+    metaTitle: 'CSV to PDF Converter — Free Online, No Upload',
+    metaDescription:
+      'Turn comma-separated values into a paginated PDF table in your browser. Pick A4 or Letter, margins, and text size. No upload, no account.',
+    blurb: 'Make a printable, paginated PDF table from a CSV file — without a spreadsheet app.',
+    intro:
+      'This is a text-first CSV to PDF converter. It parses RFC 4180 values and draws a readable table with a standard PDF font on your device.',
+    category: 'convert',
+    icon: 'docx-to-pdf',
+    keywords: [
+      'csv to pdf',
+      'convert csv to pdf',
+      'csv table to pdf',
+      'csv to pdf without upload',
+      'private csv converter',
+    ],
+    steps: [
+      { title: 'Drop in a CSV file', body: 'Choose a .csv file with comma-separated values. Quoted commas and line breaks are supported.' },
+      { title: 'Set the page', body: 'Pick A4 or Letter, a margin, a text size, and whether the first row is a repeating header.' },
+      { title: 'Download the PDF', body: 'The table is paginated locally with ellipsis truncation for long cells. Nothing is uploaded.' },
+    ],
+    faqs: [
+      { q: 'Will formulas or spreadsheet styles survive?', a: 'No. This is text-first, not Excel. Values are drawn as plain text with a standard font; formulas, colors, charts, and merged cells are not interpreted. Keep the CSV as your source of truth.' },
+      { q: 'What happens to long cells?', a: 'They are cut short with "..." so the table fits the page. Increase the page size or reduce the text size if you need more characters per row.' },
+      { q: 'Are quoted commas and newlines handled?', a: 'Yes. The parser follows RFC 4180: doubled quotes are unescaped and quoted newlines stay inside their cell.' },
+      { q: 'Is my CSV uploaded?', a: 'No. Parsing and PDF drawing run inside your browser tab, with no upload endpoint or account.' },
+    ],
+    related: ['pdf-to-csv', 'docx-to-pdf', 'pdf-to-word'],
+  },
 
 ];
 
@@ -1336,6 +1467,10 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'grayscale-pdf',
   'add-page-labels',
   'compare-pdfs',
+  'extract-images-from-pdf',
+  'pdf-to-csv',
+  'add-image-to-pdf',
+  'csv-to-pdf',
 ]);
 
 export const TOOL_ALIASES: Record<string, string> = {
@@ -1357,6 +1492,10 @@ export const TOOL_ALIASES: Record<string, string> = {
   'grayscale-pdf': 'Black and white PDF',
   'add-page-labels': 'Roman numeral pages',
   'compare-pdfs': 'Find text changes',
+  'extract-images-from-pdf': 'Pull out embedded images',
+  'pdf-to-csv': 'Extract tables as CSV',
+  'add-image-to-pdf': 'Stamp a photo or logo',
+  'csv-to-pdf': 'Print a CSV as PDF',
 };
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(TOOLS.map((tool) => [tool.slug, tool]));

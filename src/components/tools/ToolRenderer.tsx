@@ -39,6 +39,10 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'grayscale-pdf': dynamic(() => import('./GrayscaleTool').then((m) => m.GrayscaleTool), { loading: Skeleton }),
   'add-page-labels': dynamic(() => import('./PageLabelsTool').then((m) => m.PageLabelsTool), { loading: Skeleton }),
   'compare-pdfs': dynamic(() => import('./CompareTool').then((m) => m.CompareTool), { loading: Skeleton }),
+  'extract-images-from-pdf': dynamic(() => import('./ExtractImagesTool').then((m) => m.ExtractImagesTool), { loading: Skeleton }),
+  'pdf-to-csv': dynamic(() => import('./PdfToCsvTool').then((m) => m.PdfToCsvTool), { loading: Skeleton }),
+  'add-image-to-pdf': dynamic(() => import('./AddImageTool').then((m) => m.AddImageTool), { loading: Skeleton }),
+  'csv-to-pdf': dynamic(() => import('./CsvToPdfTool').then((m) => m.CsvToPdfTool), { loading: Skeleton }),
 };
 
 export function ToolRenderer({ slug }: { slug: string }) {
