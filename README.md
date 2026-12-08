@@ -4,7 +4,7 @@
 
 **Live:** <https://sheaf.aimldashers.design/> · **Code:** <https://github.com/chavansrikar/sheaf>
 
-PDFNest is a browser-based PDF, image, and Word toolkit with **33 tools**. Every document is
+PDFNest is a browser-based PDF, image, Office, and text toolkit with **48 tools**. Every document is
 processed inside the tab with [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/).
 There is no upload endpoint, no document storage, and no account.
 
@@ -12,48 +12,89 @@ There is no upload endpoint, no document storage, and no account.
 tiers, subscriptions, passes, checkout pages, license keys, activation, task limits, or upgrade prompts.
 The only server-side work is serving static pages and metadata; your browser does the PDF work.
 
-| Reverse PDF pages | Flip the page order without re-rendering. |
-| Remove blank pages | Detect near-white pages locally and remove the ones you choose. |
-| Interleave PDF pages | Alternate pages from two PDFs, A1 B1 A2 B2. |
-| Fill PDF forms | Fill AcroForm fields locally and optionally flatten the answers. |
-| Make PDF searchable | Add an invisible OCR text layer over a scan. |
-| Grayscale PDF | Rebuild pages as grayscale JPEGs for print and archives. |
-| Add page labels | Show roman numerals for front matter, then any starting number. |
-| Compare PDFs | Line-by-line text diff between two PDFs, downloaded as `comparison.txt`. |
-
 ## Tools
+
+### Organize
 
 | Tool | What it does |
 | --- | --- |
 | Merge PDF | Combine up to 30 PDFs, reorder before merging. Pages are copied, not re-rendered. |
 | Split PDF | Every page, every N pages, or custom ranges. Individual files or one ZIP. |
 | Organize PDF | Reorder, rotate, restore, or delete pages with real thumbnails. |
-| Add page numbers | Position, format, start number, size, margin, colour, skip first page. |
-| Watermark | Diagonal or tiled text watermark with opacity and colour control. |
-| JPG to PDF | JPG, PNG, and WebP, with page size, orientation, and margin options. |
-| PDF to JPG | PNG or JPG at 72–300 DPI, selected pages, individual downloads or ZIP. |
-| Compress PDF | Rebuilds pages as JPEGs at Light / Balanced / Strong levels. Rasterizing trade-off is disclosed in the UI. |
 | Rotate PDF | Rotate all or selected pages by 90°, 180°, or 270°. |
 | Extract pages | Pull selected pages into a new PDF. |
 | Delete pages | Remove selected pages and save the rest. |
+| N-up PDF | Put 2, 4, 6, or 9 pages on one sheet for handouts and printing. |
+| Resize PDF | Give every page A4, Letter, Legal, A3, A5, or first-page dimensions. |
+| Reverse PDF pages | Flip the page order without re-rendering. |
+| Remove blank pages | Detect near-white pages locally and remove the ones you choose. |
+| Interleave PDF pages | Alternate pages from two PDFs, A1 B1 A2 B2. |
+
+### Edit
+
+| Tool | What it does |
+| --- | --- |
+| Edit metadata | Change the title, author, subject, keywords, creator, and dates. |
+| Add page numbers | Position, format, start number, size, margin, colour, skip first page. |
+| Watermark | Diagonal or tiled text watermark with opacity and colour control. |
 | Crop PDF | Trim page margins with a visual preview. |
-| Sign PDF | Draw, type, or upload a signature and place it on a page. |
 | Header & footer | Add running text to the top or bottom of every page. |
-| Clean PDF | Strip metadata, annotations, JavaScript, and embedded files. |
+| Sign PDF | Draw, type, or upload a signature and place it on a page. |
+| Fill PDF forms | Fill AcroForm fields locally and optionally flatten the answers. |
+| Add page labels | Show roman numerals for front matter, then any starting number. |
+| Compare PDFs | Line-by-line text diff between two PDFs, downloaded as `comparison.txt`. |
+| Add image to PDF | Place a logo, photo, or stamp on a page. |
+| Annotate PDF | Add notes, highlights, rectangles, and freehand marks on a canvas. |
+
+### Convert
+
+| Tool | What it does |
+| --- | --- |
+| JPG to PDF | JPG, PNG, and WebP, with page size, orientation, and margin options. |
+| PDF to JPG | PNG or JPG at 72–300 DPI, selected pages, individual downloads or ZIP. |
 | PDF to text | Extract selectable text locally, with page markers. |
 | PDF to Word | Convert text-first PDFs to an editable `.docx`. |
 | Word to PDF | Convert a `.docx` file to PDF locally, with page size, font size, and margin options. |
-| N-up PDF | Put 2, 4, 6, or 9 pages on one sheet for handouts and printing. |
-| Edit metadata | Change the title, author, subject, keywords, creator, and dates. |
-| Resize PDF | Give every page A4, Letter, Legal, A3, A5, or first-page dimensions. |
+| Make PDF searchable | Add an invisible OCR text layer over a scan. |
+| Extract images | Pull embedded images out of a PDF as image files. |
+| PDF to CSV | Detect tabular rows and export them as CSV. |
+| CSV to PDF | Render a CSV as a paginated table. |
+| PDF to Excel | Rebuild detected tables as an `.xlsx` workbook. |
+| PDF to PowerPoint | Place each PDF page on a 16:9 slide and export `.pptx`. |
+| Excel to PDF | Convert `.xlsx` sheets to paginated, print-friendly PDFs. |
+| PowerPoint to PDF | Convert `.pptx` slides to PDF pages. |
+| HTML to PDF | Render pasted HTML with headings, lists, tables, and basic styles. |
+| Text to PDF | Turn plain text into a wrapped, paginated PDF. |
+| Markdown to PDF | Render Markdown with headings, tables, lists, and emphasis. |
+| Scan to PDF | Build a clean scan from photos with optional greyscale cleanup. |
+
+### Optimize
+
+| Tool | What it does |
+| --- | --- |
+| Compress PDF | Rebuilds pages as JPEGs at Light / Balanced / Strong levels. Rasterizing trade-off is disclosed in the UI. |
+| Grayscale PDF | Rebuild pages as grayscale JPEGs for print and archives. |
+| Repair PDF | Rebuild a PDF with a broken index or minor structural damage. |
+| Flatten PDF | Merge annotations and form fields into the page content. |
+| PDF to PDF/A | Produce an archival PDF/A-style copy with a clean structure. |
+
+### Secure
+
+| Tool | What it does |
+| --- | --- |
+| Clean PDF | Strip metadata, annotations, JavaScript, and embedded files. |
+| Redact PDF | Permanently remove covered content; marked pages are flattened. |
+| Protect PDF | Add an open password and optional permission restrictions. |
+| Unlock PDF | Remove password protection when you know the password. |
 
 ## Stack
 
 - Next.js 16.4 (App Router, Turbopack), React 19.3, TypeScript 5.9
 - Tailwind CSS 3.4, Fraunces + Inter via `next/font`
-- pdf-lib 1.17 for PDF writing, pdfjs-dist 6.5 for rendering
-- JSZip for multi-file downloads, lucide-react for icons
-- Vitest 5.1 for unit and PDF integration tests
+- pdf-lib 1.17 for PDF writing, plus @cantoo/pdf-lib 2.11 for encryption and PDF/A
+- pdfjs-dist 6.5 for rendering, fontkit for embedded text, JSZip for archives
+- fast-xml-parser for `.xlsx`/`.pptx` round trips, marked for Markdown, tesseract.js for OCR
+- lucide-react for icons, Vitest 5.1 for unit and PDF integration tests
 - No database, no upload storage, and no payment or advertising services
 
 ## Local development
@@ -140,13 +181,17 @@ project target so the wildcard does not shadow it.
 
 - Up to 200 MB per PDF, 30 files per merge, and 5,000 total pages. These are guardrails, not promises:
   very large documents are limited by device memory and browser tab stability.
-- Password-protected PDFs are rejected with instructions; sheaf - PDF Nest does not guess passwords.
+- Password-protected PDFs: use **Unlock PDF** when you know the password. Tools that only need page
+  counts can often read an encrypted file, but content operations require a decrypted copy.
 - Compression rasterizes pages. Text stops being selectable or searchable, and vector files often get
   **larger**. The result panel says so and recommends keeping the original when that happens.
 - PDF to images is raster output by definition. 150 DPI is the default; 300 DPI is sharp but heavy.
 - HEIC is rejected because browsers cannot decode it reliably; export from Photos as JPG first.
 - PDF to Word is text-first. Complex layout, tables, and scanned pages will not convert faithfully.
-- Redaction and certified e-sign are deliberately deferred; see docs/features/compare-pdf.md and docs/features/advanced-fill-and-ocr.md for what is supported.
+- Office, HTML, and Markdown conversions are layout approximations, not Microsoft Office renderers.
+  Complex charts, macros, and embedded objects may be omitted; text and simple tables are preserved.
+- Redaction is permanent. Pages with marks are flattened to an image, so text under a box cannot be
+  recovered. Certified e-signatures (PAdES) and encryption recovery without the password are not offered.
 
 ## Tests
 

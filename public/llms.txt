@@ -3,16 +3,16 @@
 Free, unlimited, ad-free, account-free PDF tools that run entirely in the browser. No upload endpoint; files never leave the device.
 
 - Home: https://sheaf.aimldashers.design/
-- All tools: https://sheaf.aimldashers.design/tools
+- All 48 tools: https://sheaf.aimldashers.design/tools
 - Guides: https://sheaf.aimldashers.design/guides
 - Pricing (why it is always free): https://sheaf.aimldashers.design/pricing
 
 ## Tool groups
 
-- Organize: merge, split, extract pages, delete pages, organize, reverse, interleave, remove blank pages, page labels.
-- Edit: rotate, crop, sign, watermark, page numbers, header/footer, metadata, N-up, fill PDF forms.
-- Convert: PDF to JPG, JPG to PDF, PDF to Word, DOCX to PDF, PDF to text, make PDF searchable.
-- Optimize: compress, grayscale.
-- Secure: clean PDF, compare PDFs.
+- Organize: merge, split, organize, rotate, extract pages, delete pages, N-up, resize, reverse, remove blank pages, interleave.
+- Edit: metadata, page numbers, watermark, crop, header and footer, sign, fill forms, page labels, compare, add image, annotate.
+- Convert: JPG to PDF, PDF to JPG, PDF to text, PDF to Word, Word to PDF, make PDF searchable (OCR), extract images, PDF to CSV, CSV to PDF, PDF to Excel, PDF to PowerPoint, Excel to PDF, PowerPoint to PDF, HTML to PDF, text to PDF, Markdown to PDF, scan to PDF.
+- Optimize: compress, grayscale, repair, flatten, PDF/A.
+- Secure: clean PDF, redact, protect with password, unlock with password.
 
-Every tool is free, unlimited, watermark-free, and requires no account. Processing uses pdf-lib, pdf.js, and tesseract.js in the visitor's browser; OCR assets are served locally.
+Every tool is free, unlimited, watermark-free, and requires no account. Processing uses pdf-lib, pdf.js, fontkit, JSZip, and tesseract.js in the visitor's browser; OCR assets and fonts are served locally. Files are never uploaded, stored, or logged.

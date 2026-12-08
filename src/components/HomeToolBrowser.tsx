@@ -18,7 +18,7 @@ const FILTERS: Array<{ id: FilterId; label: string }> = [
 ];
 
 /**
- * Compact mobile tool browser. Category pills keep all 21 tools reachable in
+ * Compact mobile tool browser. Category pills keep every tool reachable in
  * one short scroll instead of pushing them below a long hero.
  */
 export function HomeToolBrowser() {

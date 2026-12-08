@@ -42,7 +42,7 @@ const FREE_FAQS = [
   },
   {
     q: 'Will new tools be free too?',
-    a: 'Yes. Every tool in the directory — including the Word-to-PDF converter and the rest of the current 21 tools — is free. New tools ship free as well.',
+    a: `Yes. Every tool in the directory — all ${TOOLS.length} of them, from Merge PDF and Word-to-PDF to redaction, PDF/A, and Office conversions — is free. New tools ship free as well.`,
   },
 ];
 

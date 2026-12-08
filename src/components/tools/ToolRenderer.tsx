@@ -8,7 +8,7 @@ const Skeleton = () => (
 );
 
 // Each tool is its own client chunk. A visitor downloading the merge tool no
-// longer pays for DOCX, JSZip, OCR, or the other 28 workspaces.
+// longer pays for DOCX, JSZip, OCR, or the other workspaces.
 const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'merge-pdf': dynamic(() => import('./MergeTool').then((m) => m.MergeTool), { loading: Skeleton }),
   'split-pdf': dynamic(() => import('./SplitTool').then((m) => m.SplitTool), { loading: Skeleton }),

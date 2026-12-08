@@ -64,19 +64,19 @@ export type Tool = {
 export const TOOL_CATEGORIES: Record<ToolCategory, { label: string; description: string }> = {
   organize: {
     label: 'Organize',
-    description: 'Combine, split, and reorder pages.',
+    description: 'Combine, split, resize, and reorder pages.',
   },
   edit: {
     label: 'Edit',
-    description: 'Add numbering and visible marks.',
+    description: 'Add numbering, marks, signatures, and annotations.',
   },
   convert: {
     label: 'Convert',
-    description: 'Move cleanly between PDFs and images.',
+    description: 'Move cleanly between PDFs, images, Office files, HTML, and text.',
   },
   optimize: {
     label: 'Optimize',
-    description: 'Make heavy files easier to send.',
+    description: 'Compress, repair, flatten, and archive.',
   },
   secure: {
     label: 'Privacy & safety',
@@ -2145,22 +2145,6 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'text-to-pdf',
   'markdown-to-pdf',
   'scan-to-pdf',
-  'docx-to-pdf',
-  'n-up-pdf',
-  'resize-pdf',
-  'edit-pdf-metadata',
-  'reverse-pdf-pages',
-  'remove-blank-pages',
-  'interleave-pdf-pages',
-  'fill-pdf-forms',
-  'make-pdf-searchable',
-  'grayscale-pdf',
-  'add-page-labels',
-  'compare-pdfs',
-  'extract-images-from-pdf',
-  'pdf-to-csv',
-  'add-image-to-pdf',
-  'csv-to-pdf',
 ]);
 
 export const TOOL_ALIASES: Record<string, string> = {
