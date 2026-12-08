@@ -22,7 +22,7 @@ professionals, and anyone on a locked-down work laptop.
 
 - The privacy claim is architectural, not a policy promise. There is no upload endpoint.
 - No account, no email wall, no watermark on the output, and no payment of any kind.
-- Every tool is free, unlimited, and ad-free — the whole 21-tool directory, not a trial slice.
+- Every tool is free, unlimited, and ad-free — the whole 48-tool directory, not a trial slice.
 - Fast, focused tools instead of a bloated suite.
 
 **What not to claim:** HIPAA, GDPR certification, "military-grade", "bank-level", "unhackable", "Adobe
@@ -57,7 +57,7 @@ Reddit later the same morning, spaced by at least an hour so you can reply thoug
 
 - **Tagline:** PDF tools that never upload your files.
 - **Description:** Merge, split, organize, sign, clean, convert, and compress PDFs in your browser. No
-  uploads, no account, and no limits — all 21 tools are free.
+  uploads, no account, and no limits — all 48 tools are free.
 - **First comment:** explain the architectural choice (pdf-lib + pdf.js, no upload route), the
   compression trade-off, and ask which tool people want next. Be explicit that there are no paid tiers.
 - Reply to every comment. Do not ask for upvotes, buy upvotes, or coordinate voting rings.
@@ -65,8 +65,10 @@ Reddit later the same morning, spaced by at least an hour so you can reply thoug
 ### Show HN
 
 - **Title:** Show HN: sheaf - PDF Nest – PDF tools that run entirely in your browser
-- **Body:** short, technical, and honest. Mention the client-side design, the limits, what is not built
-  (OCR, redaction), and that the whole toolkit is free. Link the site, not a landing-page wrapper.
+- **Body:** short, technical, and honest. Mention the client-side design, the limits, and that Office,
+  HTML, and Markdown conversions are approximations. Be clear that certified PDF/A validation and
+  cryptographic signatures are not built, and that the whole toolkit is free. Link the site, not a
+  landing-page wrapper.
 - Expect skepticism about the privacy claim. Answer with the architecture, not marketing copy.
 
 ### Reddit
@@ -138,7 +140,7 @@ Other repeatable channels:
 
 > sheaf - PDF Nest is a private PDF toolkit that runs entirely in your browser. Merge, split, organize,
 > sign, clean, convert, and compress PDFs without uploading them. No account, no file storage, no ads,
-> and no limits — all 21 tools are free forever.
+> and no limits — all 48 tools are free forever.
 
 ### Support macros
 
@@ -174,8 +176,8 @@ Build only what people ask for repeatedly:
 
 1. Better compression for scans (the current rasterizer is honest but blunt).
 2. Batch page numbering and watermarking across multiple files.
-3. OCR and redaction are separate products with real compliance weight. Do not bolt them on as marketing
-   checkboxes.
+3. Compliance-grade extras — certified PDF/A validation and cryptographic signatures — carry real
+   weight. Add them for a concrete use case, not as marketing checkboxes.
 4. A desktop wrapper only if offline use becomes a repeated request; the web app already works offline
    after load in many cases.
 

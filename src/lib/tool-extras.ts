@@ -469,6 +469,321 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Printer dialog', note: 'A desktop print dialog can scale to paper size for a one-off print, but it does not save a resized PDF.' },
     ],
   },
+  'repair-pdf': {
+    advanced: [
+      {
+        title: 'Repair rebuilds the index',
+        body: 'A tolerant read plus a fresh cross-reference table fixes a broken index and minor object errors. The pages that remain are re-saved in a clean structure.',
+      },
+      {
+        title: 'Missing pages stay missing',
+        body: 'Repair cannot recreate content that was never saved or was cut off. If pages are absent after a successful rebuild, they were not in the source.',
+      },
+      {
+        title: 'Unlock first, then repair',
+        body: 'Encrypted files must be unlocked before they can be read. Repair does not bypass a password.',
+      },
+    ],
+    alternatives: [
+      { name: 'Unlock PDF', note: 'Remove a known password so the file can be read and rebuilt.', href: '/tools/unlock-pdf' },
+      { name: 'Clean PDF', note: 'Strip metadata and stray annotations from a file that already opens.', href: '/tools/clean-pdf' },
+      { name: 'Desktop recovery tools', note: 'Adobe Acrobat, qpdf, and dedicated recovery tools can attempt deeper reconstruction than a browser parser.' },
+    ],
+  },
+  'flatten-pdf': {
+    advanced: [
+      {
+        title: 'Fill the fields first',
+        body: 'Flattening merges form appearances and annotations into the page, so fields stop being editable after export. Complete and save the form before you flatten it.',
+      },
+      {
+        title: 'Text becomes pixels',
+        body: 'Pages are rasterized at the chosen DPI, which removes selectable text. Run Make PDF Searchable afterwards if the copy needs a text layer.',
+      },
+      {
+        title: 'Match DPI to the copy',
+        body: '150 DPI is enough for screen review and office printing; 220 DPI holds up better on small text but makes a larger file.',
+      },
+    ],
+    alternatives: [
+      { name: 'Compress PDF', note: 'A smaller file that keeps text selectable.', href: '/tools/compress-pdf' },
+      { name: 'Protect PDF', note: 'Restrict editing without turning the pages into images.', href: '/tools/protect-pdf' },
+      { name: 'Make PDF Searchable', note: 'Add a text layer back to a flattened copy.', href: '/tools/make-pdf-searchable' },
+    ],
+  },
+  'pdf-to-pdfa': {
+    advanced: [
+      {
+        title: 'A profile, not a certificate',
+        body: 'The converter adds an sRGB output intent, archival XMP metadata, and a document identifier. That is an archival-oriented rebuild, not proof that a validator will pass it.',
+      },
+      {
+        title: 'Fonts are not embedded',
+        body: 'Fonts, transparency, scripts, and external references are not repaired by the conversion. A strict checker may still reject files that use them.',
+      },
+      {
+        title: 'Validate before replacing the archive',
+        body: 'Run the result through your archive’s PDF/A validator and keep both files until it passes. The original remains the safer record if validation fails.',
+      },
+    ],
+    alternatives: [
+      { name: 'Flatten PDF', note: 'Rasterizing can remove transparency, but it also removes selectable text.', href: '/tools/flatten-pdf' },
+      { name: 'Compress PDF', note: 'Shrink a large source first, then check that compression does not conflict with archive rules.', href: '/tools/compress-pdf' },
+      { name: 'Adobe Acrobat', note: 'Acrobat Pro offers a fuller PDF/A conversion and a Preflight validator.' },
+    ],
+  },
+  'redact-pdf': {
+    advanced: [
+      {
+        title: 'Only marked pages are rasterized',
+        body: 'Pages with redaction boxes are rebuilt as images without the covered area. Pages with no boxes are copied as they are and keep their text layer.',
+      },
+      {
+        title: 'Covered text is gone',
+        body: 'The page is rendered, then the box is painted over the pixels before the image is saved, so the covered text cannot be selected, copied, or recovered.',
+      },
+      {
+        title: 'Search the output before sharing',
+        body: 'Keep the original separately and search the download for the removed words. Redaction is permanent, and the original still contains the sensitive text.',
+      },
+    ],
+    alternatives: [
+      { name: 'Crop PDF', note: 'Crop only hides margins; text outside the visible area stays in the file.', href: '/tools/crop-pdf' },
+      { name: 'Clean PDF', note: 'Remove metadata and comments, not visible page content.', href: '/tools/clean-pdf' },
+      { name: 'Make PDF Searchable', note: 'OCR the redacted pages if the image-only output needs searchable text.', href: '/tools/make-pdf-searchable' },
+    ],
+  },
+  'annotate-pdf': {
+    advanced: [
+      {
+        title: 'Marks are burned into the page',
+        body: 'Highlights, rectangles, freehand strokes, and notes are drawn into the page content. They are not comment objects, so a reader cannot move or delete them.',
+      },
+      {
+        title: 'Percentage positions scale',
+        body: 'Marks use page percentages rather than fixed pixels, so the same position works on portrait and landscape pages of different sizes.',
+      },
+      {
+        title: 'Notes are plain text',
+        body: 'Text notes use the bundled Noto Sans and keep manual line breaks. Long lines do not wrap, so break them yourself.',
+      },
+    ],
+    alternatives: [
+      { name: 'Sign PDF', note: 'Add a signature once the review marks are final.', href: '/tools/sign-pdf' },
+      { name: 'Fill PDF Forms', note: 'Put answers in form fields instead of covering the page with notes.', href: '/tools/fill-pdf-forms' },
+      { name: 'Preview or Acrobat', note: 'Use a desktop reader if the comments must stay editable after sharing.' },
+    ],
+  },
+  'protect-pdf': {
+    advanced: [
+      {
+        title: 'Permissions are advisory',
+        body: 'Printing, copying, and editing flags are requests that many readers honour. They cannot stop screenshots, camera photos, or a reader that ignores permissions.',
+      },
+      {
+        title: 'No password recovery',
+        body: 'PDFNest does not store the open password, so a lost password means a file nobody can open. Save it in a password manager before sharing.',
+      },
+      {
+        title: 'Encryption stays in the browser',
+        body: 'AES-256 encryption is applied in this tab with @cantoo/pdf-lib. The file and the password are not uploaded.',
+      },
+    ],
+    alternatives: [
+      { name: 'Unlock PDF', note: 'Remove protection later if you have the password.', href: '/tools/unlock-pdf' },
+      { name: 'Redact PDF', note: 'Permanently remove content that must not be read at all.', href: '/tools/redact-pdf' },
+      { name: 'Password manager', note: 'Store the open password before sending the file; there is no recovery route.' },
+    ],
+  },
+  'unlock-pdf': {
+    advanced: [
+      {
+        title: 'The password must already work',
+        body: 'The file is opened with the password you enter, then saved without encryption. A wrong password produces an error and no output.',
+      },
+      {
+        title: 'No cracking or guessing',
+        body: 'There is no brute force, dictionary attack, or recovery service here. If you cannot open the file, this tool cannot either.',
+      },
+      {
+        title: 'Restrictions are removed too',
+        body: 'The unlocked copy has no open password and no permission flags. Protect it again if it still needs limits.',
+      },
+    ],
+    alternatives: [
+      { name: 'Protect PDF', note: 'Re-encrypt the copy with a new password and permissions.', href: '/tools/protect-pdf' },
+      { name: 'Repair PDF', note: 'Rebuild the unlocked copy if it still has structural errors.', href: '/tools/repair-pdf' },
+      { name: 'Document owner', note: 'Ask the owner for the password or an already unlocked copy.' },
+    ],
+  },
+  'pdf-to-excel': {
+    advanced: [
+      {
+        title: 'Columns come from spacing',
+        body: 'The converter splits each text line on tabs and runs of two or more spaces. Tables with clear gaps line up better than tightly packed columns.',
+      },
+      {
+        title: 'One sheet per page by default',
+        body: 'Each PDF page becomes its own sheet by default; the single-sheet mode stacks pages with page markers.',
+      },
+      {
+        title: 'Values, not formulas',
+        body: 'The workbook contains values only. Formulas, merged cells, and detailed formatting are left for you to add in Excel.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to CSV', note: 'A lighter table output for import elsewhere.', href: '/tools/pdf-to-csv' },
+      { name: 'PDF to Word', note: 'Better for prose and page layout than for spreadsheets.', href: '/tools/pdf-to-word' },
+      { name: 'Adobe Acrobat', note: 'Acrobat’s export can preserve more table structure, with a paid desktop install.' },
+    ],
+  },
+  'pdf-to-powerpoint': {
+    advanced: [
+      {
+        title: 'Every slide is an image',
+        body: 'Each PDF page is rendered and placed on a 16:9 slide as a picture. There are no editable text boxes or shapes in the deck.',
+      },
+      {
+        title: 'Widescreen frames portrait pages',
+        body: 'A portrait page is centered inside the widescreen slide, with blank space at the sides. A landscape source fills more of the slide.',
+      },
+      {
+        title: 'Pick DPI for the room',
+        body: '150 DPI is sharp enough for most projectors. Use 200 DPI for print or large screens and expect a larger .pptx.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to JPG', note: 'Export page images without building a deck.', href: '/tools/pdf-to-jpg' },
+      { name: 'PDF to Word', note: 'Get editable text instead of slide images.', href: '/tools/pdf-to-word' },
+      { name: 'PowerPoint', note: 'Rebuild important slides with real text boxes; the images can serve as backgrounds.' },
+    ],
+  },
+  'excel-to-pdf': {
+    advanced: [
+      {
+        title: 'Formulas show stored values',
+        body: 'The converter reads the cached value Excel stored in each cell, not the formula itself. A workbook that was never calculated may show blank or stale cells.',
+      },
+      {
+        title: 'Charts and macros are skipped',
+        body: 'Cell values and simple formatting are rendered. Charts, images, pivot tables, and macros are omitted from the PDF.',
+      },
+      {
+        title: 'Wide sheets paginate',
+        body: 'Each sheet is laid out as a table and split across pages when it is wide. The first column is repeated in column groups, and headers repeat across pages.',
+      },
+    ],
+    alternatives: [
+      { name: 'CSV to PDF', note: 'A simpler route for plain comma-separated data.', href: '/tools/csv-to-pdf' },
+      { name: 'PDF to Excel', note: 'The reverse direction when you need the table back.', href: '/tools/pdf-to-excel' },
+      { name: 'Excel', note: 'Use Excel’s own export when charts, images, and exact page breaks matter.' },
+    ],
+  },
+  'powerpoint-to-pdf': {
+    advanced: [
+      {
+        title: 'Text boxes and images are read',
+        body: 'Slide text, basic shapes, images, and backgrounds are placed on slide-sized pages. Charts, SmartArt, and animations are simplified or left out.',
+      },
+      {
+        title: 'Theme fonts are replaced',
+        body: 'The PDF uses bundled Noto Sans, so custom typefaces and exact theme effects will not match the original deck.',
+      },
+      {
+        title: 'The old .ppt format is not read',
+        body: 'Save old binary .ppt files as .pptx before converting. The reader only understands the modern Office Open XML format.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to PowerPoint', note: 'The reverse trip, with each page becoming a slide image.', href: '/tools/pdf-to-powerpoint' },
+      { name: 'PDF to Word', note: 'Extract the words from a PDF deck when you need editable text, not slide layout.', href: '/tools/pdf-to-word' },
+      { name: 'PowerPoint', note: 'Use Save as PDF in PowerPoint when charts, SmartArt, and theme fonts must be preserved.' },
+    ],
+  },
+  'html-to-pdf': {
+    advanced: [
+      {
+        title: 'Markup is simplified first',
+        body: 'Headings, paragraphs, lists, tables, and basic inline styles are laid out. Flexbox, grid, web fonts, and scripts are simplified or ignored.',
+      },
+      {
+        title: 'Remote assets are not fetched',
+        body: 'External stylesheets, fonts, and images are not downloaded. Data-URL images are embedded; other image sources are omitted.',
+      },
+      {
+        title: 'Paste, do not point at a URL',
+        body: 'The tool does not open a live web address. Save the page as HTML and paste the markup, or add assets as data URLs.',
+      },
+    ],
+    alternatives: [
+      { name: 'Markdown to PDF', note: 'A simpler source format for documentation and notes.', href: '/tools/markdown-to-pdf' },
+      { name: 'Text to PDF', note: 'Plain text when no markup is needed.', href: '/tools/text-to-pdf' },
+      { name: 'Browser print', note: 'Print a live page to PDF from the browser, which does load its CSS, fonts, and images.' },
+    ],
+  },
+  'text-to-pdf': {
+    advanced: [
+      {
+        title: 'Line breaks are preserved',
+        body: 'Manual line breaks and blank lines survive, and long lines wrap at the margin. Indentation at the start of a source line is kept where it fits.',
+      },
+      {
+        title: 'Markdown is not interpreted',
+        body: 'Asterisks, hashes, and pipe tables stay as typed. Use Markdown to PDF if the text should become headings and lists.',
+      },
+      {
+        title: 'Type size changes pagination',
+        body: '9 pt fits more words per page, 11 pt is comfortable, and 13 pt suits large print or short notices. The margins stay fixed at 56 pt.',
+      },
+    ],
+    alternatives: [
+      { name: 'Markdown to PDF', note: 'Add headings, lists, emphasis, and tables.', href: '/tools/markdown-to-pdf' },
+      { name: 'HTML to PDF', note: 'Use markup when colours and layout matter.', href: '/tools/html-to-pdf' },
+      { name: 'Text editor print', note: 'Your editor can print plain text, but it offers less control over margins and type size.' },
+    ],
+  },
+  'markdown-to-pdf': {
+    advanced: [
+      {
+        title: 'GitHub-flavoured Markdown is supported',
+        body: 'Headings, lists, tables, emphasis, links, blockquotes, and fenced code blocks render through marked and the local HTML layout engine.',
+      },
+      {
+        title: 'Raw HTML is simplified',
+        body: 'Inline HTML is parsed with the basic layout engine, and scripts and styles are ignored. Remote images are never fetched, so only data-URL images appear.',
+      },
+      {
+        title: 'No table of contents is added',
+        body: 'Headings look like headings, but the converter does not build a table of contents or PDF bookmarks. Add a contents section by hand if the document needs one.',
+      },
+    ],
+    alternatives: [
+      { name: 'HTML to PDF', note: 'Use HTML when you need more control over layout and styling.', href: '/tools/html-to-pdf' },
+      { name: 'Text to PDF', note: 'Plain text with no Markdown styling.', href: '/tools/text-to-pdf' },
+      { name: 'Pandoc', note: 'A command-line route for a table of contents, LaTeX, and more output control.' },
+    ],
+  },
+  'scan-to-pdf': {
+    advanced: [
+      {
+        title: 'Cleanup is local and optional',
+        body: 'The enhance step turns each photo greyscale and lifts contrast in the browser. Leave it off if colour matters; the original files are not changed.',
+      },
+      {
+        title: 'Rotate and reorder before export',
+        body: 'Each image can be rotated in 90-degree steps and moved in the page order. Rotation changes the PDF placement, not the source photo.',
+      },
+      {
+        title: 'This is not OCR',
+        body: 'The output pages are images with no text layer. Run Make PDF Searchable afterwards if the scan needs to be selectable or searchable.',
+      },
+    ],
+    alternatives: [
+      { name: 'Make PDF Searchable', note: 'Add an OCR text layer to the finished scan.', href: '/tools/make-pdf-searchable' },
+      { name: 'JPG to PDF', note: 'A simpler image-to-PDF route without cleanup and camera options.', href: '/tools/jpg-to-pdf' },
+      { name: 'Phone scanner app', note: 'iOS Notes, Google Drive, or a scanner app can capture and OCR in one pass.' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

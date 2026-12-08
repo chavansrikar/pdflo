@@ -13,7 +13,7 @@ export function RepairTool() {
       dropTitle="Drop one PDF here"
       dropHint="Rebuild a PDF that will not open or has a broken file structure. Nothing is uploaded."
       runLabel="Repair PDF"
-      runNote="Best effort: Sheaf rebuilds the file structure, but it cannot recover page content that is missing from the source."
+      runNote="Best effort: PDFNest rebuilds the file structure, but it cannot recover page content that is missing from the source."
       action={async (file) => {
         const report = await repairPdf(file);
         return {

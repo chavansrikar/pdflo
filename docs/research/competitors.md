@@ -40,7 +40,7 @@ device, a copy exists somewhere else, and "free" usually means "a few tasks per 
 
 - **Local-only:** all processing happens in the tab with `pdf-lib` and `pdf.js`. There is no upload
   endpoint, no document database, and no file storage.
-- **Free forever:** all 33 tools are free, unlimited, and ad-free. No Pro tier, day passes, credit
+- **Free forever:** all 48 tools are free, unlimited, and ad-free. No Pro tier, day passes, credit
   packs, checkout, license keys, or activation.
 - **No account:** nothing to sign up for, nothing to log in to, no device binding.
 - **No watermarks or limits:** output files are complete, with no page caps or daily counters.
@@ -59,8 +59,10 @@ tools, and ready-made workflows — while the product stays quiet about money.
 
 Be honest about the gaps when planning features:
 
-- Server-side **OCR**, redaction, and form filling need heavier engines than the browser currently
-  provides here.
+- **Certified compliance work** — PDF/A validation, cryptographic signatures, and audit trails — plus
+  server-side batch automation are still stronger in paid suites. Local OCR, redaction, and form filling
+  are practical, not certified; PDF/A conversion is archival-style, and redaction permanently rasterizes
+  marked pages.
 - **Cloud storage, eSign compliance, and team workflows** are real paid needs for enterprises.
 - **Developer APIs** and batch automation are a separate product from a consumer tool directory.
 

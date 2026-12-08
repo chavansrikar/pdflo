@@ -49,9 +49,9 @@ export async function repairPdf(input: PdfInput): Promise<RepairReport> {
 
   const now = new Date();
   document.setTitle(`${safeBaseName(input.name)} — repaired`);
-  document.setAuthor('Sheaf');
-  document.setCreator('Sheaf — private PDF tools');
-  document.setProducer('Sheaf (pdf-lib)');
+  document.setAuthor('PDFNest');
+  document.setCreator('PDFNest — private PDF tools');
+  document.setProducer('PDFNest (pdf-lib)');
   document.setCreationDate(now);
   document.setModificationDate(now);
 

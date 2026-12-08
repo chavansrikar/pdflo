@@ -154,7 +154,7 @@ export function RedactTool() {
           accept="application/pdf,.pdf"
           multiple={false}
           title="Drop a PDF to redact"
-          hint="Draw over anything private. Sheaf removes the content, not just the pixels."
+          hint="Draw over anything private. PDFNest removes the content, not just the pixels."
           disabled={runner.busy}
         />
       ) : (
