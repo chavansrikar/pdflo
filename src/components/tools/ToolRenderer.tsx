@@ -43,6 +43,21 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'pdf-to-csv': dynamic(() => import('./PdfToCsvTool').then((m) => m.PdfToCsvTool), { loading: Skeleton }),
   'add-image-to-pdf': dynamic(() => import('./AddImageTool').then((m) => m.AddImageTool), { loading: Skeleton }),
   'csv-to-pdf': dynamic(() => import('./CsvToPdfTool').then((m) => m.CsvToPdfTool), { loading: Skeleton }),
+  'repair-pdf': dynamic(() => import('./RepairTool').then((m) => m.RepairTool), { loading: Skeleton }),
+  'flatten-pdf': dynamic(() => import('./FlattenTool').then((m) => m.FlattenTool), { loading: Skeleton }),
+  'pdf-to-pdfa': dynamic(() => import('./PdfToPdfaTool').then((m) => m.PdfToPdfaTool), { loading: Skeleton }),
+  'redact-pdf': dynamic(() => import('./RedactTool').then((m) => m.RedactTool), { loading: Skeleton }),
+  'annotate-pdf': dynamic(() => import('./AnnotateTool').then((m) => m.AnnotateTool), { loading: Skeleton }),
+  'protect-pdf': dynamic(() => import('./ProtectTool').then((m) => m.ProtectTool), { loading: Skeleton }),
+  'unlock-pdf': dynamic(() => import('./UnlockTool').then((m) => m.UnlockTool), { loading: Skeleton }),
+  'pdf-to-excel': dynamic(() => import('./PdfToExcelTool').then((m) => m.PdfToExcelTool), { loading: Skeleton }),
+  'pdf-to-powerpoint': dynamic(() => import('./PdfToPowerpointTool').then((m) => m.PdfToPowerpointTool), { loading: Skeleton }),
+  'excel-to-pdf': dynamic(() => import('./ExcelToPdfTool').then((m) => m.ExcelToPdfTool), { loading: Skeleton }),
+  'powerpoint-to-pdf': dynamic(() => import('./PowerpointToPdfTool').then((m) => m.PowerpointToPdfTool), { loading: Skeleton }),
+  'html-to-pdf': dynamic(() => import('./HtmlToPdfTool').then((m) => m.HtmlToPdfTool), { loading: Skeleton }),
+  'text-to-pdf': dynamic(() => import('./TextToPdfTool').then((m) => m.TextToPdfTool), { loading: Skeleton }),
+  'markdown-to-pdf': dynamic(() => import('./MarkdownToPdfTool').then((m) => m.MarkdownToPdfTool), { loading: Skeleton }),
+  'scan-to-pdf': dynamic(() => import('./ScanToPdfTool').then((m) => m.ScanToPdfTool), { loading: Skeleton }),
 };
 
 export function ToolRenderer({ slug }: { slug: string }) {

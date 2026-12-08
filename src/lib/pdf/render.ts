@@ -298,3 +298,6 @@ export async function grayscalePdf(
   output.setModificationDate(new Date());
   return output.save({ useObjectStreams: true });
 }
+
+export { openDocument as openPdfDocument, createCanvas, canvasToJpegBytes, renderPage as renderPdfPage };
+

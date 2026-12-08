@@ -21,7 +21,22 @@ export type ToolIconName =
   | 'docx-to-pdf'
   | 'n-up'
   | 'metadata'
-  | 'page-size';
+  | 'page-size'
+  | 'repair'
+  | 'flatten'
+  | 'pdf-to-pdfa'
+  | 'redact'
+  | 'annotate'
+  | 'protect'
+  | 'unlock'
+  | 'pdf-to-excel'
+  | 'pdf-to-powerpoint'
+  | 'excel-to-pdf'
+  | 'powerpoint-to-pdf'
+  | 'html-to-pdf'
+  | 'text-to-pdf'
+  | 'markdown-to-pdf'
+  | 'scan-to-pdf';
 
 export type Faq = {
   q: string;
@@ -1440,6 +1455,666 @@ export const TOOLS: Tool[] = [
     related: ['pdf-to-csv', 'docx-to-pdf', 'pdf-to-word'],
   },
 
+  {
+    amount: 0,
+    slug: 'repair-pdf',
+    name: 'Repair PDF',
+    h1: 'Repair a damaged PDF',
+    metaTitle: 'Repair a damaged PDF in your browser',
+    metaDescription:
+      'Rebuild a PDF with a broken cross-reference table or minor structural damage. Tolerant local repair, no uploads, free to try.',
+    blurb: 'Rebuild a PDF that will not open because of a broken index or minor damage.',
+    intro:
+      'PDFNest reads the file with a tolerant parser and writes a fresh copy. It can fix broken cross-reference tables and small structural problems; it cannot recover pages that are missing.',
+    category: 'optimize',
+    icon: 'repair',
+    keywords: ['repair pdf', 'fix damaged pdf', 'pdf wont open', 'repair pdf without upload'],
+    steps: [
+      {
+        title: 'Load the damaged file',
+        body: 'Drop in the PDF. PDFNest checks the header and tries a tolerant read instead of refusing immediately.',
+      },
+      {
+        title: 'Rebuild the structure',
+        body: 'The readable objects are re-saved with a clean cross-reference table and consistent metadata.',
+      },
+      {
+        title: 'Check the result',
+        body: 'Download the repaired copy and open it in a standard reader. If pages are still missing, the content was not present in the original.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What kind of damage can this fix?',
+        a: 'Broken cross-reference tables, stray bytes, and minor object errors. It cannot recover content that was never saved, was cut off, or lives in a damaged embedded file.',
+      },
+      {
+        q: 'My PDF is password-protected. Can I repair it?',
+        a: 'Unlock it first. PDFNest needs the password to read the file, and repair does not bypass encryption.',
+      },
+      {
+        q: 'Will repair change the pages?',
+        a: 'No. It re-saves readable objects. Text, images, and page sizes are preserved as far as the parser can read them.',
+      },
+    ],
+    related: ['unlock-pdf', 'flatten-pdf', 'compress-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'flatten-pdf',
+    name: 'Flatten PDF',
+    h1: 'Flatten a PDF',
+    metaTitle: 'Flatten PDF forms and layers privately',
+    metaDescription:
+      'Turn form fields, annotations, and layers into one fixed page image. Choose the resolution and download. No uploads, free.',
+    blurb: 'Turn forms, annotations, and layers into one fixed, uneditable page.',
+    intro:
+      'Flattening renders each page and rebuilds the PDF, so form fields and annotations become part of the page. Text stops being selectable; that is the trade-off.',
+    category: 'optimize',
+    icon: 'flatten',
+    keywords: ['flatten pdf', 'flatten pdf forms', 'make pdf uneditable', 'flatten pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a document with form fields, comments, or layers that you want to fix in place.',
+      },
+      {
+        title: 'Choose the quality',
+        body: '150 DPI is a good balance for screens and office printing. Use 220 DPI for small text or archival copies.',
+      },
+      {
+        title: 'Download the flat copy',
+        body: 'Each page is rendered and rebuilt as a single image. Fields and annotations can no longer be edited.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does flattening remove form fields?',
+        a: 'Yes. Fields and annotations are rendered into the page image, so they can no longer be edited or submitted. Fill the form before flattening.',
+      },
+      {
+        q: 'Will the text still be searchable?',
+        a: 'No. Flattening rasterizes the page. If you need a text layer back, run OCR PDF on the flattened file. Compress PDF is a better choice when you only need a smaller file.',
+      },
+      {
+        q: 'What resolution should I choose?',
+        a: '150 DPI suits most office documents. 220 DPI is sharper for small print but produces larger files and uses more memory.',
+      },
+    ],
+    related: ['compress-pdf', 'protect-pdf', 'pdf-to-jpg'],
+  },
+  {
+    amount: 0,
+    slug: 'pdf-to-pdfa',
+    name: 'PDF to PDF/A',
+    h1: 'Convert a PDF to PDF/A',
+    metaTitle: 'Convert PDF to PDF/A for archiving',
+    metaDescription:
+      'Prepare a PDF for long-term archiving with PDF/A-2B or PDF/A-3B conversion. Runs in your browser, no uploads. Free to try.',
+    blurb: 'Prepare a PDF for long-term archiving with a PDF/A profile.',
+    intro:
+      'PDF/A restricts features that make long-term display unreliable. PDFNest converts the file locally and writes archival metadata. Check the result with your organisation’s validator before relying on it.',
+    category: 'optimize',
+    icon: 'pdf-to-pdfa',
+    keywords: ['pdf to pdfa', 'pdf a conversion', 'archive pdf', 'pdfa 2b', 'pdfa 3b'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document you want to archive. PDFNest reads it locally with the PDF/A converter.',
+      },
+      {
+        title: 'Choose a profile',
+        body: 'PDF/A-2B is the safer default for ordinary documents. PDF/A-3B can embed arbitrary files when your archive requires it.',
+      },
+      {
+        title: 'Download and validate',
+        body: 'Save the converted file and run it through your organisation’s PDF/A validator before it becomes the record copy.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is the result guaranteed to be PDF/A compliant?',
+        a: 'No tool can promise that for every file. PDFNest applies the profile and archival metadata, but complex transparency, unusual fonts, or non-standard colour spaces may still fail a strict validator.',
+      },
+      {
+        q: 'What is the difference between 2B and 3B?',
+        a: 'Both allow basic interactive features. 3B can embed arbitrary files, which some archiving workflows require. 2B is the safer default for ordinary documents.',
+      },
+      {
+        q: 'Will the document look different?',
+        a: 'The visible content should stay the same. Some colour and transparency handling may be adjusted to meet the profile, so compare a few pages before you archive the result.',
+      },
+    ],
+    related: ['compress-pdf', 'flatten-pdf', 'protect-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'redact-pdf',
+    name: 'Redact PDF',
+    h1: 'Redact a PDF',
+    metaTitle: 'Redact PDF content permanently',
+    metaDescription:
+      'Draw boxes over sensitive text and remove it from the file. Pages are rasterized so the hidden content is gone. Local, private, free.',
+    blurb: 'Draw boxes over sensitive text and remove it from the file for good.',
+    intro:
+      'Mark each area to remove, then PDFNest rasterizes the page without that content. The output has no hidden text under the black boxes, which is the difference between redaction and a marker pen.',
+    category: 'secure',
+    icon: 'redact',
+    keywords: ['redact pdf', 'black out pdf text', 'remove sensitive pdf content', 'redact pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document and open the page that needs redaction.',
+      },
+      {
+        title: 'Draw the boxes',
+        body: 'Drag over names, numbers, or any sensitive area. Add boxes on as many pages as needed.',
+      },
+      {
+        title: 'Download the redacted copy',
+        body: 'PDFNest renders the pages and removes the marked content from the output. Check every page before sharing.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is the content really removed?',
+        a: 'Yes. The marked page is rasterized without the content under the boxes, so there is no hidden text layer to recover. This is different from drawing a black rectangle on top.',
+      },
+      {
+        q: 'Can I redact a scanned PDF?',
+        a: 'Yes. The boxes work on the visible page. If you need searchable text afterwards, run OCR PDF on the redacted file.',
+      },
+      {
+        q: 'Should I check the result?',
+        a: 'Always. Open the downloaded file and search for the removed text. Redaction is irreversible, so keep the original in a safe place.',
+      },
+    ],
+    related: ['crop-pdf', 'protect-pdf', 'flatten-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'annotate-pdf',
+    name: 'Annotate PDF',
+    h1: 'Annotate a PDF',
+    metaTitle: 'Add notes and highlights to a PDF',
+    metaDescription:
+      'Add text notes, highlights, and simple shapes to a PDF page. Choose colours, place them precisely, and download. No uploads, free.',
+    blurb: 'Add notes, highlights, and simple marks without a full PDF editor.',
+    intro:
+      'Place a text note, highlight a passage, or draw a rectangle on the page. Annotations are drawn into the PDF so they appear in any reader.',
+    category: 'edit',
+    icon: 'annotate',
+    keywords: ['annotate pdf', 'add notes to pdf', 'highlight pdf', 'annotate pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document and choose the page you want to mark.',
+      },
+      {
+        title: 'Add your annotations',
+        body: 'Type a note, drag a highlight, or draw a box. Pick a colour and adjust the size.',
+      },
+      {
+        title: 'Download the marked copy',
+        body: 'The marks are drawn into the page and saved to a new PDF.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Are the annotations editable afterwards?',
+        a: 'No. They are drawn into the page content, not added as PDF comment objects. Keep the original if you may need to change them.',
+      },
+      {
+        q: 'Can I annotate every page?',
+        a: 'Yes. Move through the pages and add marks where needed before downloading.',
+      },
+      {
+        q: 'Will the annotations appear in other readers?',
+        a: 'Yes. They are part of the page, so any PDF reader shows them.',
+      },
+    ],
+    related: ['sign-pdf', 'fill-pdf-forms', 'redact-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'protect-pdf',
+    name: 'Protect PDF',
+    h1: 'Protect a PDF with a password',
+    metaTitle: 'Password-protect a PDF privately',
+    metaDescription:
+      'Add AES-256 password protection and choose what recipients can print, copy, or change. Runs in your browser. No uploads, free.',
+    blurb: 'Lock a PDF with a password and decide what recipients may do with it.',
+    intro:
+      'Set an open password, choose whether printing and copying are allowed, and download an encrypted copy. The password never leaves your device.',
+    category: 'secure',
+    icon: 'protect',
+    keywords: ['protect pdf', 'password protect pdf', 'encrypt pdf', 'lock pdf without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document you want to protect.',
+      },
+      {
+        title: 'Set the password and permissions',
+        body: 'Choose a strong open password and decide whether recipients can print, copy, edit, or annotate.',
+      },
+      {
+        title: 'Download the encrypted copy',
+        body: 'PDFNest writes an AES-256 encrypted PDF. Store the password safely; it cannot be recovered.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What happens if I lose the password?',
+        a: 'There is no recovery. PDFNest does not store passwords, so keep a copy in a password manager before you share the file.',
+      },
+      {
+        q: 'Can recipients still screenshot the page?',
+        a: 'Yes. PDF permissions discourage copying and printing, but they cannot stop a screenshot or a camera. Use redaction for content that must not be seen.',
+      },
+      {
+        q: 'Is the encryption done on a server?',
+        a: 'No. The file is encrypted in this tab with @cantoo/pdf-lib. Nothing is uploaded.',
+      },
+    ],
+    related: ['unlock-pdf', 'redact-pdf', 'sign-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'unlock-pdf',
+    name: 'Unlock PDF',
+    h1: 'Unlock a PDF',
+    metaTitle: 'Remove a PDF password you know',
+    metaDescription:
+      'Remove password protection from a PDF you own, in your browser. Enter the password once and download an unlocked copy. No uploads.',
+    blurb: 'Remove password protection from a PDF when you know the password.',
+    intro:
+      'Enter the current password and PDFNest saves a clean, unencrypted copy. Use it only on documents you have permission to modify.',
+    category: 'secure',
+    icon: 'unlock',
+    keywords: ['unlock pdf', 'remove pdf password', 'decrypt pdf', 'unlock pdf without upload'],
+    steps: [
+      {
+        title: 'Load the protected PDF',
+        body: 'Drop in the file. PDFNest asks for the password it needs to read it.',
+      },
+      {
+        title: 'Enter the password',
+        body: 'Type the current open password. A wrong password produces a clear message and does not use a task.',
+      },
+      {
+        title: 'Download the unlocked copy',
+        body: 'PDFNest saves the readable document without encryption. Anyone with the new file can open it.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can PDFNest crack a password I do not know?',
+        a: 'No. It only removes protection when you can already open the file. There is no brute force.',
+      },
+      {
+        q: 'Is it legal to remove a password?',
+        a: 'Only when you own the document or have permission. Do not use this tool to bypass someone else’s access controls.',
+      },
+      {
+        q: 'Does unlocking change the content?',
+        a: 'No. It re-saves the readable pages without encryption. Forms and annotations are preserved as far as the library supports them.',
+      },
+    ],
+    related: ['protect-pdf', 'repair-pdf', 'fill-pdf-forms'],
+  },
+  {
+    amount: 0,
+    slug: 'pdf-to-excel',
+    name: 'PDF to Excel',
+    h1: 'Convert a PDF to Excel',
+    metaTitle: 'PDF to Excel without uploading',
+    metaDescription:
+      'Turn PDF text into an .xlsx workbook, one sheet per page. Rows and columns are inferred from position. Local and private.',
+    blurb: 'Turn PDF text into a spreadsheet you can sort, filter, and edit.',
+    intro:
+      'PDFNest extracts lines and writes them into an .xlsx workbook, with one sheet per page by default. Table columns are inferred from spacing, so simple tables work best.',
+    category: 'convert',
+    icon: 'pdf-to-excel',
+    keywords: ['pdf to excel', 'pdf to xlsx', 'convert pdf table to spreadsheet', 'pdf to excel without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a text-based PDF with a table or a simple list.',
+      },
+      {
+        title: 'Choose the sheet layout',
+        body: 'Keep one sheet per page, or stack every page into a single sheet with page markers.',
+      },
+      {
+        title: 'Download the .xlsx',
+        body: 'Open the workbook in Excel, Google Sheets, or LibreOffice and adjust the columns that need it.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will complex tables convert perfectly?',
+        a: 'No. The converter infers columns from text position. Merged cells, multi-line cells, and scanned tables may not line up.',
+      },
+      {
+        q: 'Can I get one sheet instead of many?',
+        a: 'Yes. Turn off “One sheet per page” and the pages are stacked in a single sheet with page markers.',
+      },
+      {
+        q: 'Does it support formulas?',
+        a: 'No. The output contains values, not formulas. Add formulas in Excel after conversion.',
+      },
+    ],
+    related: ['pdf-to-word', 'pdf-to-text', 'excel-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'pdf-to-powerpoint',
+    name: 'PDF to PowerPoint',
+    h1: 'Convert a PDF to PowerPoint',
+    metaTitle: 'PDF to PowerPoint without uploading',
+    metaDescription:
+      'Turn each PDF page into a 16:9 slide image in a .pptx deck. Choose the resolution and download. Runs locally, free.',
+    blurb: 'Turn each PDF page into a slide you can present or rearrange.',
+    intro:
+      'PDFNest renders every page as a high-resolution image and places it on a 16:9 slide. The text is not editable, but the deck is reliable and looks exactly like the PDF.',
+    category: 'convert',
+    icon: 'pdf-to-powerpoint',
+    keywords: ['pdf to powerpoint', 'pdf to pptx', 'convert pdf to slides', 'pdf to powerpoint without upload'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in the document you want to present. Every page becomes one slide.',
+      },
+      {
+        title: 'Choose the resolution',
+        body: '150 DPI is sharp for most projectors. Use 200 DPI for print or large screens; the file will be larger.',
+      },
+      {
+        title: 'Download the .pptx',
+        body: 'Each slide is an image of the PDF page, sized for a 16:9 deck. Rearrange or present it in PowerPoint.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I edit the text in PowerPoint?',
+        a: 'No. Each slide is an image of the PDF page. Use PDF to Word if you need editable text.',
+      },
+      {
+        q: 'Why 16:9?',
+        a: 'It is the standard widescreen slide size. Portrait pages are centered with space on the sides.',
+      },
+      {
+        q: 'What resolution should I choose?',
+        a: '150 DPI is sharp for most projectors. Use 200 DPI for print or large screens; the file will be larger.',
+      },
+    ],
+    related: ['pdf-to-jpg', 'powerpoint-to-pdf', 'pdf-to-word'],
+  },
+  {
+    amount: 0,
+    slug: 'excel-to-pdf',
+    name: 'Excel to PDF',
+    h1: 'Convert Excel to PDF',
+    metaTitle: 'Excel to PDF without uploading',
+    metaDescription:
+      'Turn an .xlsx workbook into a PDF with readable tables, repeated headers, and landscape pages when needed. Local, private, free.',
+    blurb: 'Turn a spreadsheet into a PDF that prints cleanly, without uploads.',
+    intro:
+      'PDFNest reads the workbook, lays out each sheet as a table, and picks landscape when the sheet is wide. Formulas are shown as their stored values; charts and pivot tables are not rendered.',
+    category: 'convert',
+    icon: 'excel-to-pdf',
+    keywords: ['excel to pdf', 'xlsx to pdf', 'convert spreadsheet to pdf', 'excel to pdf without upload'],
+    steps: [
+      {
+        title: 'Load the workbook',
+        body: 'Drop in an .xlsx file. Each sheet is read locally, including values and simple formatting.',
+      },
+      {
+        title: 'Choose the page setup',
+        body: 'Pick A4 or Letter, automatic or landscape orientation, and whether to draw grid lines.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'Each sheet becomes a table with repeated headers. Wide sheets are scaled or split across pages.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Are formulas calculated?',
+        a: 'No. PDFNest reads the values stored in the workbook by Excel. If a formula has not been calculated and saved, the cell may be empty.',
+      },
+      {
+        q: 'Will charts and images appear?',
+        a: 'No. Charts, images, shapes, and pivot tables are not rendered. The table data is.',
+      },
+      {
+        q: 'Why did my sheet split across pages?',
+        a: 'Wide sheets are scaled down and, when necessary, split into column groups with the first column repeated. Choose landscape or a smaller range in Excel for a cleaner result.',
+      },
+    ],
+    related: ['pdf-to-excel', 'docx-to-pdf', 'powerpoint-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'powerpoint-to-pdf',
+    name: 'PowerPoint to PDF',
+    h1: 'Convert PowerPoint to PDF',
+    metaTitle: 'PowerPoint to PDF without uploading',
+    metaDescription:
+      'Turn a .pptx deck into a PDF with slide-sized pages, text boxes, and images. Runs in your browser. No uploads, free.',
+    blurb: 'Turn a slide deck into a PDF that opens anywhere.',
+    intro:
+      'PDFNest reads the .pptx, lays out text boxes and images on slide-sized pages, and writes a PDF. Charts, SmartArt, animations, and exact theme effects are simplified.',
+    category: 'convert',
+    icon: 'powerpoint-to-pdf',
+    keywords: ['powerpoint to pdf', 'pptx to pdf', 'convert slides to pdf', 'powerpoint to pdf without upload'],
+    steps: [
+      {
+        title: 'Load the deck',
+        body: 'Drop in a .pptx file. Each slide is read locally; the old binary .ppt format is not supported.',
+      },
+      {
+        title: 'Lay out the slides',
+        body: 'Text boxes, images, and backgrounds are placed on slide-sized pages. Complex effects are simplified.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'The deck becomes a PDF that opens in any reader. Check charts and unusual fonts before sharing.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will the slides look exactly the same?',
+        a: 'Text boxes, images, and backgrounds are laid out. Charts, SmartArt, animations, and some theme effects are not rendered, so complex decks may look simpler.',
+      },
+      {
+        q: 'Does it support .ppt files?',
+        a: 'No. Save the deck as .pptx first. The old binary format is not supported.',
+      },
+      {
+        q: 'Are speaker notes included?',
+        a: 'No. The PDF contains the slide content, not the notes.',
+      },
+    ],
+    related: ['pdf-to-powerpoint', 'docx-to-pdf', 'excel-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'html-to-pdf',
+    name: 'HTML to PDF',
+    h1: 'Convert HTML to PDF',
+    metaTitle: 'HTML to PDF without uploading',
+    metaDescription:
+      'Turn HTML into a PDF with headings, paragraphs, lists, tables, and images. Paste markup or load a file. Local, private, free.',
+    blurb: 'Turn HTML into a clean PDF without sending the page to a server.',
+    intro:
+      'Paste HTML or load a local .html file. PDFNest lays out the readable content with Noto Sans and writes a PDF. CSS is simplified, JavaScript is not run, and remote images may be omitted.',
+    category: 'convert',
+    icon: 'html-to-pdf',
+    keywords: ['html to pdf', 'convert html to pdf', 'html file to pdf', 'html to pdf without upload'],
+    steps: [
+      {
+        title: 'Add your HTML',
+        body: 'Paste markup into the editor, or load a local .html file. Scripts are ignored.',
+      },
+      {
+        title: 'Choose the page setup',
+        body: 'Pick A4 or Letter, a margin, and an optional document title.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'The readable content is laid out and paginated locally. Nothing is sent to a rendering service.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I convert a URL?',
+        a: 'Not yet. PDFNest does not fetch pages from the web, because that would send the request to a third party and often fails on modern sites. Save the page as HTML and load the file instead.',
+      },
+      {
+        q: 'Will the CSS look the same?',
+        a: 'Basic typography, spacing, lists, tables, and colours are supported. Complex layouts, flexbox, grid, web fonts, and animations are simplified.',
+      },
+      {
+        q: 'Are remote images included?',
+        a: 'Data-URL images are embedded. Remote images are omitted by default, so the result may show a placeholder.',
+      },
+    ],
+    related: ['markdown-to-pdf', 'docx-to-pdf', 'text-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'text-to-pdf',
+    name: 'Text to PDF',
+    h1: 'Convert text to PDF',
+    metaTitle: 'Text to PDF without uploading',
+    metaDescription:
+      'Turn plain text into a clean, paginated PDF with a readable font and sensible margins. Paste text or load a .txt file. Free.',
+    blurb: 'Turn plain text into a tidy, paginated PDF in a readable font.',
+    intro:
+      'Paste text or load a .txt file. PDFNest wraps the lines, preserves blank lines, and paginates with Noto Sans. No formatting is invented.',
+    category: 'convert',
+    icon: 'text-to-pdf',
+    keywords: ['text to pdf', 'txt to pdf', 'convert text file to pdf', 'text to pdf without upload'],
+    steps: [
+      {
+        title: 'Add your text',
+        body: 'Paste plain text into the editor, or load a .txt file from your device.',
+      },
+      {
+        title: 'Choose the type size',
+        body: 'Pick 9, 11, or 13 pt and A4 or Letter. Margins stay at a comfortable 56 pt.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'Long lines wrap automatically and blank lines are preserved. The file is written locally.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is Unicode supported?',
+        a: 'Yes. Noto Sans covers Latin, Greek, and Cyrillic. Emoji and some rare scripts may fall back to a placeholder.',
+      },
+      {
+        q: 'Can I change the font size?',
+        a: 'Yes. Pick 9, 11, or 13 pt and A4 or Letter. Margins are fixed at a comfortable 56 pt.',
+      },
+      {
+        q: 'Will my line breaks be preserved?',
+        a: 'Yes. Manual line breaks and blank lines are kept; long lines wrap automatically.',
+      },
+    ],
+    related: ['markdown-to-pdf', 'html-to-pdf', 'docx-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'markdown-to-pdf',
+    name: 'Markdown to PDF',
+    h1: 'Convert Markdown to PDF',
+    metaTitle: 'Markdown to PDF without uploading',
+    metaDescription:
+      'Turn Markdown into a clean PDF with headings, lists, tables, code blocks, and quotes. Paste or load a .md file. Local, private, free.',
+    blurb: 'Turn Markdown into a clean PDF for sharing, printing, or review.',
+    intro:
+      'PDFNest renders GitHub-flavoured Markdown with marked, then lays it out with the HTML engine. Headings, lists, tables, code blocks, and quotes are supported.',
+    category: 'convert',
+    icon: 'markdown-to-pdf',
+    keywords: ['markdown to pdf', 'md to pdf', 'convert markdown to pdf', 'markdown pdf without upload'],
+    steps: [
+      {
+        title: 'Add your Markdown',
+        body: 'Paste Markdown into the editor, or load a .md file from your device.',
+      },
+      {
+        title: 'Render the document',
+        body: 'Marked converts headings, lists, tables, code blocks, and quotes to HTML, then the layout engine paginates it.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'The result is a clean single-column document. Check complex tables and code blocks before sharing.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Which Markdown features are supported?',
+        a: 'Headings, paragraphs, bold, italic, links, lists, blockquotes, tables, inline code, fenced code blocks, and horizontal rules. Raw HTML is parsed as basic markup; scripts and styles are ignored.',
+      },
+      {
+        q: 'Are remote images included?',
+        a: 'Data-URL images work. Remote images are omitted by default, so the PDF may show a placeholder.',
+      },
+      {
+        q: 'Can I use the result for a report?',
+        a: 'Yes, for clean single-column documents. Complex CSS, page headers, and a table of contents are not generated.',
+      },
+    ],
+    related: ['html-to-pdf', 'pdf-to-text', 'text-to-pdf'],
+  },
+  {
+    amount: 0,
+    slug: 'scan-to-pdf',
+    name: 'Scan to PDF',
+    h1: 'Scan a document to PDF',
+    metaTitle: 'Scan documents to PDF in your browser',
+    metaDescription:
+      'Use your camera or photos to create a PDF. Adjust the crop and contrast, reorder pages, and download. Camera starts only when you ask. Free.',
+    blurb: 'Turn phone photos or camera captures into a tidy, readable PDF.',
+    intro:
+      'Start the camera or add photos, crop the page, improve the contrast, and arrange the order. Everything is processed on your device; the camera is only active while you are capturing.',
+    category: 'convert',
+    icon: 'scan-to-pdf',
+    keywords: ['scan to pdf', 'camera to pdf', 'phone scanner pdf', 'scan document without upload'],
+    steps: [
+      {
+        title: 'Capture or add photos',
+        body: 'Start the camera and take a picture, or add JPG and PNG files from your device.',
+      },
+      {
+        title: 'Clean up the pages',
+        body: 'Crop the page, straighten the orientation, and apply a light contrast boost. Reorder the pages if needed.',
+      },
+      {
+        title: 'Download the PDF',
+        body: 'PDFNest builds one PDF with consistent pages. The images never leave your device.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is the camera always on?',
+        a: 'No. It starts only when you press Start camera and stops when you close the scanner or leave the page. PDFNest never records audio or video.',
+      },
+      {
+        q: 'Can I use existing photos?',
+        a: 'Yes. Add JPG or PNG images from your device, crop them, and arrange the order before building the PDF.',
+      },
+      {
+        q: 'Does it remove shadows and perspective?',
+        a: 'PDFNest applies a light contrast and background cleanup. It does not do full perspective correction, so hold the phone parallel to the page for the best result.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'make-pdf-searchable', 'compress-pdf'],
+  },
 ];
 
 /** Order used on the home page and the top of the tools directory. */
@@ -1455,6 +2130,21 @@ export const POPULAR_SLUGS = [
 ] as const;
 
 export const NEW_TOOL_SLUGS = new Set<string>([
+  'repair-pdf',
+  'flatten-pdf',
+  'pdf-to-pdfa',
+  'redact-pdf',
+  'annotate-pdf',
+  'protect-pdf',
+  'unlock-pdf',
+  'pdf-to-excel',
+  'pdf-to-powerpoint',
+  'excel-to-pdf',
+  'powerpoint-to-pdf',
+  'html-to-pdf',
+  'text-to-pdf',
+  'markdown-to-pdf',
+  'scan-to-pdf',
   'docx-to-pdf',
   'n-up-pdf',
   'resize-pdf',
@@ -1496,6 +2186,21 @@ export const TOOL_ALIASES: Record<string, string> = {
   'pdf-to-csv': 'Extract tables as CSV',
   'add-image-to-pdf': 'Stamp a photo or logo',
   'csv-to-pdf': 'Print a CSV as PDF',
+  'repair-pdf': 'Rebuild a damaged file',
+  'flatten-pdf': 'Make a PDF uneditable',
+  'pdf-to-pdfa': 'Archive-ready PDF',
+  'redact-pdf': 'Black out sensitive text',
+  'annotate-pdf': 'Add notes and marks',
+  'protect-pdf': 'Lock with a password',
+  'unlock-pdf': 'Remove a known password',
+  'pdf-to-excel': 'PDF to spreadsheet',
+  'pdf-to-powerpoint': 'PDF to slides',
+  'excel-to-pdf': 'Spreadsheet to PDF',
+  'powerpoint-to-pdf': 'Slides to PDF',
+  'html-to-pdf': 'Web page to PDF',
+  'text-to-pdf': 'Plain text to PDF',
+  'markdown-to-pdf': 'Markdown to PDF',
+  'scan-to-pdf': 'Camera to PDF',
 };
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(TOOLS.map((tool) => [tool.slug, tool]));

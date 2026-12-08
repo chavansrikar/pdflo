@@ -19,6 +19,10 @@ coverage/
 # generated
 public/pdf.worker.min.mjs
 public/tesseract/
+public/ocr/
+
+# local QA
+.qa/
 
 # misc
 .DS_Store

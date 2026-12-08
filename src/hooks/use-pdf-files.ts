@@ -16,7 +16,7 @@ export type PdfItem = {
 export type PdfItemPatch = Partial<Pick<PdfItem, 'name' | 'size' | 'data' | 'pages'>>;
 
 /** Single-PDF selection with validation and page counting. */
-export function useSinglePdf() {
+export function useSinglePdf({ allowEncrypted = false }: { allowEncrypted?: boolean } = {}) {
   const [file, setFile] = useState<PdfItem | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loadingFile, setLoadingFile] = useState(false);
@@ -28,7 +28,7 @@ export function useSinglePdf() {
     setLoadingFile(true);
     try {
       const source = await readPdfFile(candidate);
-      const pages = await getPageCount(source.data);
+      const pages = await getPageCount(source.data, { ignoreEncryption: allowEncrypted });
       setFile({
         id: uid(),
         name: source.name,
@@ -42,7 +42,7 @@ export function useSinglePdf() {
     } finally {
       setLoadingFile(false);
     }
-  }, []);
+  }, [allowEncrypted]);
 
   const clear = useCallback(() => {
     setFile(null);
