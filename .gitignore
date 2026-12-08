@@ -23,6 +23,7 @@ public/ocr/
 
 # local QA
 .qa/
+public/qa/
 
 # misc
 .DS_Store

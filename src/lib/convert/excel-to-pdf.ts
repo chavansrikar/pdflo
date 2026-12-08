@@ -487,10 +487,13 @@ export async function excelToPdf(file: File, options: ExcelPdfOptions = {}): Pro
   }
 
   const fontBytes = await loadFontBytes(options.fontBytes);
-  const [{ PDFDocument, rgb }, fontkit] = await Promise.all([
+  const [pdfLib, fontkitModule] = await Promise.all([
     import('pdf-lib'),
     import('@pdf-lib/fontkit'),
   ]);
+  const { PDFDocument, rgb } = pdfLib;
+  const fontkit =
+    (fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule;
 
   const document = await PDFDocument.create();
   document.registerFontkit(
