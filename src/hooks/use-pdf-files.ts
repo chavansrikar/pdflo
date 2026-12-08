@@ -14,7 +14,7 @@ export type PdfItem = {
 };
 
 /** Single-PDF selection with validation and page counting. */
-export function useSinglePdf() {
+export function useSinglePdf(options: { allowEncrypted?: boolean } = {}) {
   const [file, setFile] = useState<PdfItem | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loadingFile, setLoadingFile] = useState(false);
@@ -26,7 +26,9 @@ export function useSinglePdf() {
     setLoadingFile(true);
     try {
       const source = await readPdfFile(candidate);
-      const pages = await getPageCount(source.data);
+      const pages = await getPageCount(source.data, {
+        ignoreEncryption: options.allowEncrypted,
+      });
       setFile({
         id: uid(),
         name: source.name,
@@ -40,7 +42,7 @@ export function useSinglePdf() {
     } finally {
       setLoadingFile(false);
     }
-  }, []);
+  }, [options.allowEncrypted]);
 
   const clear = useCallback(() => {
     setFile(null);

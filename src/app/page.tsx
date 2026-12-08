@@ -144,9 +144,9 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
-              Merge, split, organize, number, watermark, convert, and compress PDFs — right here in your
-              browser. Your document is read from your disk, processed on your device, and saved straight
-              back. There is no upload button because there is no upload.
+              Merge, split, organize, sign, redact, protect, OCR, convert, and compress PDFs — right here in
+              your browser. Your document is read from your disk, processed on your device, and saved
+              straight back. There is no upload button because there is no upload.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -257,7 +257,7 @@ export default function HomePage() {
                 The toolkit
               </p>
               <h2 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-[2.9rem]">
-                Eight focused tools. One quiet promise.
+                Every PDF chore. One quiet promise.
               </h2>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
                 No “AI-powered” everything. Just the PDF chores people actually have, done well, in a tab

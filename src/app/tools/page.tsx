@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, Lock, ShieldCheck } from 'lucide-react';
-import { ToolIcon } from '@/components/ToolIcon';
+import { Lock, ShieldCheck } from 'lucide-react';
+import { ToolDirectory } from '@/components/ToolDirectory';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
 import { TOOLS_BY_CATEGORY } from '@/lib/tools';
@@ -9,7 +8,7 @@ import { TOOLS_BY_CATEGORY } from '@/lib/tools';
 export const metadata: Metadata = {
   title: 'All PDF tools',
   description:
-    'Every Sheaf PDF tool in one place: merge, split, organize, page numbers, watermark, images to PDF, PDF to images, and compression. All processed in your browser without uploads.',
+    'Every Sheaf PDF tool in one place: organize, edit, sign, redact, protect, OCR, compress, and convert between PDF, images, Word, Excel, PowerPoint, HTML, and Markdown. All processed in your browser without uploads.',
   alternates: { canonical: '/tools' },
 };
 
@@ -25,8 +24,8 @@ export default function ToolsPage() {
           Pick the PDF job. Leave the upload anxiety behind.
         </h1>
         <p className="mt-5 text-[17px] leading-relaxed text-ink-muted">
-          Eight tools, each built for a specific task. Every one runs with pdf-lib and pdf.js inside your
-          browser tab. No account, no file transfer, no queue.
+          Thirty-five focused tools, each built for a specific task. They run with pdf-lib, pdf.js, and
+          other local libraries inside your browser tab. No account, no file transfer, no queue.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
@@ -40,54 +39,7 @@ export default function ToolsPage() {
         </div>
       </div>
 
-      <div className="mt-14 space-y-14">
-        {TOOLS_BY_CATEGORY.map((group) => (
-          <section key={group.category} aria-labelledby={`category-${group.category}`}>
-            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-4">
-              <div>
-                <h2
-                  id={`category-${group.category}`}
-                  className="font-display text-3xl tracking-tight text-ink"
-                >
-                  {group.label}
-                </h2>
-                <p className="mt-1 text-sm text-ink-muted">{group.description}</p>
-              </div>
-              <span className="text-xs tabular-nums text-ink-muted">
-                {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
-              </span>
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.tools.map((tool) => (
-                <Link
-                  key={tool.slug}
-                  href={`/tools/${tool.slug}`}
-                  className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-mint-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-mint-50 text-mint-700 transition-colors group-hover:bg-mint-600 group-hover:text-white">
-                      <ToolIcon name={tool.icon} className="h-5 w-5" />
-                    </span>
-                    <span className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-muted">
-                      No upload
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-medium text-ink">{tool.name}</h3>
-                  <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-ink-muted">{tool.blurb}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-mint-700">
-                    Open tool
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      <ToolDirectory groups={TOOLS_BY_CATEGORY} className="mt-10" />
 
       <div className="mt-16 flex flex-col gap-5 rounded-3xl border border-line bg-cream p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
         <div className="max-w-xl">

@@ -1,0 +1,541 @@
+import { PdfError } from '@/lib/pdf/errors';
+import { sealPdf } from '@/lib/pdf/io';
+import { clamp } from '@/lib/format';
+import type { PDFFont, PDFPage, RGB } from 'pdf-lib';
+import { readXlsx, type XlsxCell, type XlsxSheet } from './xlsx-reader';
+
+export type ExcelPdfOptions = {
+  pageSize?: 'a4' | 'letter';
+  orientation?: 'auto' | 'portrait' | 'landscape';
+  gridlines?: boolean;
+  /** Tests can inject the bundled Noto Sans files instead of fetching them. */
+  fontBytes?: { regular: Uint8Array; bold?: Uint8Array };
+};
+
+const PAGE_SIZES = {
+  a4: { width: 595.28, height: 841.89 },
+  letter: { width: 612, height: 792 },
+} as const;
+
+const MARGIN = 36;
+const FOOTER_SPACE = 20;
+const MAX_PAGES = 500;
+const DEFAULT_COLUMN_CHARS = 8.43;
+const EMPTY_CELL: XlsxCell = { value: '', type: 'empty' };
+
+type FontBytes = { regular: Uint8Array; bold: Uint8Array };
+type EmbeddedFonts = { regular: PDFFont; bold: PDFFont };
+type PdfColor = RGB;
+
+type NormalizedSheet = { rows: XlsxCell[][]; firstColumn: number };
+type ColumnSegment = { indexes: number[]; widths: number[] };
+type CellLayout = { lines: string[]; align: 'left' | 'right' };
+type RowLayout = { cells: CellLayout[]; height: number; header: boolean };
+type PagePlan = { segment: ColumnSegment; rows: RowLayout[] };
+type SheetPlan = {
+  name: string;
+  width: number;
+  height: number;
+  fontSize: number;
+  pages: PagePlan[];
+  empty: boolean;
+};
+
+const FONT_FILES = {
+  regular: 'NotoSans-Regular.ttf',
+  bold: 'NotoSans-Bold.ttf',
+} as const;
+
+const fontCache = new Map<keyof typeof FONT_FILES, Promise<Uint8Array>>();
+
+function readNodeFont(name: keyof typeof FONT_FILES): Uint8Array | null {
+  try {
+    const getBuiltin = (
+      globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }
+    ).process?.getBuiltinModule;
+    if (!getBuiltin) return null;
+    const fs = getBuiltin('node:fs') as { readFileSync: (path: URL) => Uint8Array };
+    const url = new URL(`../../../public/fonts/${FONT_FILES[name]}`, import.meta.url);
+    return new Uint8Array(fs.readFileSync(url));
+  } catch {
+    return null;
+  }
+}
+
+function loadFontFile(name: keyof typeof FONT_FILES): Promise<Uint8Array> {
+  const cached = fontCache.get(name);
+  if (cached) return cached;
+
+  const pending = (async () => {
+    if (typeof window === 'undefined') {
+      const fromDisk = readNodeFont(name);
+      if (fromDisk) return fromDisk;
+    }
+    if (typeof fetch !== 'function') {
+      throw new PdfError('The PDF font could not be loaded in this browser.', 'internal');
+    }
+    let response: Response;
+    try {
+      response = await fetch(`/fonts/${FONT_FILES[name]}`);
+    } catch {
+      throw new PdfError('The PDF font could not be loaded. Reload the page and try again.', 'internal');
+    }
+    if (!response.ok) {
+      throw new PdfError('The PDF font could not be loaded. Reload the page and try again.', 'internal');
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  })();
+
+  pending.catch(() => fontCache.delete(name));
+  fontCache.set(name, pending);
+  return pending;
+}
+
+async function loadFontBytes(injected?: ExcelPdfOptions['fontBytes']): Promise<FontBytes> {
+  if (injected?.regular) {
+    return { regular: injected.regular, bold: injected.bold ?? injected.regular };
+  }
+  const [regular, bold] = await Promise.all([loadFontFile('regular'), loadFontFile('bold')]);
+  return { regular, bold };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Layout                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function normalizeRows(sheet: XlsxSheet): NormalizedSheet {
+  const nonEmpty = sheet.rows.filter((row) =>
+    row.some((cell) => cell && cell.type !== 'empty' && cell.value.trim() !== ''),
+  );
+  if (nonEmpty.length === 0) return { rows: [], firstColumn: 0 };
+
+  let firstColumn = Number.POSITIVE_INFINITY;
+  let lastColumn = -1;
+  for (const row of nonEmpty) {
+    for (let index = 0; index < row.length; index += 1) {
+      const cell = row[index];
+      if (cell && cell.type !== 'empty' && cell.value.trim() !== '') {
+        firstColumn = Math.min(firstColumn, index);
+        lastColumn = Math.max(lastColumn, index);
+      }
+    }
+  }
+  if (lastColumn < 0 || !Number.isFinite(firstColumn)) return { rows: [], firstColumn: 0 };
+
+  const rows = nonEmpty.map((row) => {
+    const output: XlsxCell[] = [];
+    for (let index = firstColumn; index <= lastColumn; index += 1) {
+      output.push(row[index] ?? EMPTY_CELL);
+    }
+    return output;
+  });
+  return { rows, firstColumn };
+}
+
+function naturalColumnWidths(
+  sheet: XlsxSheet,
+  firstColumn: number,
+  columnCount: number,
+  fontSize: number,
+): number[] {
+  const widths: number[] = [];
+  for (let index = 0; index < columnCount; index += 1) {
+    const raw = sheet.columnWidths?.[firstColumn + index] ?? DEFAULT_COLUMN_CHARS;
+    const characters = raw > 0 ? raw : DEFAULT_COLUMN_CHARS;
+    widths.push(clamp(characters * fontSize * 0.62, 30, 260));
+  }
+  return widths;
+}
+
+function buildSegments(widths: number[], availableWidth: number): ColumnSegment[] {
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  if (total <= availableWidth) {
+    return [{ indexes: widths.map((_width, index) => index), widths }];
+  }
+
+  const segments: ColumnSegment[] = [];
+  let indexes = [0];
+  let currentWidth = widths[0];
+
+  for (let index = 1; index < widths.length; index += 1) {
+    if (currentWidth + widths[index] <= availableWidth || indexes.length === 1) {
+      indexes.push(index);
+      currentWidth += widths[index];
+    } else {
+      segments.push({ indexes, widths: indexes.map((column) => widths[column]) });
+      indexes = [0, index];
+      currentWidth = widths[0] + widths[index];
+    }
+  }
+  segments.push({ indexes, widths: indexes.map((column) => widths[column]) });
+  return segments;
+}
+
+function fitWidths(widths: number[], availableWidth: number): number[] {
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  if (total <= availableWidth) return widths;
+
+  const scale = availableWidth / total;
+  const minimum = Math.min(18, availableWidth / Math.max(1, widths.length));
+  let fitted = widths.map((width) => Math.max(minimum, width * scale));
+  const fittedTotal = fitted.reduce((sum, width) => sum + width, 0);
+  if (fittedTotal > availableWidth) {
+    fitted = fitted.map((width) => (width * availableWidth) / fittedTotal);
+  }
+  return fitted;
+}
+
+function truncateToWidth(text: string, font: PDFFont, size: number, maxWidth: number): string {
+  if (font.widthOfTextAtSize(text, size) <= maxWidth) return text;
+  let value = text;
+  while (value.length > 1 && font.widthOfTextAtSize(value, size) > maxWidth) {
+    value = value.slice(0, -1);
+  }
+  return value;
+}
+
+function wrapText(
+  text: string,
+  font: PDFFont,
+  size: number,
+  maxWidth: number,
+  maxLines: number,
+): string[] {
+  const paragraphs = text.replace(/\r\n?/g, '\n').split('\n');
+  const lines: string[] = [];
+  let truncated = false;
+
+  for (const paragraph of paragraphs) {
+    if (lines.length >= maxLines) {
+      truncated = true;
+      break;
+    }
+    const clean = paragraph.replace(/\s+/g, ' ').trim();
+    if (!clean) {
+      lines.push('');
+      continue;
+    }
+
+    let line = '';
+    for (const word of clean.split(' ')) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+      if (line) {
+        lines.push(line);
+        line = '';
+        if (lines.length >= maxLines) {
+          truncated = true;
+          break;
+        }
+      }
+      if (font.widthOfTextAtSize(word, size) > maxWidth) {
+        let chunk = '';
+        for (const character of word) {
+          const next = chunk + character;
+          if (chunk && font.widthOfTextAtSize(next, size) > maxWidth) {
+            lines.push(chunk);
+            chunk = character;
+            if (lines.length >= maxLines) {
+              truncated = true;
+              break;
+            }
+          } else {
+            chunk = next;
+          }
+        }
+        if (truncated) break;
+        line = chunk;
+      } else {
+        line = word;
+      }
+    }
+    if (truncated) break;
+    if (line || lines.length === 0) lines.push(line);
+  }
+
+  if (lines.length === 0) lines.push('');
+  if (truncated) {
+    lines.length = Math.min(lines.length, maxLines);
+    const last = lines.length - 1;
+    lines[last] = truncateToWidth(`${lines[last]}…`, font, size, maxWidth);
+  }
+  return lines;
+}
+
+function buildRowLayouts(
+  rows: XlsxCell[][],
+  indexes: number[],
+  widths: number[],
+  fontSize: number,
+  fonts: EmbeddedFonts,
+): RowLayout[] {
+  return rows.map((row, rowIndex) => {
+    const header = rowIndex === 0;
+    const cells = indexes.map((columnIndex, position) => {
+      const cell = row[columnIndex] ?? EMPTY_CELL;
+      const text = cell.type === 'empty' ? '' : cell.value;
+      const lines = text
+        ? wrapText(
+            text,
+            header ? fonts.bold : fonts.regular,
+            fontSize,
+            Math.max(8, widths[position] - 6),
+            header ? 3 : 12,
+          )
+        : [];
+      const align: 'left' | 'right' =
+        !header && (cell.type === 'number' || cell.type === 'date') ? 'right' : 'left';
+      return { lines, align };
+    });
+
+    const lineCount = Math.max(1, ...cells.map((cell) => cell.lines.length));
+    const height = Math.min(
+      160,
+      Math.max(header ? 18 : 14, lineCount * fontSize * 1.25 + 5),
+    );
+    return { cells, height, header };
+  });
+}
+
+function planSheet(
+  sheet: XlsxSheet,
+  pageSize: { width: number; height: number },
+  orientation: 'auto' | 'portrait' | 'landscape',
+  fonts: EmbeddedFonts,
+): SheetPlan {
+  const normalized = normalizeRows(sheet);
+  if (normalized.rows.length === 0) {
+    return {
+      name: sheet.name,
+      width: pageSize.width,
+      height: pageSize.height,
+      fontSize: 9,
+      pages: [],
+      empty: true,
+    };
+  }
+
+  const columnCount = normalized.rows[0].length;
+  const fontSize = clamp(10 - Math.max(0, columnCount - 4) * 0.4, 7, 10);
+  const natural = naturalColumnWidths(sheet, normalized.firstColumn, columnCount, fontSize);
+  const portraitAvailable = pageSize.width - MARGIN * 2;
+  const naturalTotal = natural.reduce((sum, width) => sum + width, 0);
+  const landscape =
+    orientation === 'landscape' ||
+    (orientation === 'auto' && (columnCount > 6 || naturalTotal > portraitAvailable));
+
+  const width = landscape ? pageSize.height : pageSize.width;
+  const height = landscape ? pageSize.width : pageSize.height;
+  const availableWidth = width - MARGIN * 2;
+  const availableHeight = height - MARGIN * 2 - FOOTER_SPACE;
+
+  const segments = buildSegments(natural, availableWidth);
+  const pages: PagePlan[] = [];
+
+  for (const rawSegment of segments) {
+    const segment: ColumnSegment = {
+      indexes: rawSegment.indexes,
+      widths: fitWidths(rawSegment.widths, availableWidth),
+    };
+    const rowLayouts = buildRowLayouts(
+      normalized.rows,
+      segment.indexes,
+      segment.widths,
+      fontSize,
+      fonts,
+    );
+    const header = rowLayouts[0];
+    const dataRows = rowLayouts.slice(1);
+
+    let currentRows: RowLayout[] = [header];
+    let usedHeight = header.height;
+
+    for (const row of dataRows) {
+      if (currentRows.length > 1 && usedHeight + row.height > availableHeight) {
+        pages.push({ segment, rows: currentRows });
+        currentRows = [header];
+        usedHeight = header.height;
+      }
+      currentRows.push(row);
+      usedHeight += row.height;
+    }
+    pages.push({ segment, rows: currentRows });
+  }
+
+  return { name: sheet.name, width, height, fontSize, pages, empty: false };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Drawing                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function drawFooter(
+  page: PDFPage,
+  plan: SheetPlan,
+  pageNumber: number,
+  total: number,
+  fonts: EmbeddedFonts,
+  gray: PdfColor,
+): void {
+  const size = 7.5;
+  const maxNameWidth = plan.width - MARGIN * 2 - 90;
+  let name = plan.name;
+  while (name.length > 1 && fonts.regular.widthOfTextAtSize(name, size) > maxNameWidth) {
+    name = name.slice(0, -1);
+  }
+  if (name !== plan.name) name = `${name}…`;
+
+  page.drawText(name, { x: MARGIN, y: 18, size, font: fonts.regular, color: gray });
+  const label = `Page ${pageNumber} of ${total}`;
+  const labelWidth = fonts.regular.widthOfTextAtSize(label, size);
+  page.drawText(label, {
+    x: plan.width - MARGIN - labelWidth,
+    y: 18,
+    size,
+    font: fonts.regular,
+    color: gray,
+  });
+}
+
+function drawSheetPage(
+  page: PDFPage,
+  plan: SheetPlan,
+  pagePlan: PagePlan | null,
+  pageNumber: number,
+  total: number,
+  fonts: EmbeddedFonts,
+  gridlines: boolean,
+  colors: { ink: PdfColor; grid: PdfColor; header: PdfColor; muted: PdfColor },
+): void {
+  if (!pagePlan) {
+    page.drawText('This sheet is empty.', {
+      x: MARGIN,
+      y: plan.height - MARGIN - 12,
+      size: 11,
+      font: fonts.regular,
+      color: colors.muted,
+    });
+    drawFooter(page, plan, pageNumber, total, fonts, colors.muted);
+    return;
+  }
+
+  let top = plan.height - MARGIN;
+  for (const row of pagePlan.rows) {
+    const bottom = top - row.height;
+    let x = MARGIN;
+
+    for (let index = 0; index < pagePlan.segment.widths.length; index += 1) {
+      const columnWidth = pagePlan.segment.widths[index];
+      if (row.header || gridlines) {
+        page.drawRectangle({
+          x,
+          y: bottom,
+          width: columnWidth,
+          height: row.height,
+          ...(row.header ? { color: colors.header } : {}),
+          ...(gridlines ? { borderColor: colors.grid, borderWidth: 0.5 } : {}),
+        });
+      }
+
+      const cell = row.cells[index];
+      if (cell && cell.lines.length > 0) {
+        const font = row.header ? fonts.bold : fonts.regular;
+        const lineHeight = plan.fontSize * 1.25;
+        for (let lineIndex = 0; lineIndex < cell.lines.length; lineIndex += 1) {
+          const baseline = top - 3 - lineIndex * lineHeight - plan.fontSize * 0.82;
+          if (baseline < bottom + 1) break;
+          const text = cell.lines[lineIndex];
+          if (!text) continue;
+          const textWidth = font.widthOfTextAtSize(text, plan.fontSize);
+          const textX =
+            cell.align === 'right'
+              ? x + columnWidth - 3 - textWidth
+              : x + 3;
+          page.drawText(text, {
+            x: Math.max(x + 2, textX),
+            y: baseline,
+            size: plan.fontSize,
+            font,
+            color: colors.ink,
+          });
+        }
+      }
+      x += columnWidth;
+    }
+    top = bottom;
+  }
+
+  drawFooter(page, plan, pageNumber, total, fonts, colors.muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Entry point                                                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Lays out each worksheet as a paginated table. Wide tables are split into
+ * column groups with the first column repeated, and the header row is repeated
+ * on every page.
+ */
+export async function excelToPdf(file: File, options: ExcelPdfOptions = {}): Promise<Uint8Array> {
+  const workbook = await readXlsx(file);
+  if (workbook.sheets.length === 0) {
+    throw new PdfError('This workbook has no sheets to convert.', 'empty');
+  }
+
+  const fontBytes = await loadFontBytes(options.fontBytes);
+  const [{ PDFDocument, rgb }, fontkit] = await Promise.all([
+    import('pdf-lib'),
+    import('@pdf-lib/fontkit'),
+  ]);
+
+  const document = await PDFDocument.create();
+  document.registerFontkit(
+    fontkit as unknown as Parameters<typeof document.registerFontkit>[0],
+  );
+  const regular = await document.embedFont(fontBytes.regular, { subset: true });
+  const bold = await document.embedFont(fontBytes.bold, { subset: true });
+  const fonts: EmbeddedFonts = { regular, bold };
+
+  const pageSize = PAGE_SIZES[options.pageSize ?? 'a4'];
+  const orientation = options.orientation ?? 'auto';
+  const gridlines = options.gridlines ?? true;
+  const plans = workbook.sheets.map((sheet) => planSheet(sheet, pageSize, orientation, fonts));
+
+  const totalPages = plans.reduce(
+    (sum, plan) => sum + Math.max(1, plan.pages.length),
+    0,
+  );
+  if (totalPages > MAX_PAGES) {
+    throw new PdfError(
+      `This workbook would produce more than ${MAX_PAGES} pages. Split it into smaller workbooks and try again.`,
+      'too-large',
+    );
+  }
+
+  const colors = {
+    ink: rgb(0.07, 0.09, 0.12),
+    grid: rgb(0.8, 0.82, 0.85),
+    header: rgb(0.95, 0.96, 0.97),
+    muted: rgb(0.42, 0.45, 0.5),
+  };
+
+  for (const plan of plans) {
+    const count = Math.max(1, plan.pages.length);
+    if (plan.empty || plan.pages.length === 0) {
+      const page = document.addPage([plan.width, plan.height]);
+      drawSheetPage(page, plan, null, 1, 1, fonts, gridlines, colors);
+      continue;
+    }
+    for (let index = 0; index < plan.pages.length; index += 1) {
+      const page = document.addPage([plan.width, plan.height]);
+      drawSheetPage(page, plan, plan.pages[index], index + 1, count, fonts, gridlines, colors);
+    }
+  }
+
+  const title = file.name.replace(/\.(xlsx|xlsm)$/i, '').trim() || 'Spreadsheet';
+  return sealPdf(document, title);
+}

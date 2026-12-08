@@ -18,6 +18,7 @@ coverage/
 
 # generated
 public/pdf.worker.min.mjs
+public/ocr/
 
 # misc
 .DS_Store
@@ -27,3 +28,6 @@ npm-debug.log*
 .vercel
 
 .vercel
+
+# local QA fixtures
+.qa/

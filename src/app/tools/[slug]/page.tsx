@@ -1,16 +1,43 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
+import { AnnotateTool } from '@/components/tools/AnnotateTool';
+import { CompareTool } from '@/components/tools/CompareTool';
 import { CompressTool } from '@/components/tools/CompressTool';
+import { CropTool } from '@/components/tools/CropTool';
+import { DeletePagesTool } from '@/components/tools/DeletePagesTool';
+import { ExcelToPdfTool } from '@/components/tools/ExcelToPdfTool';
+import { ExtractPagesTool } from '@/components/tools/ExtractPagesTool';
+import { FillFormTool } from '@/components/tools/FillFormTool';
+import { FlattenTool } from '@/components/tools/FlattenTool';
+import { HtmlToPdfTool } from '@/components/tools/HtmlToPdfTool';
 import { ImagesToPdfTool } from '@/components/tools/ImagesToPdfTool';
+import { MarkdownToPdfTool } from '@/components/tools/MarkdownToPdfTool';
 import { MergeTool } from '@/components/tools/MergeTool';
+import { OcrTool } from '@/components/tools/OcrTool';
 import { OrganizeTool } from '@/components/tools/OrganizeTool';
 import { PageNumbersTool } from '@/components/tools/PageNumbersTool';
+import { PdfToExcelTool } from '@/components/tools/PdfToExcelTool';
 import { PdfToImagesTool } from '@/components/tools/PdfToImagesTool';
+import { PdfToMarkdownTool } from '@/components/tools/PdfToMarkdownTool';
+import { PdfToPdfaTool } from '@/components/tools/PdfToPdfaTool';
+import { PdfToPowerpointTool } from '@/components/tools/PdfToPowerpointTool';
+import { PdfToTextTool } from '@/components/tools/PdfToTextTool';
+import { PdfToWordTool } from '@/components/tools/PdfToWordTool';
+import { PowerpointToPdfTool } from '@/components/tools/PowerpointToPdfTool';
+import { ProtectTool } from '@/components/tools/ProtectTool';
+import { RedactTool } from '@/components/tools/RedactTool';
+import { RepairTool } from '@/components/tools/RepairTool';
+import { RotateTool } from '@/components/tools/RotateTool';
+import { ScanToPdfTool } from '@/components/tools/ScanToPdfTool';
+import { SignTool } from '@/components/tools/SignTool';
 import { SplitTool } from '@/components/tools/SplitTool';
+import { TextToPdfTool } from '@/components/tools/TextToPdfTool';
 import { ToolGuide } from '@/components/tools/ToolGuide';
 import { ToolShell } from '@/components/tools/ToolShell';
+import { UnlockTool } from '@/components/tools/UnlockTool';
 import { WatermarkTool } from '@/components/tools/WatermarkTool';
+import { WordToPdfTool } from '@/components/tools/WordToPdfTool';
 import { absoluteUrl, site } from '@/lib/site';
 import { getTool, TOOLS } from '@/lib/tools';
 
@@ -27,6 +54,33 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'images-to-pdf': ImagesToPdfTool,
   'pdf-to-images': PdfToImagesTool,
   compress: CompressTool,
+  rotate: RotateTool,
+  crop: CropTool,
+  'extract-pages': ExtractPagesTool,
+  'delete-pages': DeletePagesTool,
+  repair: RepairTool,
+  compare: CompareTool,
+  flatten: FlattenTool,
+  'pdf-to-pdfa': PdfToPdfaTool,
+  sign: SignTool,
+  'fill-forms': FillFormTool,
+  redact: RedactTool,
+  annotate: AnnotateTool,
+  protect: ProtectTool,
+  unlock: UnlockTool,
+  'ocr-pdf': OcrTool,
+  'pdf-to-text': PdfToTextTool,
+  'pdf-to-word': PdfToWordTool,
+  'pdf-to-excel': PdfToExcelTool,
+  'pdf-to-powerpoint': PdfToPowerpointTool,
+  'pdf-to-markdown': PdfToMarkdownTool,
+  'word-to-pdf': WordToPdfTool,
+  'excel-to-pdf': ExcelToPdfTool,
+  'powerpoint-to-pdf': PowerpointToPdfTool,
+  'html-to-pdf': HtmlToPdfTool,
+  'text-to-pdf': TextToPdfTool,
+  'markdown-to-pdf': MarkdownToPdfTool,
+  'scan-to-pdf': ScanToPdfTool,
 };
 
 export const dynamicParams = false;

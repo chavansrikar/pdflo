@@ -49,7 +49,7 @@ export function Footer() {
               ))}
               <li>
                 <Link href="/tools" className="text-sm font-medium text-mint-700 hover:text-mint-800">
-                  All 8 tools →
+                  All 35 tools →
                 </Link>
               </li>
             </ul>

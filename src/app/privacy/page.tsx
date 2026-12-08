@@ -58,6 +58,11 @@ export default function PrivacyPage() {
             the tools never send the file to a server. Closing the tab discards the in-memory copy; the
             browser may keep downloaded files on disk according to your own download settings.
           </p>
+          <p>
+            The Scan to PDF tool can use your camera, but only after you press “Start camera”. Camera frames
+            are processed in this tab and are never uploaded or recorded. OCR downloads a public language
+            model from the Tesseract CDN on first use; your document is not part of that request.
+          </p>
 
           <h2>3. Information we do collect</h2>
           <h3>Hosting logs</h3>
@@ -107,7 +112,8 @@ export default function PrivacyPage() {
             <li>Document contents, page images, extracted text, or file names.</li>
             <li>Accounts, passwords, or social profiles — there are none.</li>
             <li>Advertising identifiers or cross-site tracking cookies.</li>
-            <li>Precise location, contacts, camera, or microphone data.</li>
+            <li>Precise location, contacts, or microphone data.</li>
+            <li>Camera frames or images, except while you are actively using Scan to PDF.</li>
             <li>Your files, at any point, in any form.</li>
           </ul>
 
@@ -131,6 +137,11 @@ export default function PrivacyPage() {
             <li>
               <strong>Umami (optional)</strong> — cookieless analytics, only when configured by the site
               operator.
+            </li>
+            <li>
+              <strong>Tesseract language data (OCR only)</strong> — a public language model is downloaded
+              from a CDN the first time you use OCR. The request contains the language name, not your
+              document.
             </li>
           </ul>
           <p>

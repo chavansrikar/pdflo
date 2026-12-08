@@ -8,17 +8,19 @@ type PdfJsModule = typeof import('pdfjs-dist');
 
 let pdfjsPromise: Promise<PdfJsModule> | null = null;
 
-async function getPdfjs(): Promise<PdfJsModule> {
+export async function getPdfjs(): Promise<PdfJsModule> {
   if (!pdfjsPromise) {
     pdfjsPromise = import('pdfjs-dist').then((module) => {
-      module.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      if (typeof window !== 'undefined') {
+        module.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      }
       return module;
     });
   }
   return pdfjsPromise;
 }
 
-async function openDocument(data: Uint8Array): Promise<PDFDocumentProxy> {
+export async function openPdfDocument(data: Uint8Array): Promise<PDFDocumentProxy> {
   const pdfjs = await getPdfjs();
   try {
     // pdf.js may transfer this buffer to its worker, so hand it a copy.
@@ -38,7 +40,7 @@ async function openDocument(data: Uint8Array): Promise<PDFDocumentProxy> {
   }
 }
 
-function createCanvas(width: number, height: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D } {
+export function createCanvas(width: number, height: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.floor(width));
   canvas.height = Math.max(1, Math.floor(height));
@@ -49,7 +51,7 @@ function createCanvas(width: number, height: number): { canvas: HTMLCanvasElemen
   return { canvas, context };
 }
 
-async function canvasToJpegBytes(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+export async function canvasToJpegBytes(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/jpeg', Math.min(0.98, Math.max(0.3, quality))),
   );
@@ -57,7 +59,16 @@ async function canvasToJpegBytes(canvas: HTMLCanvasElement, quality: number): Pr
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-async function renderPage(page: Awaited<ReturnType<PDFDocumentProxy['getPage']>>, scale: number) {
+export async function canvasToPngBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new PdfError('The rendered page could not be encoded as an image.', 'internal');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export async function renderPdfPage(
+  page: Awaited<ReturnType<PDFDocumentProxy['getPage']>>,
+  scale: number,
+) {
   const viewport = page.getViewport({ scale });
   const { canvas } = createCanvas(viewport.width, viewport.height);
   await page.render({ canvas, viewport, background: '#ffffff' }).promise;
@@ -81,7 +92,7 @@ export async function renderPdfToImages(
   options: PdfToImagesOptions,
   onProgress?: ProgressCallback,
 ): Promise<NamedBytes[]> {
-  const document = await openDocument(input.data);
+  const document = await openPdfDocument(input.data);
   const total = document.numPages;
   if (!total) throw new PdfError('This PDF has no pages.', 'empty');
 
@@ -119,7 +130,7 @@ export async function renderPdfToImages(
       );
       const scale = Math.min(dpi / 72, Math.max(0.1, maxScale));
 
-      const { canvas } = await renderPage(page, scale);
+      const { canvas } = await renderPdfPage(page, scale);
       let blob: Blob | null;
       if (mime === 'image/png') {
         blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -160,7 +171,7 @@ export async function compressPdf(
   level: CompressionLevel,
   onProgress?: ProgressCallback,
 ): Promise<Uint8Array> {
-  const document = await openDocument(input.data);
+  const document = await openPdfDocument(input.data);
   const total = document.numPages;
   if (!total) {
     await document.loadingTask.destroy();
@@ -184,7 +195,7 @@ export async function compressPdf(
       );
       const scale = Math.min(dpi / 72, Math.max(0.1, maxScale));
 
-      const { canvas } = await renderPage(page, scale);
+      const { canvas } = await renderPdfPage(page, scale);
       const jpeg = await canvasToJpegBytes(canvas, level.quality);
       canvas.width = 0;
       canvas.height = 0;

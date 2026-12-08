@@ -51,7 +51,31 @@ export async function loadPdf(data: Uint8Array): Promise<PDFDocument> {
   }
 }
 
-export async function getPageCount(data: Uint8Array): Promise<number> {
+export async function getPageCount(
+  data: Uint8Array,
+  options: { ignoreEncryption?: boolean } = {},
+): Promise<number> {
+  // The unlock tool needs the page count before it has a password. Loading with
+  // ignoreEncryption keeps the file usable in the picker while the real unlock
+  // action still verifies the supplied password.
+  if (options.ignoreEncryption) {
+    try {
+      const document = await PDFDocument.load(data, {
+        ignoreEncryption: true,
+        updateMetadata: false,
+      });
+      const count = document.getPageCount();
+      if (!count) throw new PdfError('This PDF has no pages.', 'empty');
+      return count;
+    } catch (error) {
+      if (error instanceof PdfError) throw error;
+      throw new PdfError(
+        'This PDF could not be opened. It may be damaged or use an unsupported encryption method.',
+        'invalid',
+      );
+    }
+  }
+
   const document = await loadPdf(data);
   const count = document.getPageCount();
   if (!count) throw new PdfError('This PDF has no pages.', 'empty');

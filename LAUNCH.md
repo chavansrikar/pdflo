@@ -208,13 +208,14 @@ numbers are lower, the fix is distribution and a sharper niche, not a new featur
 
 ## Post-launch roadmap
 
-Build only what customers ask for repeatedly:
+The expanded toolkit now includes OCR, form filling, visible signatures, redaction, PDF/A, and Office
+conversion. Keep the honest limits visible, and have legal review the signature and redaction copy before
+scaling paid traffic. Build only what customers ask for repeatedly:
 
 1. Better compression for scans (the current rasterizer is honest but blunt).
 2. Batch page numbering and watermarking across multiple files.
-3. PDF → Word or PDF → text, if users ask; this needs a different technical approach.
-4. OCR, e-signature, and redaction are separate products with real compliance weight. Do not bolt them on
-   as marketing checkboxes.
+3. Higher-fidelity Office import: charts, SmartArt, exact theme fonts, and multi-column Word layouts.
+4. Broader OCR language coverage and a PDF/A validation workflow.
 5. A desktop wrapper only if offline use becomes a repeated request; the web app already works offline
    after load in many cases.
 

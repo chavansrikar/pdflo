@@ -16,16 +16,55 @@ license key with Gumroad.
 
 ## Tools
 
-| Tool | What it does |
-| --- | --- |
-| Merge PDF | Combine up to 30 PDFs, reorder before merging. Pages are copied, not re-rendered. |
-| Split PDF | Every page, every N pages, or custom ranges. Results arrive as one ZIP. |
-| Organize PDF | Reorder, rotate, restore, or delete pages, then save a new PDF. |
-| Page numbers | Position, format, start number, size, margin, colour, skip first page. |
-| Watermark | Diagonal or tiled text watermark with opacity and colour control. |
-| Images to PDF | JPG, PNG, and WebP, with page size, orientation, and margin options. |
-| PDF to images | PNG or JPG at 72–300 DPI, selected pages, ZIP download. |
-| Compress PDF | Rebuilds pages as JPEGs at Light / Balanced / Strong levels. Rasterizing trade-off is disclosed in the UI. |
+Thirty-five tools, all running in the tab. Every output is a real file, and every limitation is stated in
+the UI.
+
+**Organize**
+
+- **Merge PDF** — combine up to 30 PDFs, reorder first. Pages are copied, not re-rendered.
+- **Split PDF** — every page, fixed chunks, or custom ranges. Results arrive as one ZIP.
+- **Organize PDF** — reorder, rotate, restore, or delete pages, then save a new PDF.
+- **Rotate PDF** — 90°, 180°, or 270° on every page or a selected range.
+- **Crop PDF** — trim scanner borders and margins in millimetres.
+- **Extract pages** — copy selected pages into a clean new PDF.
+- **Delete pages** — remove unwanted pages and keep at least one.
+- **Repair PDF** — tolerant re-save for broken cross-reference tables and minor damage.
+- **Compare PDF** — pixel diff with a changed-page list and downloadable diff images.
+
+**Edit**
+
+- **Page numbers** — position, format, start number, size, margin, colour, skip first page.
+- **Watermark** — diagonal or tiled text watermark with opacity and colour control.
+- **Sign PDF** — draw or upload a signature and place it on any page.
+- **Fill forms** — AcroForm text fields, checkboxes, radio groups, and dropdowns, with optional flattening.
+- **Redact PDF** — draw boxes and rasterize the marked pages so the hidden content is gone.
+- **Annotate PDF** — text notes, highlights, boxes, and freehand marks baked into the page.
+- **Protect PDF** — AES-256 encryption and print/copy/edit permissions.
+- **Unlock PDF** — remove a password you already know, locally.
+- **OCR PDF** — Tesseract searchable text layer in ten languages, with honest script limits.
+
+**Optimize**
+
+- **Compress PDF** — rebuild pages as JPEGs at Light / Balanced / Strong levels.
+- **Flatten PDF** — fix forms, annotations, and layers into one page image.
+- **PDF to PDF/A** — 2B or 3B archival conversion with a validator caveat.
+
+**Convert**
+
+- **Images to PDF** — JPG, PNG, and WebP with page size, orientation, and margin options.
+- **PDF to images** — PNG or JPG at 72–300 DPI, selected pages, ZIP download.
+- **PDF to text** — selectable text with page breaks, saved as `.txt`.
+- **PDF to Word** — editable `.docx` with inferred headings and page breaks.
+- **PDF to Excel** — `.xlsx` workbook with one sheet per page or one combined sheet.
+- **PDF to PowerPoint** — one 16:9 slide image per PDF page.
+- **PDF to Markdown** — `.md` with inferred headings, lists, and paragraphs.
+- **Word to PDF** — `.docx` to PDF through mammoth and the local layout engine.
+- **Excel to PDF** — `.xlsx` tables with repeated headers and automatic orientation.
+- **PowerPoint to PDF** — `.pptx` text boxes and images on slide-sized pages.
+- **HTML to PDF** — paste markup or load an `.html` file; CSS is simplified.
+- **Text to PDF** — plain text with wrapping, pagination, and Noto Sans.
+- **Markdown to PDF** — GitHub-flavoured Markdown with headings, lists, tables, and code.
+- **Scan to PDF** — camera or photos, crop, rotate, reorder, and enhance locally.
 
 ## Stack
 
@@ -88,12 +127,17 @@ src/
   app/                  Routes, metadata, API endpoints, sitemap, OG image
   components/           UI system, layout, license provider, tool components
   components/tools/     One component per tool plus shared run/result panels
-  hooks/                useTaskRunner, useSinglePdf, useMultiPdf
-  lib/pdf/              PDF operations, rendering, image decoding, validation
+  hooks/                useTaskRunner, useSinglePdf, useMultiPdf, useFileItem
+  lib/pdf/              PDF operations, rendering, OCR, security, validation
+  lib/convert/          PDF ↔ Office, HTML, Markdown, and text conversion
   lib/server/           Gumroad verification (server-only)
   lib/                  Site config, pricing, usage, licence client, formatting
+public/fonts/           Noto Sans (OFL) for Unicode text in generated PDFs
+public/templates/       16:9 PPTX skeleton used by PDF → PowerPoint
+public/ocr/             Self-hosted Tesseract worker and core (generated)
 tests/                  Vitest unit and integration tests
-scripts/                pdf.js worker copy, QA fixture generator
+scripts/                pdf.js worker, OCR assets, QA fixture generator
+docs/AGENT-ARCHITECTURE.md  Build ownership, module contracts, and QA gates
 ```
 
 ## Configuration
@@ -125,8 +169,15 @@ product IDs are empty, activation returns a clear "not open yet" message and the
   **larger**. The result panel says so and recommends keeping the original when that happens.
 - PDF to images is raster output by definition. 150 DPI is the default; 300 DPI is sharp but heavy.
 - HEIC is rejected because browsers cannot decode it reliably; export from Photos as JPG first.
-- No OCR, form filling, digital signatures, or redaction yet. Those are separate products, not checkbox
-  features.
+- OCR downloads a public language model on first use. Accuracy depends on scan quality; Arabic and Hindi
+  are recognised as text, but the bundled Noto Sans font cannot provide a correct invisible text layer
+  for those scripts.
+- Form filling supports AcroForm, not XFA. Signing adds a visible signature image, not a certificate-based
+  digital signature. Redaction rasterizes the marked pages permanently, so keep the original.
+- Office conversions are best-effort. Complex CSS, charts, SmartArt, animations, exact theme fonts, and
+  multi-column Word layouts are simplified. The result note says what was preserved.
+- PDF/A conversion applies the profile and archival metadata but is not a certified validator. Check the
+  result with your organisation's validator before it becomes the record copy.
 
 ## Tests
 
