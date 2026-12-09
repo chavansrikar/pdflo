@@ -25,8 +25,12 @@ function pageRows(page: ExtractedPage, splitColumns: boolean): string[][] {
     const text = line.text.trim();
     if (!text) return [];
     if (!splitColumns) return [text];
-    const columns = splitLineIntoColumns(text);
-    return columns.length ? columns : [text];
+    // Wide gaps were preserved as separate runs during extraction. If a line
+    // has none, fall back to tabs and repeated spaces inside the text layer.
+    const columns = line.runs.map((run) => run.text.trim()).filter(Boolean);
+    if (columns.length > 1) return columns;
+    const fallback = splitLineIntoColumns(text);
+    return fallback.length ? fallback : [text];
   });
 }
 

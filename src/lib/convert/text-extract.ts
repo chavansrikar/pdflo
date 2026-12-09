@@ -2,6 +2,12 @@ import type { PdfInput } from '@/types/pdf';
 import { PdfError } from '@/lib/pdf/errors';
 import { openPdfDocument } from '@/lib/pdf/render';
 
+export type TextRun = {
+  text: string;
+  x: number;
+  width: number;
+};
+
 export type TextLine = {
   text: string;
   x: number;
@@ -9,6 +15,8 @@ export type TextLine = {
   width: number;
   height: number;
   fontSize: number;
+  /** Runs separated by wide, column-like gaps. */
+  runs: TextRun[];
 };
 
 export type ExtractedPage = {
@@ -109,31 +117,56 @@ export function groupTextItems(items: readonly TextItemLike[]): TextLine[] {
   const lines: TextLine[] = [];
   for (const group of groups) {
     const ordered = [...group.items].sort((a, b) => a.x - b.x);
-    let text = '';
     let previousRight: number | null = null;
     let x = Infinity;
     let right = -Infinity;
     let height = 0;
     let fontSize = 0;
+    const runs: TextRun[] = [];
+    let run: { text: string; x: number; right: number } | null = null;
+
+    const pushRun = (): void => {
+      if (!run) return;
+      const cleaned = run.text.replace(/\s+/g, ' ').trim();
+      if (cleaned) {
+        runs.push({ text: cleaned, x: run.x, width: Math.max(0, run.right - run.x) });
+      }
+      run = null;
+    };
 
     for (const item of ordered) {
-      if (text) {
-        const gap = previousRight === null ? 0 : item.x - previousRight;
-        const needsSpace =
-          !/\s$/.test(text) &&
-          !/^\s/.test(item.text) &&
-          gap > Math.max(1, item.fontSize * 0.1);
-        if (needsSpace) text += ' ';
+      const gap = previousRight === null ? 0 : item.x - previousRight;
+      const needsSpace =
+        previousRight !== null &&
+        !/\s$/.test(run?.text ?? '') &&
+        !/^\s/.test(item.text) &&
+        gap > Math.max(1, item.fontSize * 0.1);
+      // A gap wider than roughly one em is treated as a column boundary. Table
+      // cells are separate runs, so PDF-to-Excel can keep them as columns.
+      const columnGap = previousRight !== null && gap > Math.max(6, item.fontSize * 1.25);
+
+      if (!run || columnGap) {
+        pushRun();
+        run = { text: item.text, x: item.x, right: item.x + item.width };
+      } else {
+        if (needsSpace) run.text += ' ';
+        run.text += item.text;
+        run.right = Math.max(run.right, item.x + item.width);
       }
-      text += item.text;
+
       previousRight = item.x + item.width;
       x = Math.min(x, item.x);
       right = Math.max(right, item.x + item.width);
       height = Math.max(height, item.height);
       fontSize = Math.max(fontSize, item.fontSize);
     }
+    pushRun();
 
-    const cleaned = text.replace(/\s+/g, ' ').trim();
+    const cleaned = runs
+      .map((part) => part.text)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!cleaned) continue;
 
     lines.push({
@@ -143,6 +176,7 @@ export function groupTextItems(items: readonly TextItemLike[]): TextLine[] {
       width: Number.isFinite(right) ? Math.max(0, right - x) : 0,
       height: height || fontSize || 10,
       fontSize: fontSize || 10,
+      runs,
     });
   }
 
