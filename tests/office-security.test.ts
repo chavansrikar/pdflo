@@ -46,16 +46,41 @@ describe('XLSX writer/reader round trip', () => {
     expect(inventory!.rows).toHaveLength(4);
 
     expect(inventory!.rows[0]!.map((cell) => cell.value)).toEqual(['Item', 'Quantity', 'Price']);
-    expect(inventory!.rows[1]!.map((cell) => cell.value)).toEqual(['Apples', '12', '1.50']);
+    expect(inventory!.rows[1]!.map((cell) => cell.value)).toEqual(['Apples', '12', '1.5']);
     expect(inventory!.rows[2]!.map((cell) => cell.value)).toEqual(['Pears', '', '2']);
     expect(inventory!.rows[3]!.map((cell) => cell.value)).toEqual(['Fish & Chips', '3', '4.25']);
 
-    // buildXlsx emits inline strings only, so numeric-looking cells read back as strings.
-    expect(inventory!.rows[1]!.map((cell) => cell.type)).toEqual(['string', 'string', 'string']);
+    // Plain decimals are written as numeric cells so Excel can sum them.
+    expect(inventory!.rows[1]!.map((cell) => cell.type)).toEqual(['string', 'number', 'number']);
     expect(inventory!.rows[2]![1]).toEqual({ value: '', type: 'empty' });
 
     expect(inventory!.columnWidths).toHaveLength(3);
     expect(notes!.rows[0]![0]).toEqual({ value: 'plain text', type: 'string' });
+  });
+
+  it('keeps leading-zero codes and formatted amounts as text', async () => {
+    const bytes = await buildXlsx([
+      { name: 'Codes', rows: [['007', '$1,250.00', '18%', '-42', '0.5']] },
+    ]);
+    const file = new File([new Uint8Array(bytes)], 'codes.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const [sheet] = (await readXlsx(file)).sheets;
+
+    expect(sheet!.rows[0]!.map((cell) => cell.type)).toEqual([
+      'string',
+      'string',
+      'string',
+      'number',
+      'number',
+    ]);
+    expect(sheet!.rows[0]!.map((cell) => cell.value)).toEqual([
+      '007',
+      '$1,250.00',
+      '18%',
+      '-42',
+      '0.5',
+    ]);
   });
 });
 

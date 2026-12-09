@@ -52,6 +52,21 @@ function uniqueSheetName(raw: string, used: Set<string>, index: number): string 
   return candidate;
 }
 
+/**
+ * Plain decimal values that Excel should treat as numbers. Leading zeros,
+ * currency symbols, thousands separators, percentages, and mixed text stay as
+ * strings so invoice numbers, phone numbers, and postal codes are not mangled.
+ */
+const NUMERIC_CELL = /^-?(?:0|[1-9]\d{0,14})(?:\.\d{1,10})?$/;
+
+function cellXml(value: string, columnIndex: number, rowNumber: number): string {
+  const reference = `${columnName(columnIndex)}${rowNumber}`;
+  if (NUMERIC_CELL.test(value)) {
+    return `<c r="${reference}"><v>${value}</v></c>`;
+  }
+  return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+}
+
 function sheetXml(sheet: XlsxSheet): string {
   let maxColumns = 0;
   for (const row of sheet.rows) {
@@ -83,7 +98,7 @@ function sheetXml(sheet: XlsxSheet): string {
       const cells = row
         .map((value, columnIndex) => {
           if (!value) return '';
-          return `<c r="${columnName(columnIndex)}${rowNumber}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+          return cellXml(value, columnIndex, rowNumber);
         })
         .join('');
       return cells ? `<row r="${rowNumber}">${cells}</row>` : `<row r="${rowNumber}"/>`;
@@ -118,8 +133,8 @@ const STYLES_XML =
   '</styleSheet>';
 
 /**
- * Writes a minimal but valid XLSX workbook using inline strings. The builder
- * is DOM-free so it can be exercised in Node tests.
+ * Writes a minimal but valid XLSX workbook using inline strings and numeric
+ * cells. The builder is DOM-free so it can be exercised in Node tests.
  */
 export async function buildXlsx(sheets: XlsxSheet[]): Promise<Uint8Array> {
   if (!sheets.length) throw new RangeError('Add at least one sheet.');
