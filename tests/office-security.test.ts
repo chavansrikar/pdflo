@@ -5,6 +5,7 @@ import { readXlsx } from '@/lib/convert/xlsx-reader';
 import { parseCsv } from '@/lib/csv';
 import { csvToPdf } from '@/lib/pdf/csv-table';
 import { protectPdf } from '@/lib/pdf/protect';
+import { getPageCount } from '@/lib/pdf/io';
 import { unlockPdf } from '@/lib/pdf/unlock';
 import type { PdfInput } from '@/types/pdf';
 
@@ -132,5 +133,13 @@ describe('protectPdf / unlockPdf round trip', () => {
     await expect(
       unlockPdf({ name: 'Locked.pdf', data: locked }, 'not-the-password'),
     ).rejects.toThrow(/password/i);
+  });
+
+  it('counts encrypted files without a password for the unlock picker', async () => {
+    const source = await buildPdf('Locked', 2);
+    const locked = await protectPdf(source, { userPassword: 'secret123' });
+
+    await expect(getPageCount(locked)).rejects.toThrow(/password/i);
+    expect(await getPageCount(locked, { ignoreEncryption: true })).toBe(2);
   });
 });

@@ -91,7 +91,14 @@ export async function redactPdf(
       } else {
         const page = await rendered.getPage(pageNumber);
         const base = page.getViewport({ scale: 1 });
-        const { canvas } = await renderPdfPage(page, dpi / 72);
+        // Mirror compressPdf's canvas cap so large-format pages stay within
+        // mobile canvas limits instead of failing mid-redaction.
+        const maxScale = Math.min(
+          4200 / Math.max(base.width, base.height),
+          Math.sqrt(24_000_000 / (base.width * base.height)),
+        );
+        const scale = Math.min(dpi / 72, Math.max(0.1, maxScale));
+        const { canvas } = await renderPdfPage(page, scale);
         const context = canvas.getContext('2d');
         if (!context) throw new PdfError('Your browser could not create a canvas for redaction.', 'internal');
 

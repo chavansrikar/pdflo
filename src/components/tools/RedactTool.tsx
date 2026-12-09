@@ -5,7 +5,7 @@ import { Eraser, ShieldCheck, Trash2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { Alert, Badge, Button, Card, Field, Select } from '@/components/ui';
 import { FileSummary } from './FileSummary';
-import { PdfPagePreview, type PagePreviewInfo } from './PdfPagePreview';
+import { PdfPagePreview } from './PdfPagePreview';
 import { ResultPanel } from './ResultPanel';
 import { RunBar } from './RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
@@ -108,15 +108,15 @@ export function RedactTool() {
     setDraft(null);
   }
 
-  function previewBoxes(info: PagePreviewInfo) {
+  function previewBoxes() {
     return boxes
       .filter((box) => box.page === page)
       .map((box) => ({
         ...box,
-        left: box.xPct * info.width,
-        top: box.yPct * info.height,
-        width: box.widthPct * info.width,
-        height: box.heightPct * info.height,
+        left: `${box.xPct * 100}%`,
+        top: `${box.yPct * 100}%`,
+        width: `${box.widthPct * 100}%`,
+        height: `${box.heightPct * 100}%`,
       }));
   }
 
@@ -188,7 +188,7 @@ export function RedactTool() {
             onPageChange={setPage}
             label="Drag across anything private"
           >
-            {(info) => (
+            {() => (
               <div
                 ref={overlayRef}
                 className="absolute inset-0 cursor-crosshair touch-none"
@@ -197,7 +197,7 @@ export function RedactTool() {
                 onPointerUp={pointerUp}
                 onPointerCancel={pointerCancel}
               >
-                {previewBoxes(info).map((box, index) => (
+                {previewBoxes().map((box, index) => (
                   <div
                     key={`${box.page}-${index}-${box.left}-${box.top}`}
                     className="pointer-events-none absolute border-2 border-rose-600 bg-rose-600/70"

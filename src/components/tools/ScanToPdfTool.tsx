@@ -9,6 +9,7 @@ import { RunBar } from './RunBar';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName, uid } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
+import { decodeImageFile } from '@/lib/pdf/image-client';
 import { buildScanPdf, enhanceImage, type ScanImage } from '@/lib/pdf/scan';
 
 type Rotation = 0 | 90 | 180 | 270;
@@ -130,11 +131,13 @@ export function ScanToPdfTool() {
       const images: ScanImage[] = [];
       for (let index = 0; index < items.length; index += 1) {
         const item = items[index]!;
-        const mime = mimeOf(item.file) ?? 'image/jpeg';
-        let data: Uint8Array = new Uint8Array(await item.file.arrayBuffer());
-        let outputMime: 'image/jpeg' | 'image/png' = mime;
+        // Normalise EXIF orientation before embedding: phone photos otherwise
+        // look upright in the thumbnail but appear sideways in the PDF.
+        const decoded = await decodeImageFile(item.file);
+        let data: Uint8Array = decoded.data;
+        let outputMime: 'image/jpeg' | 'image/png' = decoded.mime;
         if (enhance) {
-          data = await enhanceImage(data, mime);
+          data = await enhanceImage(data, outputMime);
           outputMime = 'image/jpeg';
         }
         images.push({

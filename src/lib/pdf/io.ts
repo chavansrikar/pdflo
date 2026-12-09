@@ -55,9 +55,9 @@ export async function getPageCount(
   data: Uint8Array,
   options: { ignoreEncryption?: boolean } = {},
 ): Promise<number> {
-  // The unlock tool needs the page count before it has a password. Loading with
-  // ignoreEncryption keeps the file usable in the picker while the real unlock
-  // action still verifies the supplied password.
+  // The unlock tool needs a page count before it has a password. Try the
+  // tolerant loader first; AES-256 files can keep the page tree inside
+  // encrypted object streams, which it cannot read without decrypting.
   if (options.ignoreEncryption) {
     try {
       const document = await PDFDocument.load(data, {
@@ -65,10 +65,27 @@ export async function getPageCount(
         updateMetadata: false,
       });
       const count = document.getPageCount();
-      if (!count) throw new PdfError('This PDF has no pages.', 'empty');
-      return count;
+      if (count) return count;
+    } catch {
+      // Fall through to the password-aware loader below.
+    }
+
+    try {
+      const { PDFDocument: PasswordPdfDocument } = await import('@cantoo/pdf-lib');
+      const document = await PasswordPdfDocument.load(data, {
+        password: '',
+        updateMetadata: false,
+      });
+      const count = document.getPageCount();
+      if (count) return count;
+      throw new PdfError('This PDF has no pages.', 'empty');
     } catch (error) {
       if (error instanceof PdfError) throw error;
+      const message = error instanceof Error ? error.message : '';
+      // A non-empty open password is expected here. Accept the file without a
+      // page count and let the unlock action verify the password; a file that
+      // is merely damaged still fails with a clear error below.
+      if (/password|encrypt|decrypt/i.test(message)) return 0;
       throw new PdfError(
         'This PDF could not be opened. It may be damaged or use an unsupported encryption method.',
         'invalid',

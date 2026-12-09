@@ -178,8 +178,16 @@ export async function enhanceImage(
       throw new PdfError('This image has no visible pixels.', 'invalid');
     }
 
-    const { canvas, context } = createCanvas(image.naturalWidth, image.naturalHeight);
-    context.drawImage(image, 0, 0);
+    // Cap the working canvas: a 48 MP phone photo would otherwise allocate a
+    // ~192 MB pixel buffer and can exceed mobile canvas limits.
+    const maxEdge = 3200;
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    const scale = longest > maxEdge ? maxEdge / longest : 1;
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+    const { canvas, context } = createCanvas(width, height);
+    context.drawImage(image, 0, 0, width, height);
     const frame = context.getImageData(0, 0, canvas.width, canvas.height);
     const pixels = frame.data;
 

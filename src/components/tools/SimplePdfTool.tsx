@@ -75,7 +75,7 @@ export function SimplePdfTool({
         <FileSummary
           name={file.name}
           size={file.size}
-          meta={`${file.pages} ${file.pages === 1 ? 'page' : 'pages'}`}
+          meta={file.pages > 0 ? `${file.pages} ${file.pages === 1 ? 'page' : 'pages'}` : 'Encrypted PDF'}
           onRemove={reset}
           disabled={runner.busy}
         />

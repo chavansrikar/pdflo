@@ -6,6 +6,7 @@ import { Alert, Field, Input } from '@/components/ui';
 import { SimplePdfTool } from './SimplePdfTool';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
+import { getPageCount } from '@/lib/pdf/io';
 import { unlockPdf } from '@/lib/pdf/unlock';
 
 export function UnlockTool() {
@@ -24,10 +25,11 @@ export function UnlockTool() {
       runNote="A wrong password stops the run and refunds the task. The password is used only in this tab and is never stored."
       action={async (file) => {
         const bytes = await unlockPdf({ name: file.name, data: file.data }, password);
+        const pages = await getPageCount(bytes);
         return {
           name: `${safeBaseName(file.name)}-unlocked.pdf`,
           blob: bytesToBlob(bytes),
-          meta: `${file.pages} ${file.pages === 1 ? 'page' : 'pages'} · ${formatBytes(bytes.byteLength)}`,
+          meta: `${pages} ${pages === 1 ? 'page' : 'pages'} · ${formatBytes(bytes.byteLength)}`,
           note: 'The result opens without a password. If the original had no open password, this is a clean re-saved copy.',
         };
       }}
