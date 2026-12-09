@@ -14,10 +14,10 @@ performance auditor, and release reviewer. Their findings were applied in this p
 | Area | Change |
 | --- | --- |
 | Accessibility | Result screen moves focus to its heading and uses `role="region"` plus an sr-only status; file inputs get `aria-label`; Edit buttons name the file; Guides tabs become a real ARIA tablist with arrow-key navigation; "Add files" badge uses `mint-700` for AA contrast. |
-| Performance | `QuickCheck` dynamically imports pdf-lib; every tool is code-split through `ToolRenderer` with `next/dynamic`, so a tool page no longer ships the other 28 workspaces. |
+| Performance | `QuickCheck` dynamically imports pdf-lib; every tool is code-split through `ToolRenderer` with `next/dynamic`, so a tool page no longer ships the other workspaces. |
 | Loading states | Added root and tool-route `loading.tsx` skeletons matching the existing layout. |
 | Privacy accuracy | Privacy page now enumerates the exact aggregate analytics events and properties, notes DNT is honoured, and tool page error events carry only a digest. |
-| Registry | `NEW_TOOL_SLUGS` and `TOOL_ALIASES` moved from the card component into `src/lib/tools.ts` with tests; docs counts and stale “no OCR/form filling” claims corrected. |
+| Registry | `NEW_TOOL_SLUGS` and `TOOL_ALIASES` moved from the card component into `src/lib/tools/index.ts` with tests; docs counts and stale “no OCR/form filling” claims corrected. |
 
 ## Deferred with notes
 

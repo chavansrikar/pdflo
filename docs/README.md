@@ -38,7 +38,8 @@ Documentation for the product, organized into three sections: **Features** (what
 
 ## Maintenance
 
-- [Architecture and conventions](ARCHITECTURE.md) — layer boundaries, naming, and how to add a tool.
+- [Architecture and conventions](ARCHITECTURE.md) — layer boundaries, the tool catalogue, debugging, and how to add a tool.
+- **Tool copy:** `src/lib/tools/entries/<category>.ts`; **workspace map:** `src/components/tools/registry.tsx`; **PDF logic:** `src/lib/pdf/` and `src/lib/convert/`.
 
 ## Research
 

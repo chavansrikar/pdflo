@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   POPULAR_SLUGS,
@@ -13,6 +15,29 @@ describe('tool registry', () => {
   it('has unique slugs', () => {
     const slugs = TOOLS.map((tool) => tool.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it('maps every tool exactly once', () => {
+    expect(Object.keys(TOOL_MAP)).toHaveLength(TOOLS.length);
+  });
+
+  it('wires every catalogue slug to a workspace component', () => {
+    const registryPath = fileURLToPath(
+      new URL('../src/components/tools/registry.tsx', import.meta.url),
+    );
+    const registry = readFileSync(registryPath, 'utf8');
+    const registered = [...registry.matchAll(/^  '([a-z0-9-]+)': dynamic\(/gm)].map(
+      (match) => match[1],
+    );
+
+    expect(new Set(registered)).toEqual(new Set(TOOLS.map((tool) => tool.slug)));
+  });
+
+  it('keeps popular slugs unique and resolvable', () => {
+    expect(new Set(POPULAR_SLUGS).size).toBe(POPULAR_SLUGS.length);
+    for (const slug of POPULAR_SLUGS) {
+      expect(TOOL_MAP[slug], `popular slug ${slug}`).toBeDefined();
+    }
   });
 
   it('keeps every popular and related slug resolvable', () => {

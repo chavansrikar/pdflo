@@ -32,6 +32,8 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
 
       <div
         id="tool-workspace"
+        data-tool={tool.slug}
+        data-category={tool.category}
         className="mx-auto mt-6 grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]"
       >
         <div className="tool-canvas min-w-0 rounded-2xl border border-line bg-[#f5f4fb] p-4 sm:p-6">

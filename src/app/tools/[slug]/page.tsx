@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   return {
     title: tool.metaTitle,
     description: tool.metaDescription,
-    keywords: tool.keywords,
+    keywords: [...tool.keywords],
     alternates: { canonical: `/tools/${tool.slug}` },
     openGraph: {
       type: 'website',

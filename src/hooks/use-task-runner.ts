@@ -39,6 +39,12 @@ export function useTaskRunner(tool: string) {
         setResult(next);
         track('run_success', { tool, action });
       } catch (caught) {
+        // Keep the friendly copy in the UI, but leave the original error and
+        // stack in the console during development. `data-tool` on the shell
+        // identifies the failing workspace when several tabs are open.
+        if (process.env.NODE_ENV !== 'production') {
+          console.error(`[PDFNest] ${tool}:${action} failed`, caught);
+        }
         setError(friendlyError(caught));
         track('run_error', { tool, action });
       } finally {

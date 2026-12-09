@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ChevronDown, Lightbulb, Route } from 'lucide-react';
 import { Button, Badge } from '@/components/ui';
 import { getRelatedTools, type Tool } from '@/lib/tools';
-import { getToolExtra } from '@/lib/tool-extras';
+import { getToolExtra } from '@/lib/tools/extras';
 import { ToolIcon } from '@/components/ToolIcon';
 
 export function ToolGuide({ tool }: { tool: Tool }) {
