@@ -19,7 +19,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function wrapLine(line: string, font: PDFFont, size: number, maxWidth: number): string[] {
+export function wrapLine(line: string, font: PDFFont, size: number, maxWidth: number): string[] {
   if (line === '') return [''];
 
   const parts = line.match(/\s+|\S+/g) ?? [];
@@ -48,8 +48,13 @@ function wrapLine(line: string, font: PDFFont, size: number, maxWidth: number): 
     }
 
     if (pending) {
-      // Keep indentation only at the start of a source line; drop spaces at wraps.
-      if (atLineStart && widthOf(pending) + wordWidth <= maxWidth) {
+      // Keep indentation at the start of a source line; keep spaces between words.
+      if (atLineStart) {
+        if (widthOf(pending) + wordWidth <= maxWidth) {
+          current += pending;
+          currentWidth += widthOf(pending);
+        }
+      } else {
         current += pending;
         currentWidth += widthOf(pending);
       }
