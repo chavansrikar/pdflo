@@ -725,4 +725,319 @@ export const CONVERT_TOOLS = [
     ],
     related: ['jpg-to-pdf', 'make-pdf-searchable', 'compress-pdf'],
   },
+
+  {
+    slug: 'jpeg-to-jpg',
+    amount: 0,
+    name: 'JPEG to JPG',
+    h1: 'Convert JPEG to JPG',
+    metaTitle: 'JPEG to JPG Converter — Free, Local, No Upload',
+    metaDescription:
+      'Rename and re-encode .jpeg files as .jpg in your browser. Pick your quality and download a ZIP. No upload, no account, no limits.',
+    blurb: 'Normalize .jpeg files to the familiar .jpg extension, locally.',
+    intro:
+      'JPEG and JPG are the same format with different extensions. This tool gives you cleanly named .jpg files and re-encodes each image at the quality you choose.',
+    category: 'convert',
+    icon: 'images-to-pdf',
+    keywords: ['jpeg to jpg', 'convert jpeg to jpg', '.jpeg to .jpg', 'jpeg jpg converter without upload'],
+    steps: [
+      {
+        title: 'Add your JPEG files',
+        body: 'Drop one or more .jpeg or .jpg images. Each file is handled separately, in the order you added it.',
+      },
+      {
+        title: 'Choose a quality',
+        body: 'Move the quality slider for the re-encode. Higher quality keeps more detail and produces a larger file.',
+      },
+      {
+        title: 'Download the ZIP',
+        body: 'Every image comes back with a .jpg extension. If there is more than one, they are bundled into a ZIP locally.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is there any real difference between JPEG and JPG?',
+        a: 'No. Both mean the same image format; .jpg is simply the shorter extension. If the name is your only problem, you can also rename the file on your device without converting it.',
+      },
+      {
+        q: 'Will quality be lost?',
+        a: 'This tool re-encodes the pixels, so a small amount of quality can be lost. That is why the quality slider exists; use a high setting, or keep the original if no change is needed.',
+      },
+      {
+        q: 'Are my photos uploaded?',
+        a: 'No. Decoding and encoding happen in a canvas in your browser tab. Nothing is sent to a server.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'png-to-jpg',
+    amount: 0,
+    name: 'PNG to JPG',
+    h1: 'Convert PNG to JPG',
+    metaTitle: 'PNG to JPG Converter — Free Online, No Upload',
+    metaDescription:
+      'Turn PNG screenshots and graphics into smaller JPG images in your browser. Choose the quality and download a ZIP. Private and free.',
+    blurb: 'Make photo-like PNGs smaller and easier to share as JPG.',
+    intro:
+      'PNG is excellent for sharp edges and transparency, but photo-like images are often much smaller as JPG. Set the quality you want and convert as many images as you like in your own browser.',
+    category: 'convert',
+    icon: 'images-to-pdf',
+    keywords: ['png to jpg', 'convert png to jpeg', 'png jpg converter', 'png to jpg without upload'],
+    steps: [
+      {
+        title: 'Add PNG images',
+        body: 'Drop one or more PNG files. Screenshots, photos, and graphics all work as long as your browser can decode them.',
+      },
+      {
+        title: 'Set the quality',
+        body: 'A setting around 80–90% is a good balance for photos. Lower values make smaller files with more visible artifacts.',
+      },
+      {
+        title: 'Download your JPGs',
+        body: 'Each result has a .jpg extension. Download the files individually or take them together as a ZIP.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What happens to transparency?',
+        a: 'JPG does not support alpha transparency. Transparent and semi-transparent pixels are flattened onto a white background before encoding.',
+      },
+      {
+        q: 'Why is the file smaller?',
+        a: 'JPG compresses photographic detail more aggressively than PNG. Text, line art, and screenshots may look better as PNG, so compare before sharing.',
+      },
+      {
+        q: 'Does the conversion happen online?',
+        a: 'No. Your PNG is decoded and written to a canvas in this tab and never uploaded.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'jpg-to-png',
+    amount: 0,
+    name: 'JPG to PNG',
+    h1: 'Convert JPG to PNG',
+    metaTitle: 'JPG to PNG Converter — Free Online, No Upload',
+    metaDescription:
+      'Convert JPG photos to lossless PNG images right in your browser. Add several files and download a ZIP. No upload, no account.',
+    blurb: 'Switch photos to lossless PNG for editing, overlays, and archiving.',
+    intro:
+      'PNG stores pixels without lossy compression, which is handy when you will keep editing an image or need an opaque, widely supported format. Conversion is local and unlimited.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: ['jpg to png', 'jpeg to png', 'convert jpg to png', 'jpg png converter without upload'],
+    steps: [
+      {
+        title: 'Add your JPG images',
+        body: 'Drop one or more JPG or JPEG files. You can add more before you run the conversion.',
+      },
+      {
+        title: 'Pick PNG as the output',
+        body: 'The page starts with PNG selected. PNG ignores the quality slider because it does not throw pixel detail away.',
+      },
+      {
+        title: 'Download the results',
+        body: 'Get each .png file separately or download all of them in one ZIP built in your browser.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will this restore photo quality?',
+        a: 'No. PNG preserves the pixels it is given, but it cannot recover detail already lost when the source was saved as JPG.',
+      },
+      {
+        q: 'Will the PNG be larger?',
+        a: 'Usually, yes. Photographic content often compresses much better as JPG. Use PNG when lossless storage matters more than file size.',
+      },
+      {
+        q: 'Are the images uploaded?',
+        a: 'No. The entire conversion runs in a canvas in your browser; nothing is sent anywhere.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'webp-to-jpg',
+    amount: 0,
+    name: 'WebP to JPG',
+    h1: 'Convert WebP to JPG',
+    metaTitle: 'WebP to JPG Converter — Free Online, No Upload',
+    metaDescription:
+      'Convert WebP images to widely supported JPG files in your browser. Choose your quality and download a ZIP. Private and free.',
+    blurb: 'Turn WebP downloads into JPGs that work everywhere.',
+    intro:
+      'Some older apps and devices still do not read WebP. Convert your images to JPG with the quality you choose; the whole operation stays on your device.',
+    category: 'convert',
+    icon: 'images-to-pdf',
+    keywords: ['webp to jpg', 'webp to jpeg', 'convert webp to jpg', 'webp jpg converter without upload'],
+    steps: [
+      {
+        title: 'Add WebP images',
+        body: 'Drop one or more WebP files. You can remove any file you did not mean to include.',
+      },
+      {
+        title: 'Adjust the quality',
+        body: 'Choose how much detail to keep in the JPG output. Around 90% is a safe default for photos.',
+      },
+      {
+        title: 'Download your JPGs',
+        body: 'Each file is written locally with a .jpg extension and offered as an individual download or a ZIP.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What about transparent WebP images?',
+        a: 'JPG cannot store transparency, so transparent areas become white. Choose JPG to PNG if you need the alpha channel.',
+      },
+      {
+        q: 'Will the result look identical?',
+        a: 'Not exactly. WebP and JPG are both lossy, so re-encoding may soften fine detail slightly. Higher quality reduces the difference.',
+      },
+      {
+        q: 'Is this an online converter?',
+        a: 'No. Everything runs in your browser tab, and no image is uploaded or stored by the site.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'jpg-to-webp',
+    amount: 0,
+    name: 'JPG to WebP',
+    h1: 'Convert JPG to WebP',
+    metaTitle: 'JPG to WebP Converter — Free Online, No Upload',
+    metaDescription:
+      'Make smaller WebP images from JPG photos in your browser. Set the quality and download a ZIP. No upload, no account, no limits.',
+    blurb: 'Shrink photos for the web by converting JPG to WebP locally.',
+    intro:
+      'WebP usually makes photos noticeably smaller than JPG at a similar quality. This converter writes the files in your browser, so large batches never leave your device.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: ['jpg to webp', 'jpeg to webp', 'convert jpg to webp', 'jpg webp converter without upload'],
+    steps: [
+      {
+        title: 'Add JPG photos',
+        body: 'Drop the JPG or JPEG files you want to prepare for a website or app.',
+      },
+      {
+        title: 'Choose WebP quality',
+        body: 'Around 80% often gives a useful size saving. Raise it if you notice artifacts around text or fine edges.',
+      },
+      {
+        title: 'Download the ZIP',
+        body: 'Each result is saved as .webp. Download files one by one or take the whole batch as a ZIP.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will every browser display WebP?',
+        a: 'All current major browsers support WebP, but some older apps and operating systems do not. Keep a JPG copy for those cases.',
+      },
+      {
+        q: 'Does WebP conversion lose quality?',
+        a: 'Yes, WebP is lossy at the settings offered here. The result is another re-encode of the JPG pixels, so keep the original for archiving.',
+      },
+      {
+        q: 'Can I convert many photos at once?',
+        a: 'Yes. Add up to 50 images per batch; progress is shown as each one finishes. Nothing is uploaded.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'png-to-webp',
+    amount: 0,
+    name: 'PNG to WebP',
+    h1: 'Convert PNG to WebP',
+    metaTitle: 'PNG to WebP Converter — Free Online, No Upload',
+    metaDescription:
+      'Turn PNG images into smaller WebP files in your browser, with transparency preserved. Choose a quality and download a ZIP. Free.',
+    blurb: 'Make web-ready WebP images from PNGs without losing transparency.',
+    intro:
+      'WebP can keep an alpha channel while producing much smaller files than PNG for many images. Conversion happens locally, with a quality control for the output.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: ['png to webp', 'convert png to webp', 'png webp converter', 'png to webp without upload'],
+    steps: [
+      {
+        title: 'Add PNG images',
+        body: 'Drop one or more PNG files, including images with transparent backgrounds.',
+      },
+      {
+        title: 'Set the quality',
+        body: 'Move the slider to trade file size against detail. Transparency is kept; only colour detail is compressed.',
+      },
+      {
+        title: 'Download the results',
+        body: 'Get .webp files individually or as one ZIP. The conversions run entirely in your browser tab.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is transparency preserved?',
+        a: 'Yes. WebP supports an alpha channel, so transparent PNG backgrounds stay transparent. Unlike JPG, no white fill is applied.',
+      },
+      {
+        q: 'Is WebP lossless?',
+        a: 'At the quality settings offered here it is lossy, so very fine lines may soften. For a truly lossless result, keep the PNG.',
+      },
+      {
+        q: 'Does my browser support WebP encoding?',
+        a: 'Modern browsers do. If yours cannot write WebP, the tool stops with a clear message and suggests JPG or PNG instead.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+
+  {
+    slug: 'webp-to-png',
+    amount: 0,
+    name: 'WebP to PNG',
+    h1: 'Convert WebP to PNG',
+    metaTitle: 'WebP to PNG Converter — Free Online, No Upload',
+    metaDescription:
+      'Convert WebP images to lossless PNG in your browser, keeping transparency. Add several files and download a ZIP. Free and private.',
+    blurb: 'Save WebP images as lossless PNG for editing and archiving.',
+    intro:
+      'PNG is a safe choice when you need a widely supported, lossless file or plan to keep editing an image. The WebP pixels are written to PNG locally; nothing is uploaded.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: ['webp to png', 'convert webp to png', 'webp png converter', 'webp to png without upload'],
+    steps: [
+      {
+        title: 'Add WebP images',
+        body: 'Drop one or more WebP files. Transparent backgrounds and animated first frames are read by the browser.',
+      },
+      {
+        title: 'Choose PNG as the output',
+        body: 'The page opens with PNG selected. PNG is lossless, so the quality slider is hidden for this target.',
+      },
+      {
+        title: 'Download the PNGs',
+        body: 'Download each .png file or the whole set as a ZIP. All encoding happens in this tab.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does the PNG keep transparency?',
+        a: 'Yes. PNG supports an alpha channel, so transparent WebP backgrounds remain transparent.',
+      },
+      {
+        q: 'Can this undo WebP compression?',
+        a: 'No. PNG stores the decoded pixels exactly, but detail already discarded by WebP cannot be brought back.',
+      },
+      {
+        q: 'What about animation?',
+        a: 'Only the current frame is captured by the browser canvas. Animated WebP files need a dedicated animation tool to preserve every frame.',
+      },
+    ],
+    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
 ] as const satisfies readonly Tool[];

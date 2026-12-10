@@ -147,10 +147,18 @@ npm run build
 
 ## Verification checklist
 
-- `npm run typecheck`
-- `npm test`
-- `npm run build`
-- Manual browser check at desktop and 390px: cards, editor, result view, downloads, console errors.
+- `npm run check` (typecheck, unit tests, production build).
+- `npm run test:e2e`: the matrix in `tests/e2e/tool-matrix.spec.ts` covers every
+  catalogue slug on desktop and 390px. Adding a tool without adding a matrix
+  row fails the "matrix covers every catalogue tool" test.
+- Negative cases in `tests/e2e/errors.spec.ts` cover damaged, empty, encrypted,
+  no-text-layer, wrong-password, and insufficient-input paths.
+- `tests/e2e/smoke.spec.ts` checks routes, sitemap, health, canonical, and redirects.
+- `tests/e2e/budget.spec.ts` enforces the per-route JavaScript budget.
+- Every E2E case asserts a non-empty download, the expected extension, zero
+  console errors, and that no request leaves the app origin or carries bytes.
+- Manual browser check at desktop and 390px for visual polish (cards, editor,
+  result view) that assertions cannot judge.
 - Check the new route in the sitemap and confirm the canonical URL.
 
 See [features/document-cards-editor.md](features/document-cards-editor.md) for the card/editor

@@ -52,6 +52,13 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'text-to-pdf',
   'markdown-to-pdf',
   'scan-to-pdf',
+  'jpeg-to-jpg',
+  'png-to-jpg',
+  'jpg-to-png',
+  'webp-to-jpg',
+  'jpg-to-webp',
+  'png-to-webp',
+  'webp-to-png',
 ]);
 
 /**
@@ -96,6 +103,13 @@ export const TOOL_ALIASES: Record<string, string> = {
   'text-to-pdf': 'Plain text to PDF',
   'markdown-to-pdf': 'Markdown to PDF',
   'scan-to-pdf': 'Camera to PDF',
+  'jpeg-to-jpg': 'JPEG image to JPG',
+  'png-to-jpg': 'PNG image to JPG',
+  'jpg-to-png': 'JPG image to PNG',
+  'webp-to-jpg': 'WebP image to JPG',
+  'jpg-to-webp': 'JPG image to WebP',
+  'png-to-webp': 'PNG image to WebP',
+  'webp-to-png': 'WebP image to PNG',
 };
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(

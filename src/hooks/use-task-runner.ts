@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
-import { friendlyError } from '@/lib/pdf/errors';
+import { errorCode, friendlyError } from '@/lib/pdf/errors';
 import type { ToolResult } from '@/types/pdf';
 
 export type RunProgress = {
@@ -46,7 +46,9 @@ export function useTaskRunner(tool: string) {
           console.error(`[PDFNest] ${tool}:${action} failed`, caught);
         }
         setError(friendlyError(caught));
-        track('run_error', { tool, action });
+        // Privacy-safe telemetry: tool slug, source action name, and a bounded
+        // error category. No messages, filenames, or document content.
+        track('run_error', { tool, action, code: errorCode(caught) });
       } finally {
         running.current = false;
         setBusy(false);
