@@ -35,6 +35,7 @@ Documentation for the product, organized into three sections: **Features** (what
 | Text-first PDF to CSV converter | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#pdf-to-csv) |
 | Add an image stamp to a PDF | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#add-image-to-pdf) |
 | Text-first CSV to PDF converter | `feature/round-trip-file-tools` | [round-trip-file-tools.md](features/round-trip-file-tools.md#csv-to-pdf) |
+| Seven browser-only image conversion tools | `feature/image-conversion-tools` | [image-conversion-tools.md](features/image-conversion-tools.md) |
 
 ## Maintenance
 
@@ -58,10 +59,16 @@ Documentation for the product, organized into three sections: **Features** (what
 ### Verification commands
 
 ```bash
-npm run typecheck
-npm test
-npm run build
+npm run check          # typecheck + unit tests + production build
+npm run test:e2e       # 48-tool Playwright matrix, desktop + 390px, self-hosted build
+npm run lighthouse     # a11y / best-practices / SEO / performance budgets
+npm run smoke          # post-deploy sitemap, routes, health, canonical, redirects
 ```
+
+CI runs the check job, then the Playwright matrix (Chromium, desktop + 390px) and
+Lighthouse budgets. Playwright traces and screenshots are uploaded on failure.
+A successful Vercel Production deployment also triggers the post-deploy smoke
+check. See [e2e-verification.md](features/e2e-verification.md).
 
 ### Design rules
 

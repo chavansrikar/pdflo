@@ -1,4 +1,11 @@
-export type PdfErrorCode = 'encrypted' | 'invalid' | 'too-large' | 'unsupported' | 'empty' | 'internal';
+export type PdfErrorCode =
+  | 'encrypted'
+  | 'invalid'
+  | 'too-large'
+  | 'unsupported'
+  | 'empty'
+  | 'internal'
+  | 'unknown';
 
 export class PdfError extends Error {
   readonly code: PdfErrorCode;
@@ -8,6 +15,24 @@ export class PdfError extends Error {
     this.name = 'PdfError';
     this.code = code;
   }
+}
+
+/**
+ * A bounded, privacy-safe category for an error. Never include error messages,
+ * file names, or document text in analytics — only this code and the tool slug.
+ */
+export function errorCode(error: unknown): PdfErrorCode {
+  if (error instanceof PdfError) return error.code;
+  if (error instanceof RangeError) return 'too-large';
+  if (error instanceof DOMException) return 'internal';
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  if (/encrypt|password/i.test(message)) return 'encrypted';
+  if (/no pdf header|invalid pdf|failed to parse|cannot parse|unexpected token/i.test(message)) {
+    return 'invalid';
+  }
+  if (/memory|allocation|array buffer|out of memory|quota/i.test(message)) return 'too-large';
+  if (/unsupported|not supported/i.test(message)) return 'unsupported';
+  return 'unknown';
 }
 
 export const MAX_PDF_BYTES = 200 * 1024 * 1024;

@@ -67,6 +67,13 @@ export const TOOL_COMPONENTS = {
   'text-to-pdf': dynamic(() => import('./TextToPdfTool').then((m) => m.TextToPdfTool), { loading: ToolSkeleton }),
   'markdown-to-pdf': dynamic(() => import('./MarkdownToPdfTool').then((m) => m.MarkdownToPdfTool), { loading: ToolSkeleton }),
   'scan-to-pdf': dynamic(() => import('./ScanToPdfTool').then((m) => m.ScanToPdfTool), { loading: ToolSkeleton }),
+  'jpeg-to-jpg': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'png-to-jpg': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'jpg-to-png': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'webp-to-jpg': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'jpg-to-webp': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'png-to-webp': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
+  'webp-to-png': dynamic(() => import('./ImageConvertTool').then((m) => m.ImageConvertTool), { loading: ToolSkeleton }),
 } satisfies Record<ToolSlug, ComponentType>;
 
 export type RegisteredToolSlug = keyof typeof TOOL_COMPONENTS;

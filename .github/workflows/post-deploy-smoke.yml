@@ -1,0 +1,43 @@
+name: Post-deploy smoke
+
+on:
+  # Runs automatically when Vercel reports a successful Production deployment.
+  deployment_status:
+  # Also runnable on demand against any deployment or preview URL.
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL to smoke test
+        required: false
+        default: https://sheaf-eight.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Verify live contract
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check sitemap, routes, health, canonical and redirects
+        run: npm run smoke
+        env:
+          BASE_URL: ${{ inputs.base_url || github.event.deployment_status.environment_url || 'https://sheaf-eight.vercel.app' }}
+          EXPECTED_CANONICAL: ${{ vars.CANONICAL_URL || 'https://sheaf.aimldashers.design' }}
