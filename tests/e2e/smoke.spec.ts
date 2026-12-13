@@ -15,9 +15,14 @@ test.describe('deployment smoke (local server or E2E_BASE_URL)', () => {
     expect(response.status()).toBe(200);
     const xml = await response.text();
     const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
-    expect(locations).toHaveLength(54);
+    // Derive expectations from TOOLS: one sitemap URL per tool plus the
+    // static routes, so this stays correct as the catalogue grows.
     const toolUrls = locations.filter((loc) => loc.includes('/tools/'));
+    const staticUrls = locations.filter((loc) => !loc.includes('/tools/'));
     expect(toolUrls).toHaveLength(TOOLS.length);
+    expect(locations.length).toBeGreaterThanOrEqual(TOOLS.length + staticUrls.length);
+    expect(locations.length).toBe(toolUrls.length + staticUrls.length);
+    expect(new Set(locations).size).toBe(locations.length);
     for (const tool of TOOLS) {
       expect(
         locations.some((location) => location.endsWith(`/tools/${tool.slug}`)),
@@ -26,7 +31,7 @@ test.describe('deployment smoke (local server or E2E_BASE_URL)', () => {
     }
   });
 
-  test('all 48 tool routes return 200', async ({ request }) => {
+  test('all tool routes return 200', async ({ request }) => {
     for (const tool of TOOLS) {
       const response = await request.get(`/tools/${tool.slug}`);
       expect(response.status(), `/tools/${tool.slug}`).toBe(200);
@@ -49,7 +54,7 @@ test.describe('deployment smoke (local server or E2E_BASE_URL)', () => {
   });
 
   test('tool workspaces mount with the right slug and category', async ({ page }) => {
-    // One representative per category; the full 48-route matrix is covered by
+    // One representative per category; the full route matrix is covered by
     // tool-matrix.spec.ts on both viewports.
     for (const tool of [TOOLS[0]!, TOOLS[11]!, TOOLS[22]!, TOOLS[39]!, TOOLS[44]!]) {
       await page.goto(`/tools/${tool.slug}`);

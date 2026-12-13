@@ -8,7 +8,7 @@ export const site = {
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : 'https://sheaf-eight.vercel.app')
+      : 'https://sheaf.aimldashers.design')
   ).replace(/\/+$/, ''),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'chavansrikar@gmail.com',
   communityName: 'AIML Dashers Community',

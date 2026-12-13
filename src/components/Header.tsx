@@ -79,7 +79,7 @@ export function Header() {
 
         <button
           type="button"
-          className="inline-grid h-10 w-10 place-items-center rounded-xl text-ink transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 md:hidden"
+          className="inline-grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-xl text-ink transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 md:hidden"
           aria-expanded={open}
           aria-controls="mobile-navigation"
           aria-label={open ? 'Close menu' : 'Open menu'}

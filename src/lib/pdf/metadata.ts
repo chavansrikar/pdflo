@@ -1,6 +1,6 @@
 import { PDFDocument, PDFName } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
-import { loadPdf } from './io';
+import { loadPdf, pruneUnreachableObjects } from './io';
 
 /** The editable metadata fields, all stored as plain strings for form state. */
 export type PdfMetadataFields = {
@@ -108,7 +108,11 @@ export async function writePdfMetadata(
   }
   document.catalog.delete(PDFName.of('Metadata'));
 
-  return document.save({ useObjectStreams: true });
+  // Drop the now-unreachable XMP stream (and any other orphaned objects) so
+  // the old metadata bytes are not serialized back into the file, and save
+  // without object streams so nothing removed can hide inside one.
+  pruneUnreachableObjects(document);
+  return document.save({ useObjectStreams: false });
 }
 
 /**

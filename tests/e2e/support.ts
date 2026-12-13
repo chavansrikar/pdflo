@@ -18,6 +18,8 @@ export type ToolCase = {
   ext: string[];
   waitFor?: string;
   prepare?: (page: Page) => Promise<void>;
+  /** Extra steps after the Run click, before the result panel is expected (e.g. tools that open an in-page editor modal first). */
+  afterRun?: (page: Page) => Promise<void>;
   timeout?: number;
 };
 
@@ -142,6 +144,8 @@ export async function runToolCase(page: Page, toolCase: ToolCase) {
   await expect(run).toBeEnabled({ timeout: 60_000 });
 
   await run.click();
+
+  if (toolCase.afterRun) await toolCase.afterRun(page);
 
   const panel = page.locator('[data-result-panel]');
   await expect(panel).toBeVisible({ timeout: 90_000 });

@@ -6,9 +6,24 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+  // script-src allows https://* for the optional Umami operator script
+  // (NEXT_PUBLIC_UMAMI_SRC, loaded only when configured in Analytics.tsx).
+  {
+    key: 'Content-Security-Policy',
+    value:
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+  },
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains; preload',
+  },
 ];
 
-/** Keyword-rich canonical tool slugs. Keep in sync with src/lib/tools.ts. */
+/**
+ * Keyword-rich canonical tool slugs. Keep in sync with
+ * src/lib/tools/index.ts and the entries in src/lib/tools/entries/.
+ * 'edit-pdf' is anticipated: its 301 is harmless until that tool lands.
+ */
 const toolSlugs = [
   'merge-pdf',
   'split-pdf',
@@ -58,6 +73,14 @@ const toolSlugs = [
   'text-to-pdf',
   'markdown-to-pdf',
   'scan-to-pdf',
+  'jpeg-to-jpg',
+  'png-to-jpg',
+  'jpg-to-png',
+  'webp-to-jpg',
+  'jpg-to-webp',
+  'png-to-webp',
+  'webp-to-png',
+  'edit-pdf',
 ];
 
 /**
@@ -99,6 +122,24 @@ const nextConfig = {
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
           { key: 'Content-Type', value: 'text/javascript; charset=utf-8' },
+        ],
+      },
+      {
+        source: '/tesseract/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+      {
+        source: '/fonts/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+      {
+        source: '/templates/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
         ],
       },
     ];

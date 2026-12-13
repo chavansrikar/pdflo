@@ -39,6 +39,7 @@ export const TOOL_COMPONENTS = {
   'docx-to-pdf': dynamic(() => import('./DocxToPdfTool').then((m) => m.DocxToPdfTool), { loading: ToolSkeleton }),
   'n-up-pdf': dynamic(() => import('./NUpTool').then((m) => m.NUpTool), { loading: ToolSkeleton }),
   'edit-pdf-metadata': dynamic(() => import('./MetadataTool').then((m) => m.MetadataTool), { loading: ToolSkeleton }),
+  'edit-pdf': dynamic(() => import('./EditPdfTool').then((m) => m.EditPdfTool), { loading: ToolSkeleton }),
   'resize-pdf': dynamic(() => import('./PageSizeTool').then((m) => m.PageSizeTool), { loading: ToolSkeleton }),
   'reverse-pdf-pages': dynamic(() => import('./ReverseTool').then((m) => m.ReverseTool), { loading: ToolSkeleton }),
   'remove-blank-pages': dynamic(() => import('./RemoveBlankPagesTool').then((m) => m.RemoveBlankPagesTool), { loading: ToolSkeleton }),

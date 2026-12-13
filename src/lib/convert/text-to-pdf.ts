@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
 import { PdfError } from '@/lib/pdf/errors';
 import { sealPdf } from '@/lib/pdf/io';
@@ -117,7 +116,12 @@ export async function textToPdf(text: string, options: TextPdfOptions = {}): Pro
   }
 
   const document = await PDFDocument.create();
-  document.registerFontkit(fontkit);
+  const fontkitModule = await import('@pdf-lib/fontkit');
+  const fontkit =
+    (fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule;
+  document.registerFontkit(
+    fontkit as unknown as Parameters<typeof document.registerFontkit>[0],
+  );
   const font = await document.embedFont(await loadBrowserFont('regular'), { subset: true });
 
   const [pageWidth, pageHeight] = pageSize;

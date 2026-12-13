@@ -1,4 +1,11 @@
-import { degrees, PDFDocument } from 'pdf-lib';
+import {
+  decodePDFRawStream,
+  degrees,
+  PDFArray,
+  PDFDocument,
+  PDFRawStream,
+  PDFStream,
+} from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   buildCells,
@@ -26,6 +33,28 @@ async function buildPdf(
 
 function input(data: Uint8Array): PdfInput {
   return { name: 'fixture.pdf', data };
+}
+
+/** Decoded content-stream text of a page, with Flate streams inflated. */
+function pageContentText(document: PDFDocument, pageIndex = 0): string {
+  const resolved = document.context.lookup(document.getPage(pageIndex)!.node.Contents()!);
+  const streams =
+    resolved instanceof PDFArray
+      ? resolved.asArray().map((ref) => document.context.lookup(ref))
+      : [resolved];
+  return streams
+    .filter((stream): stream is PDFStream => stream instanceof PDFStream)
+    .map((stream) =>
+      new TextDecoder('latin1').decode(decodePDFRawStream(stream as PDFRawStream).decode()),
+    )
+    .join('\n');
+}
+
+/** The `[a b c d e f]` matrices of every `cm` operator in a content stream. */
+function cmMatrices(text: string): number[][] {
+  return [...text.matchAll(/([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) cm/g)].map(
+    (match) => match.slice(1).map(Number),
+  );
 }
 
 const BASE_OPTIONS: NUpOptions = {
@@ -121,12 +150,14 @@ describe('placePageInCell', () => {
       sourceHeight: 100,
       rotation: 90,
     });
+    // `/Rotate` is clockwise but pdf-lib draws counter-clockwise, so a 90
+    // source page is drawn at 270 (and vice versa), with the matching anchor.
     expect(rotated90).toMatchObject({
-      x: 75,
-      y: 0,
+      x: 25,
+      y: 100,
       width: 100,
       height: 50,
-      rotation: 90,
+      rotation: 270,
       box: { x: 25, y: 0, width: 50, height: 100 },
     });
 
@@ -137,11 +168,11 @@ describe('placePageInCell', () => {
       rotation: 270,
     });
     expect(rotated270).toMatchObject({
-      x: 25,
-      y: 100,
+      x: 75,
+      y: 0,
       width: 100,
       height: 50,
-      rotation: 270,
+      rotation: 90,
       box: { x: 25, y: 0, width: 50, height: 100 },
     });
   });
@@ -210,5 +241,29 @@ describe('nUpPdf', () => {
     const output = await nUpPdf(input(source), { ...BASE_OPTIONS, pagesPerSheet: 2 });
     const document = await PDFDocument.load(output);
     expect(document.getPageCount()).toBe(1);
+  });
+
+  it('draws a /Rotate 90 page with the inverted (270 CCW) rotation matrix', async () => {
+    const source = await buildPdf(1, [300, 500], 90);
+    const output = await nUpPdf(input(source), { ...BASE_OPTIONS, pagesPerSheet: 2, border: false });
+    const document = await PDFDocument.load(output);
+    const matrices = cmMatrices(pageContentText(document));
+    // CCW 270 == CW 90: [cos sin -sin cos] is about [0 -1 1 0]. The old code
+    // emitted [0 1 -1 0] (CCW 90), leaving the page upside-down.
+    expect(
+      matrices.some((m) => Math.abs(m[0]!) < 0.01 && m[1] === -1 && m[2] === 1 && Math.abs(m[3]!) < 0.01),
+    ).toBe(true);
+    expect(matrices.some((m) => m[1] === 1 && m[2] === -1)).toBe(false);
+  });
+
+  it('draws a /Rotate 270 page with the inverted (90 CCW) rotation matrix', async () => {
+    const source = await buildPdf(1, [300, 500], 270);
+    const output = await nUpPdf(input(source), { ...BASE_OPTIONS, pagesPerSheet: 2, border: false });
+    const document = await PDFDocument.load(output);
+    const matrices = cmMatrices(pageContentText(document));
+    expect(
+      matrices.some((m) => Math.abs(m[0]!) < 0.01 && m[1] === 1 && m[2] === -1 && Math.abs(m[3]!) < 0.01),
+    ).toBe(true);
+    expect(matrices.some((m) => m[1] === -1 && m[2] === 1)).toBe(false);
   });
 });

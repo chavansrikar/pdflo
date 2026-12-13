@@ -21,6 +21,23 @@ describe('tool registry', () => {
     expect(Object.keys(TOOL_MAP)).toHaveLength(TOOLS.length);
   });
 
+  it('keeps next.config.mjs bare-slug redirects in sync with the catalogue', () => {
+    const configPath = fileURLToPath(new URL('../next.config.mjs', import.meta.url));
+    const config = readFileSync(configPath, 'utf8');
+    const block = config.match(/const toolSlugs = \[(.*?)\];/s)?.[1];
+    expect(block, 'toolSlugs block in next.config.mjs').toBeTruthy();
+    const configSlugs = [...block!.matchAll(/'([^']+)'/g)].map((match) => match[1]!);
+
+    expect(new Set(configSlugs).size, 'duplicate toolSlugs in next.config.mjs').toBe(
+      configSlugs.length,
+    );
+    // 'edit-pdf' is anticipated in next.config.mjs ahead of its catalogue
+    // entry landing separately; allow that single extra slug until then.
+    const anticipated = new Set(['edit-pdf']);
+    const effective = configSlugs.filter((slug) => TOOL_MAP[slug] || !anticipated.has(slug));
+    expect(new Set(effective)).toEqual(new Set(TOOLS.map((tool) => tool.slug)));
+  });
+
   it('wires every catalogue slug to a workspace component', () => {
     const registryPath = fileURLToPath(
       new URL('../src/components/tools/registry.tsx', import.meta.url),

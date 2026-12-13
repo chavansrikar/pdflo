@@ -161,6 +161,29 @@ describe('writePdfMetadata', () => {
     const saved = await PDFDocument.load(output);
     expect(saved.catalog.has(PDFName.of('Metadata'))).toBe(false);
   });
+
+  it('prunes the removed XMP stream so its secret bytes do not survive', async () => {
+    const source = await buildPdf(true);
+    const document = await PDFDocument.load(source);
+    const xmp = PDFRawStream.of(
+      document.context.obj({ Type: 'Metadata', Subtype: 'XML' }),
+      new TextEncoder().encode('<x:xmpmeta>SECRET_XMP_BYTES_XYZ</x:xmpmeta>'),
+    );
+    document.catalog.set(PDFName.of('Metadata'), document.context.register(xmp));
+    const withXmp = await document.save({ useObjectStreams: false });
+    expect(new TextDecoder('latin1').decode(withXmp)).toContain('SECRET_XMP_BYTES_XYZ');
+
+    const output = await writePdfMetadata(input(withXmp), {
+      ...EMPTY_FIELDS,
+      touchModificationDate: false,
+    });
+    // The catalog entry is deleted by writePdfMetadata; the prune must also
+    // delete the orphaned stream object pdf-lib would otherwise serialize.
+    expect(new TextDecoder('latin1').decode(output)).not.toContain('SECRET_XMP_BYTES_XYZ');
+    const saved = await PDFDocument.load(output);
+    expect(saved.catalog.has(PDFName.of('Metadata'))).toBe(false);
+    expect(saved.getPageCount()).toBe(2);
+  });
 });
 
 describe('metadataChanged', () => {

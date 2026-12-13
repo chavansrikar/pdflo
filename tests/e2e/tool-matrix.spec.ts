@@ -104,6 +104,26 @@ export const CASES: ToolCase[] = [
     },
   },
   {
+    slug: 'edit-pdf',
+    inputs: [{ files: [pdf()] }],
+    run: /^Open editor/,
+    ext: ['.pdf'],
+    afterRun: async (page) => {
+      // Run opens the PdfEditor modal: edit one line, save the edited copy
+      // (which downloads itself and hands the bytes back), then close the
+      // editor so the result panel with its download button appears.
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible({ timeout: 60_000 });
+      await dialog.getByRole('button', { name: /^Edit line:/ }).first().dblclick();
+      const inline = dialog.getByLabel(/^Inline text editor/);
+      await inline.fill('Edited by E2E test');
+      await inline.press('Enter');
+      await dialog.getByRole('button', { name: 'Save edited copy' }).click();
+      await expect(dialog.getByText(/Saved \d+ edited line/)).toBeVisible({ timeout: 60_000 });
+      await dialog.getByRole('button', { name: /close/i }).first().click();
+    },
+  },
+  {
     slug: 'add-page-numbers-to-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Add page numbers/,

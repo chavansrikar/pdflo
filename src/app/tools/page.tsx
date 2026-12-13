@@ -6,15 +6,35 @@ import { site } from '@/lib/site';
 import { toolsJsonLd } from '@/lib/structured-data';
 import { TOOLS } from '@/lib/tools';
 
+const toolsTitle = 'All PDF Tools — Merge, Compress, Convert & Sign';
+const toolsDescription = `Every PDFNest tool in one place — ${TOOLS.length} private tools for merging, splitting, compressing, converting, signing, cleaning, and editing PDFs, images, and Word files. Processed in your browser without uploads.`;
+
 export const metadata: Metadata = {
-  title: 'All PDF Tools — Merge, Compress, Convert & Sign',
-  description: `Every PDFNest tool in one place — ${TOOLS.length} private tools for merging, splitting, compressing, converting, signing, cleaning, and editing PDFs, images, and Word files. Processed in your browser without uploads.`,
+  title: toolsTitle,
+  description: toolsDescription,
   alternates: { canonical: '/tools' },
+  openGraph: {
+    type: 'website',
+    siteName: site.name,
+    title: toolsTitle,
+    description: toolsDescription,
+    url: '/tools',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: toolsTitle,
+    description: toolsDescription,
+  },
 };
 
 export default function ToolsPage() {
   return (
-    <div className="mx-auto max-w-content px-5 pb-20 pt-10 sm:pt-14">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsJsonLd()) }}
+      />
+      <div className="mx-auto max-w-content px-5 pb-20 pt-10 sm:pt-14">
       <div className="max-w-3xl">
         <Badge tone="mint">
           <Lock className="h-3 w-3" aria-hidden="true" />
@@ -71,6 +91,7 @@ export default function ToolsPage() {
           {site.contactEmail}
         </a>
       </p>
-    </div>
+      </div>
+    </>
   );
 }

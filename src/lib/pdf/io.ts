@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFRef, PDFStream } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { MAX_PDF_BYTES, PdfError } from './errors';
 
@@ -97,6 +97,69 @@ export async function getPageCount(
   const count = document.getPageCount();
   if (!count) throw new PdfError('This PDF has no pages.', 'empty');
   return count;
+}
+
+/**
+ * Deletes indirect objects that are no longer reachable from the document
+ * catalog (or the trailer entries that are kept).
+ *
+ * pdf-lib's writer serializes every registered indirect object, even ones a
+ * caller has just unlinked by deleting a dictionary entry. Without this
+ * prune, "removed" data — old Info strings, XMP streams, embedded files,
+ * annotations, JavaScript actions — survives in the output file and stays
+ * recoverable with a text search, which defeats tools like the sanitizer.
+ *
+ * Traversal follows refs through dicts, arrays, and stream dicts with a
+ * visited set (pages form cycles via `/Parent`), then deletes everything
+ * that was not reached via `context.delete(ref)`. Returns how many objects
+ * were removed.
+ */
+export function pruneUnreachableObjects(document: PDFDocument): number {
+  const context = document.context;
+  const live = new Set<PDFRef>();
+  const visited = new Set<object>();
+  const stack: object[] = [];
+
+  const push = (value: unknown) => {
+    if (value && typeof value === 'object') stack.push(value);
+  };
+
+  // Roots: the catalog (and its own ref, if indirect), every trailer entry
+  // that is kept, and pdf-lib's lazy q/Q content streams, which page leaves
+  // may reference without a dictionary entry pointing at them.
+  push(document.catalog);
+  push(context.getObjectRef(document.catalog));
+  push(context.trailerInfo.Root);
+  push(context.trailerInfo.Info);
+  push(context.trailerInfo.Encrypt);
+  push(context.trailerInfo.ID);
+  push(context.getPushGraphicsStateContentStream());
+  push(context.getPopGraphicsStateContentStream());
+
+  while (stack.length) {
+    const current = stack.pop()!;
+    if (current instanceof PDFRef) {
+      if (live.has(current)) continue;
+      live.add(current);
+      push(context.lookup(current));
+      continue;
+    }
+    if (visited.has(current)) continue;
+    visited.add(current);
+    if (current instanceof PDFDict) {
+      for (const value of current.values()) push(value);
+    } else if (current instanceof PDFArray) {
+      for (const value of current.asArray()) push(value);
+    } else if (current instanceof PDFStream) {
+      push(current.dict);
+    }
+  }
+
+  let deleted = 0;
+  for (const [ref] of context.enumerateIndirectObjects()) {
+    if (!live.has(ref) && context.delete(ref)) deleted += 1;
+  }
+  return deleted;
 }
 
 /**

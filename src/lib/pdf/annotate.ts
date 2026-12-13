@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { degrees, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
@@ -319,11 +318,16 @@ export async function annotatePdf(
   const document = await loadPdf(input.data);
   const pageCount = document.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');
-  document.registerFontkit(fontkit);
 
   let font: PDFFont | null = null;
   if (annotations.some((annotation) => annotation.kind === 'text')) {
     try {
+      const fontkitModule = await import('@pdf-lib/fontkit');
+      const fontkit =
+        (fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule;
+      document.registerFontkit(
+        fontkit as unknown as Parameters<typeof document.registerFontkit>[0],
+      );
       const bytes = options.fontBytes ?? (await loadFontBytes());
       font = await document.embedFont(bytes, { subset: true });
     } catch (error) {

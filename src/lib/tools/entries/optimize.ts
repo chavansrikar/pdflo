@@ -13,7 +13,7 @@ export const OPTIMIZE_TOOLS = [
     h1: 'Compress a PDF',
     metaTitle: 'Compress PDF Online — Reduce PDF File Size Free',
     metaDescription:
-      'Shrink image-heavy PDFs in your browser. Choose a compression level and see the size before and after. Private, free to start, no uploads.',
+      'Shrink image-heavy PDFs in your browser. Choose a compression level and see the size before and after. Private, free forever, no uploads.',
     blurb: 'Shrink image-heavy scans and slide exports. Choose how much quality to trade.',
     intro:
       'Reduce the size of scans, photo-heavy reports, and slide exports. PDFNest re-renders each page as a compressed image and rebuilds the PDF locally.',
@@ -85,7 +85,7 @@ export const OPTIMIZE_TOOLS = [
     h1: 'Repair a damaged PDF',
     metaTitle: 'Repair a damaged PDF in your browser',
     metaDescription:
-      'Rebuild a PDF with a broken cross-reference table or minor structural damage. Tolerant local repair, no uploads, free to try.',
+      'Rebuild a PDF with a broken cross-reference table or minor structural damage. Tolerant local repair, no uploads, free forever.',
     blurb: 'Rebuild a PDF that will not open because of a broken index or minor damage.',
     intro:
       'PDFNest reads the file with a tolerant parser and writes a fresh copy. It can fix broken cross-reference tables and small structural problems; it cannot recover pages that are missing.',
@@ -175,7 +175,7 @@ export const OPTIMIZE_TOOLS = [
     h1: 'Convert a PDF to PDF/A',
     metaTitle: 'Convert PDF to PDF/A for archiving',
     metaDescription:
-      'Prepare a PDF for long-term archiving with PDF/A-2B or PDF/A-3B conversion. Runs in your browser, no uploads. Free to try.',
+      'Prepare a PDF for long-term archiving with PDF/A-2B or PDF/A-3B conversion. Runs in your browser, no uploads. Free forever.',
     blurb: 'Prepare a PDF for long-term archiving with a PDF/A profile.',
     intro:
       'PDF/A restricts features that make long-term display unreliable. PDFNest converts the file locally and writes archival metadata. Check the result with your organisation’s validator before relying on it.',

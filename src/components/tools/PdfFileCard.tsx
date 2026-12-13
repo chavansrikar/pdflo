@@ -177,7 +177,7 @@ export function FileCard({
               onClick={onEdit}
               disabled={disabled}
               aria-label={`Edit ${item.name}`}
-              className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-mint-700 transition-colors hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:opacity-40"
+              className="inline-flex h-8 min-h-[44px] items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-mint-700 transition-colors hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:opacity-40"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit
@@ -189,7 +189,7 @@ export function FileCard({
               <>
                 <IconButton
                   label={`Move ${item.name} earlier`}
-                  className="h-7 w-7"
+                  className="h-11 w-11 min-h-[44px] min-w-[44px]"
                   disabled={disabled || index === 0}
                   onClick={() => onMove(index, -1)}
                 >
@@ -197,7 +197,7 @@ export function FileCard({
                 </IconButton>
                 <IconButton
                   label={`Move ${item.name} later`}
-                  className="h-7 w-7"
+                  className="h-11 w-11 min-h-[44px] min-w-[44px]"
                   disabled={disabled || index === total - 1}
                   onClick={() => onMove(index, 1)}
                 >
@@ -208,7 +208,7 @@ export function FileCard({
             {onDownload ? (
               <IconButton
                 label={`Download ${item.name}`}
-                className="h-7 w-7"
+                className="h-11 w-11 min-h-[44px] min-w-[44px]"
                 disabled={disabled}
                 onClick={onDownload}
               >
@@ -219,7 +219,7 @@ export function FileCard({
               <IconButton
                 label={`Remove ${item.name}`}
                 tone="danger"
-                className="h-7 w-7"
+                className="h-11 w-11 min-h-[44px] min-w-[44px]"
                 disabled={disabled}
                 onClick={onRemove}
               >

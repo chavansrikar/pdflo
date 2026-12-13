@@ -19,5 +19,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api/|_next/static|_next/image|favicon.ico|pdf.worker.min.mjs).*)'],
+  // Exclude API and static asset prefixes (tesseract worker/lang data,
+  // fonts, templates, the pdf.js worker, icons and the service worker)
+  // from the host-redirect so they are served as-is on any host.
+  matcher: [
+    '/((?!api/|_next/static|_next/image|favicon\\.ico|pdf\\.worker\\.min\\.mjs|tesseract/|fonts/|templates/|icon\\.svg|apple-icon|sw\\.js|manifest\\.webmanifest).*)',
+  ],
 };

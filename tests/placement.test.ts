@@ -66,14 +66,29 @@ describe('placePageInBox', () => {
       rotation: 90,
       mode: 'stretch',
     });
+    // Source /Rotate 90 is clockwise; pdf-lib draws counter-clockwise, so the
+    // draw angle is inverted to 270 and the anchor is the CCW-270 anchor.
     expect(placement).toMatchObject({
-      x: 120,
-      y: 0,
+      x: 0,
+      y: 80,
       width: 80,
       height: 120,
-      rotation: 90,
+      rotation: 270,
       box: { x: 0, y: 0, width: 120, height: 80 },
     });
+  });
+
+  it('inverts 90/270 for the pdf-lib draw angle and keeps 0/180', () => {
+    const base = {
+      box: { x: 10, y: 20, width: 120, height: 80 },
+      sourceWidth: 200,
+      sourceHeight: 100,
+      mode: 'stretch' as const,
+    };
+    expect(placePageInBox({ ...base, rotation: 0 }).rotation).toBe(0);
+    expect(placePageInBox({ ...base, rotation: 90 }).rotation).toBe(270);
+    expect(placePageInBox({ ...base, rotation: 180 }).rotation).toBe(180);
+    expect(placePageInBox({ ...base, rotation: 270 }).rotation).toBe(90);
   });
 
   it('keeps every visible box inside the target for all rotations', () => {

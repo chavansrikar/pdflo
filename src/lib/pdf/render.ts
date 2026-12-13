@@ -225,6 +225,61 @@ export async function compressPdf(
   return output.save({ useObjectStreams: true });
 }
 
+export type CompressToTargetSizeResult = {
+  bytes: Uint8Array;
+  targetMet: boolean;
+  quality: number;
+  dpi: number;
+};
+
+/**
+ * Quality ladder for target-size compression, best quality first. Note that
+ * `compressPdf` clamps DPI to at most 220 and the JPEG encoder clamps quality
+ * to at least 0.3, so the first and last rungs are slightly less extreme in
+ * practice than the nominal values below.
+ */
+export const COMPRESS_TARGET_LADDER: readonly CompressionLevel[] = [
+  { dpi: 250, quality: 0.82 },
+  { dpi: 200, quality: 0.7 },
+  { dpi: 170, quality: 0.58 },
+  { dpi: 140, quality: 0.45 },
+  { dpi: 115, quality: 0.34 },
+  { dpi: 95, quality: 0.25 },
+  { dpi: 80, quality: 0.18 },
+];
+
+/**
+ * Compresses until the output is at or under `targetBytes`, walking
+ * {@link COMPRESS_TARGET_LADDER} from best to smallest quality and stopping
+ * at the first rung that fits. If no rung fits, the smallest (last) result is
+ * returned with `targetMet: false`.
+ *
+ * v1 caveat: each rung re-renders every page via `compressPdf` — renders are
+ * not cached across rungs — so a target that needs several rungs takes
+ * proportionally longer. The 250-page cap is inherited from `compressPdf`.
+ */
+export async function compressPdfToTargetSize(
+  input: PdfInput,
+  targetBytes: number,
+  onProgress?: ProgressCallback,
+): Promise<CompressToTargetSizeResult> {
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
+    throw new RangeError('Choose a target size greater than zero.');
+  }
+
+  let smallest: CompressToTargetSizeResult | null = null;
+  for (const level of COMPRESS_TARGET_LADDER) {
+    const bytes = await compressPdf(input, level, onProgress);
+    smallest = { bytes, targetMet: false, quality: level.quality, dpi: level.dpi };
+    if (bytes.byteLength <= targetBytes) {
+      return { bytes, targetMet: true, quality: level.quality, dpi: level.dpi };
+    }
+  }
+
+  // The ladder is non-empty, so `smallest` is always set here.
+  return smallest!;
+}
+
 
 /**
  * Rebuilds each page as a grayscale JPEG. Like compression, this rasterises

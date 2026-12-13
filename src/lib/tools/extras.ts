@@ -553,6 +553,27 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Make PDF Searchable', note: 'OCR the redacted pages if the image-only output needs searchable text.', href: '/tools/make-pdf-searchable' },
     ],
   },
+  'edit-pdf': {
+    advanced: [
+      {
+        title: 'Text edits cover and retype',
+        body: 'Double-click a line, type the replacement, and the editor covers the original with a clean patch in a standard font. The original text can remain extractable underneath, so use Redact PDF — not this editor — for anything secret.',
+      },
+      {
+        title: 'Best on born-digital PDFs',
+        body: 'Pages with a real text layer edit cleanly. Scanned pages have no text to click: use Make PDF Searchable (OCR) first, then come back. Rotated pages and multi-column layouts can misplace patches, so proofread the download.',
+      },
+      {
+        title: 'Signatures do not survive edits',
+        body: 'Changing page content invalidates any digital signature on the file. Sign after editing, and keep the original if you need the signed version.',
+      },
+    ],
+    alternatives: [
+      { name: 'Fill PDF Forms', note: 'Typed answers belong in the form fields when the PDF has them — no covering needed.', href: '/tools/fill-pdf-forms' },
+      { name: 'Annotate PDF', note: 'For review marks and comments instead of replacing text.', href: '/tools/annotate-pdf' },
+      { name: 'Desktop editor', note: 'LibreOffice Draw or Acrobat reflow real text, but they upload or install software; this editor covers and retypes locally.' },
+    ],
+  },
   'annotate-pdf': {
     advanced: [
       {

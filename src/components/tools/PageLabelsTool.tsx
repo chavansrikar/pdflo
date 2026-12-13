@@ -153,7 +153,11 @@ export function PageLabelsTool() {
         </div>
       )}
 
-      {errorMessage ? <p className="mt-4 text-xs text-rose-700">{errorMessage}</p> : null}
+      {errorMessage ? (
+        <Alert tone="error" className="mt-4">
+          {errorMessage}
+        </Alert>
+      ) : null}
 
       {result ? <ResultPanel result={result} onReset={startOver} tool="page-labels" /> : null}
 

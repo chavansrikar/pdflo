@@ -50,7 +50,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-mint-500 ring-offset-2 ring-offset-paper;
+    @apply outline-none ring-2 ring-mint-700 ring-offset-2 ring-offset-paper;
   }
 
   /* Tailwind's reset removes the native number input spinners inconsistently

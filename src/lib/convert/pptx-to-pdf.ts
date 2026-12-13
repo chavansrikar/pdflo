@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, type PDFFont } from 'pdf-lib';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from '@/lib/pdf/errors';
@@ -207,7 +206,12 @@ export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promi
 
   const bytes = await loadFontBytes(options.fontBytes);
   const document = await PDFDocument.create();
-  document.registerFontkit(fontkit);
+  const fontkitModule = await import('@pdf-lib/fontkit');
+  const fontkit =
+    (fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule;
+  document.registerFontkit(
+    fontkit as unknown as Parameters<typeof document.registerFontkit>[0],
+  );
   const fonts: FontSet = {
     regular: await document.embedFont(bytes.regular, { subset: true }),
     bold: await document.embedFont(bytes.bold, { subset: true }),

@@ -84,7 +84,7 @@ export function SimpleFileTool({
       {runner.progress ? (
         <div className="mt-4">
           <Progress
-            value={runner.progress.total > 0 ? runner.progress.done / runner.progress.total : 0}
+            value={runner.progress.total > 0 ? (runner.progress.done / runner.progress.total) * 100 : 0}
             label={
               runner.progress.label ??
               `Working… ${runner.progress.done} of ${runner.progress.total}`

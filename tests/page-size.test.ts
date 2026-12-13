@@ -1,4 +1,11 @@
-import { degrees, PDFDocument } from 'pdf-lib';
+import {
+  decodePDFRawStream,
+  degrees,
+  PDFArray,
+  PDFDocument,
+  PDFRawStream,
+  PDFStream,
+} from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   contentBox,
@@ -26,6 +33,28 @@ async function buildPdf(
 
 function input(data: Uint8Array): PdfInput {
   return { name: 'fixture.pdf', data };
+}
+
+/** Decoded content-stream text of a page, with Flate streams inflated. */
+function pageContentText(document: PDFDocument, pageIndex = 0): string {
+  const resolved = document.context.lookup(document.getPage(pageIndex)!.node.Contents()!);
+  const streams =
+    resolved instanceof PDFArray
+      ? resolved.asArray().map((ref) => document.context.lookup(ref))
+      : [resolved];
+  return streams
+    .filter((stream): stream is PDFStream => stream instanceof PDFStream)
+    .map((stream) =>
+      new TextDecoder('latin1').decode(decodePDFRawStream(stream as PDFRawStream).decode()),
+    )
+    .join('\n');
+}
+
+/** The `[a b c d e f]` matrices of every `cm` operator in a content stream. */
+function cmMatrices(text: string): number[][] {
+  return [...text.matchAll(/([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+) cm/g)].map(
+    (match) => match.slice(1).map(Number),
+  );
 }
 
 const BASE_OPTIONS: PageSizeOptions = {
@@ -141,6 +170,28 @@ describe('resizePdf', () => {
 
     const rotated = await resizePdf(input(await buildPdf(2, [300, 500], 90)), BASE_OPTIONS);
     expect((await PDFDocument.load(rotated)).getPageCount()).toBe(2);
+  });
+
+  it('draws a /Rotate 90 page with the inverted (270 CCW) rotation matrix', async () => {
+    const output = await resizePdf(input(await buildPdf(1, [300, 500], 90)), BASE_OPTIONS);
+    const document = await PDFDocument.load(output);
+    const matrices = cmMatrices(pageContentText(document));
+    // CCW 270 == CW 90: [cos sin -sin cos] is about [0 -1 1 0]. Emitting
+    // [0 1 -1 0] (CCW 90) instead would leave the page upside-down.
+    expect(
+      matrices.some((m) => Math.abs(m[0]!) < 0.01 && m[1] === -1 && m[2] === 1 && Math.abs(m[3]!) < 0.01),
+    ).toBe(true);
+    expect(matrices.some((m) => m[1] === 1 && m[2] === -1)).toBe(false);
+  });
+
+  it('draws a /Rotate 270 page with the inverted (90 CCW) rotation matrix', async () => {
+    const output = await resizePdf(input(await buildPdf(1, [300, 500], 270)), BASE_OPTIONS);
+    const document = await PDFDocument.load(output);
+    const matrices = cmMatrices(pageContentText(document));
+    expect(
+      matrices.some((m) => Math.abs(m[0]!) < 0.01 && m[1] === 1 && m[2] === -1 && Math.abs(m[3]!) < 0.01),
+    ).toBe(true);
+    expect(matrices.some((m) => m[1] === -1 && m[2] === 1)).toBe(false);
   });
 
   it('keeps a blank source page as a blank output page', async () => {

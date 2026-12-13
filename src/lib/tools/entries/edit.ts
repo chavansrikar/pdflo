@@ -114,7 +114,7 @@ export const EDIT_TOOLS = [
     h1: 'Watermark a PDF',
     metaTitle: 'Add Watermark to PDF Online — Free & Private',
     metaDescription:
-      'Stamp DRAFT, CONFIDENTIAL, or your company name across a PDF in your browser. Control opacity, angle, size, and pages. No uploads, free to start.',
+      'Stamp DRAFT, CONFIDENTIAL, or your company name across a PDF in your browser. Control opacity, angle, size, and pages. No uploads, free forever.',
     blurb: 'Mark drafts, contracts, and confidential files with a visible text watermark.',
     intro:
       'Type your mark, choose its weight and placement, and apply it to every page or just the cover. Nothing leaves your device.',
@@ -470,5 +470,60 @@ export const EDIT_TOOLS = [
       },
     ],
     related: ['sign-pdf', 'fill-pdf-forms', 'redact-pdf'],
+  },
+
+  {
+    slug: 'edit-pdf',
+    amount: 0,
+    name: 'Edit PDF Online',
+    h1: 'Edit a PDF online',
+    metaTitle: 'Edit PDF Online — Free, No Upload',
+    metaDescription:
+      'Open a PDF in your browser to inspect pages, fix text line by line, and OCR scanned pages. Edits are covered and retyped locally — no upload, no account.',
+    blurb: 'Open a PDF, fix its text line by line, and save a corrected copy — entirely in your browser.',
+    intro:
+      'Load one PDF to open the built-in editor. Double-click a line on the page or type in the Edit text tab, run OCR on scanned pages, then save an edited copy. The original file is never changed and nothing is uploaded.',
+    category: 'edit',
+    icon: 'annotate',
+    keywords: [
+      'edit pdf online',
+      'edit text in pdf',
+      'change text in pdf',
+      'pdf editor without upload',
+      'edit pdf in browser',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in one PDF. It is read from your device and opened in the editor — nothing is uploaded.',
+      },
+      {
+        title: 'Edit the text',
+        body: 'Double-click a line on the page or type in the Edit text tab. Scanned pages with no text layer can be recognized first with the OCR tab.',
+      },
+      {
+        title: 'Save a copy',
+        body: 'Use “Save edited copy” in the editor to download the corrected PDF. Your original file stays untouched.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How does text editing work?',
+        a: 'Each changed line is covered with a patch and retyped in Helvetica at its original position, so the page layout stays put. Keep replacements a similar length to the original line, and keep the original file: this is a cover-and-retype edit, not a way to truly remove text, and editing a signed PDF invalidates its signature.',
+      },
+      {
+        q: 'Which pages and text does it support?',
+        a: 'Unrotated pages only — edits on rotated pages are skipped when you save. Latin (WinAnsi) text works best; right-to-left scripts, complex fonts, and characters outside that set may be replaced or laid out incorrectly. Pages keep their original images and layout.',
+      },
+      {
+        q: 'Can I edit a scanned PDF?',
+        a: 'Scans have no selectable text to edit directly. Open the OCR tab in the editor, recognize the page, then correct the recognized lines in the Edit text tab before saving.',
+      },
+      {
+        q: 'Is my PDF uploaded, and is the original changed?',
+        a: 'No. Inspection, text editing, and OCR all run inside your browser tab and the edited copy is built locally, so the original file is never modified. Password-protected PDFs cannot be opened until the password is removed with the app that created them.',
+      },
+    ],
+    related: ['annotate-pdf', 'sign-pdf', 'fill-pdf-forms'],
   },
 ] as const satisfies readonly Tool[];

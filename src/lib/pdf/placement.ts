@@ -47,8 +47,16 @@ export function placePageInBox({
   padding?: number;
   mode?: PlacementMode;
 }): PagePlacement {
-  const angle = normalizeRotation(rotation);
-  const swapped = angle === 90 || angle === 270;
+  const sourceRotation = normalizeRotation(rotation);
+  // PDF `/Rotate` is clockwise (see `displayPointToLocal` in annotate.ts,
+  // where rotation 90 maps display top/left to local bottom/left), but
+  // pdf-lib's `degrees()` rotation — the PDF `cm`/`Tm` rotate it emits — is
+  // counter-clockwise. Drawing an embedded page to reproduce its displayed
+  // orientation therefore needs the inverted (CCW) angle: 90 CW == 270 CCW
+  // and vice versa (0 and 180 are unchanged). Anchors below are computed for
+  // that CCW draw angle, so `rotation` returned here is the draw angle.
+  const angle = ((360 - sourceRotation) % 360) as 0 | 90 | 180 | 270;
+  const swapped = sourceRotation === 90 || sourceRotation === 270;
   const displayWidth = Math.max(1, swapped ? sourceHeight : sourceWidth);
   const displayHeight = Math.max(1, swapped ? sourceWidth : sourceHeight);
   const availableWidth = Math.max(1, box.width - padding * 2);

@@ -3,7 +3,7 @@
 import { ArrowDownUp } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
-import { Card } from '@/components/ui';
+import { Alert, Card } from '@/components/ui';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
@@ -83,7 +83,11 @@ export function ReverseTool() {
       {single.loadingFile ? (
         <p className="mt-3 text-xs text-ink-muted" role="status">Reading PDF…</p>
       ) : null}
-      {errorMessage ? <p className="mt-4 text-xs text-rose-700">{errorMessage}</p> : null}
+      {errorMessage ? (
+        <Alert tone="error" className="mt-4">
+          {errorMessage}
+        </Alert>
+      ) : null}
 
       {result ? <ResultPanel result={result} onReset={startOver} tool="reverse-pages" /> : null}
 

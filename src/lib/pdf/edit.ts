@@ -1,5 +1,6 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { StandardFonts, rgb } from 'pdf-lib';
+import { loadPdf } from './io';
 
 /**
  * A single line of text with enough geometry to cover and redraw it in place.
@@ -150,7 +151,7 @@ export async function applyTextEdits(
   input: Uint8Array,
   edits: PageTextEdit[],
 ): Promise<ApplyEditsResult> {
-  const pdf = await PDFDocument.load(new Uint8Array(input), { ignoreEncryption: true });
+  const pdf = await loadPdf(new Uint8Array(input));
   const pages = pdf.getPages();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const skippedPages: ApplyEditsResult['skippedPages'] = [];
@@ -251,7 +252,7 @@ export type PdfInfo = {
 
 /** Reads the metadata and page geometry that the inspector shows. */
 export async function readPdfInfo(input: Uint8Array): Promise<PdfInfo> {
-  const pdf = await PDFDocument.load(new Uint8Array(input), { ignoreEncryption: true });
+  const pdf = await loadPdf(new Uint8Array(input));
   const pages = pdf.getPages();
 
   return {

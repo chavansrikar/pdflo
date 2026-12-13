@@ -17,6 +17,8 @@ export function RemoveBlankPagesTool() {
   const single = useSinglePdf();
   const { busy, error, result, run, reset } = useTaskRunner('remove-blank-pages');
   const [blanks, setBlanks] = useState<number[]>([]);
+  const [failedPages, setFailedPages] = useState<number[]>([]);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
@@ -24,6 +26,8 @@ export function RemoveBlankPagesTool() {
   useEffect(() => {
     if (!single.file) {
       setBlanks([]);
+      setFailedPages([]);
+      setScanError(null);
       setSelected([]);
       return;
     }
@@ -31,18 +35,26 @@ export function RemoveBlankPagesTool() {
     setScanning(true);
     setScanProgress(0);
     setBlanks([]);
+    setFailedPages([]);
+    setScanError(null);
     setSelected([]);
 
     void findBlankPages(single.file.data, (done, total) => {
       if (!cancelled) setScanProgress(Math.round((done / total) * 100));
     })
-      .then((pages) => {
+      .then(({ blankPages, failedPages: pagesFailed }) => {
         if (cancelled) return;
-        setBlanks(pages);
-        setSelected(pages);
+        setBlanks(blankPages);
+        setFailedPages(pagesFailed);
+        setSelected(blankPages);
       })
       .catch(() => {
-        if (!cancelled) setBlanks([]);
+        if (cancelled) return;
+        setBlanks([]);
+        setFailedPages([]);
+        setScanError(
+          'This PDF could not be scanned for blank pages. It may be password-protected or damaged, so no pages were checked.',
+        );
       })
       .finally(() => {
         if (!cancelled) setScanning(false);
@@ -125,6 +137,19 @@ export function RemoveBlankPagesTool() {
             </p>
           ) : null}
 
+          {!scanning && scanError ? <Alert tone="error">{scanError}</Alert> : null}
+
+          {!scanning && !scanError && failedPages.length ? (
+            <Alert tone="warning">
+              {failedPages.length}{' '}
+              {failedPages.length === 1 ? 'page' : 'pages'} could not be checked (
+              {failedPages.map((page) => `page ${page + 1}`).join(', ')}). Those{' '}
+              {failedPages.length === 1 ? 'page is' : 'pages are'} not included below, and the
+              blanks found are only for the pages that scanned successfully. Check the failed{' '}
+              {failedPages.length === 1 ? 'page' : 'pages'} manually before removing anything.
+            </Alert>
+          ) : null}
+
           {!scanning && blanks.length ? (
             <div className="rounded-xl border border-line bg-white p-4">
               <p className="text-sm font-medium text-ink">
@@ -132,6 +157,10 @@ export function RemoveBlankPagesTool() {
               </p>
               <p className="mt-1 text-xs text-ink-muted">
                 Uncheck any page you want to keep. Rendering happens in this tab; nothing is uploaded.
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                Pages are listed by number rather than shown as thumbnails — check the page numbers
+                against your PDF before removing, in case the scan misjudged a very faint page.
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {blanks.map((page) => (
@@ -150,20 +179,25 @@ export function RemoveBlankPagesTool() {
             </div>
           ) : null}
 
-          {!scanning && !blanks.length ? (
+          {!scanning && !scanError && !failedPages.length && !blanks.length ? (
             <Alert tone="info">
               No blank pages detected. Every page has visible ink or an image.
             </Alert>
           ) : null}
 
           <p className="rounded-lg border border-line bg-cream/70 px-3 py-2.5 text-xs leading-relaxed text-ink-muted">
-            Each page is rendered at low resolution and checked for non-white pixels. Very faint
+            Each page is rendered at low resolution and checked for non-white pixels: a page counts
+            as blank when no pixel is darker than 245 out of 255 in any channel. Very faint
             watermarks or off-white backgrounds may count as content.
           </p>
         </div>
       )}
 
-      {errorMessage ? <p className="mt-4 text-xs text-rose-700">{errorMessage}</p> : null}
+      {errorMessage ? (
+        <Alert tone="error" className="mt-4">
+          {errorMessage}
+        </Alert>
+      ) : null}
 
       {result ? <ResultPanel result={result} onReset={startOver} tool="remove-blank-pages" /> : null}
 

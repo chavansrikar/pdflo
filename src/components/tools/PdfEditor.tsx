@@ -117,6 +117,12 @@ export function PdfEditor({
   const inlineInputRef = useRef<HTMLInputElement>(null);
   const skipBlurRef = useRef(false);
   const lastTapRef = useRef({ time: 0, index: -1 });
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Captured on first render, before the close button's autoFocus moves focus
+  // inside the dialog, so cleanup can return focus to the opener.
+  const [previouslyFocused] = useState<HTMLElement | null>(() =>
+    typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null,
+  );
 
   const pageCount = doc?.numPages ?? 0;
   const currentPage = pageText[pageNumber];
@@ -364,10 +370,38 @@ export function PdfEditor({
   }, [onClose, pageCount]);
 
   useEffect(() => {
+    // Focus trap + restore, following Modal.tsx:35-67. Inline because this
+    // dialog is a full custom portal layout, not a <Modal> wrapper; the close
+    // button (autoFocus) is the initial focus, and Tab cycles within the panel.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !dialogRef.current?.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
     };
   }, []);
 
@@ -483,6 +517,7 @@ export function PdfEditor({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-editor-title"

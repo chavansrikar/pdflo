@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import { PdfError } from '@/lib/pdf/errors';
 import { sealPdf } from '@/lib/pdf/io';
@@ -119,7 +118,12 @@ type FontSet = {
 };
 
 async function embedFonts(document: PDFDocument, bytes: Record<FontName, Uint8Array>): Promise<FontSet> {
-  document.registerFontkit(fontkit);
+  const fontkitModule = await import('@pdf-lib/fontkit');
+  const fontkit =
+    (fontkitModule as unknown as { default?: unknown }).default ?? fontkitModule;
+  document.registerFontkit(
+    fontkit as unknown as Parameters<typeof document.registerFontkit>[0],
+  );
   const regular = await document.embedFont(bytes.regular, { subset: true });
   const bold = await document.embedFont(bytes.bold, { subset: true });
   const italic = bytes.italic ? await document.embedFont(bytes.italic, { subset: true }) : regular;

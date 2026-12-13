@@ -1,7 +1,15 @@
-import { PDFDict, PDFDocument, PDFName, StandardFonts, degrees } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFStream,
+  StandardFonts,
+  degrees,
+} from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
-import { loadPdf, sealPdf } from './io';
+import { loadPdf, pruneUnreachableObjects, sealPdf } from './io';
 import { parseHexColor } from './color';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 
@@ -34,6 +42,9 @@ export async function rotatePdf(
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
+  if (pages.length > MAX_TOTAL_PAGES) {
+    throw new RangeError(`This tool handles up to ${MAX_TOTAL_PAGES} pages at once.`);
+  }
 
   const targets = validateSelection(selection, pages.length);
   for (const index of targets) {
@@ -102,6 +113,9 @@ export async function cropPdf(input: PdfInput, margins: CropMargins): Promise<Ui
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
+  if (pages.length > MAX_TOTAL_PAGES) {
+    throw new RangeError(`This tool handles up to ${MAX_TOTAL_PAGES} pages at once.`);
+  }
 
   const top = normalizeMargin(margins.top);
   const right = normalizeMargin(margins.right);
@@ -114,21 +128,59 @@ export async function cropPdf(input: PdfInput, margins: CropMargins): Promise<Ui
 
   for (const page of pages) {
     const box = page.getCropBox();
-    const rotation = ((page.getRotation().angle % 360) + 360) % 360;
-    const verticalFirst = rotation === 90 || rotation === 270;
-    const horizontal = verticalFirst ? top + bottom : left + right;
-    const vertical = verticalFirst ? left + right : top + bottom;
+    const rotation = ((Math.round(page.getRotation().angle / 90) * 90) % 360 + 360) % 360;
+
+    // PDF `/Rotate` is clockwise. The CropBox lives in unrotated user space,
+    // so each *visual* margin trims a different unrotated edge:
+    //
+    //   rotation   unrotated left  right   top     bottom
+    //   0          visual left     right   top     bottom
+    //   90 (CW)    visual top      bottom  right   left
+    //   180        visual right    left    bottom  top
+    //   270 (CW)   visual bottom   top     left    right
+    //
+    // e.g. at 90 CW the unrotated top edge is displayed on the right, so the
+    // visual right margin trims the unrotated top; at 270 CW it is displayed
+    // on the left. (Same convention as `displayPointToLocal` in annotate.ts.)
+    let newLeft: number;
+    let newRight: number;
+    let newTop: number;
+    let newBottom: number;
+    switch (rotation) {
+      case 90:
+        newLeft = top;
+        newRight = bottom;
+        newTop = right;
+        newBottom = left;
+        break;
+      case 180:
+        newLeft = right;
+        newRight = left;
+        newTop = bottom;
+        newBottom = top;
+        break;
+      case 270:
+        newLeft = bottom;
+        newRight = top;
+        newTop = left;
+        newBottom = right;
+        break;
+      default:
+        newLeft = left;
+        newRight = right;
+        newTop = top;
+        newBottom = bottom;
+        break;
+    }
+
+    const horizontal = newLeft + newRight;
+    const vertical = newTop + newBottom;
 
     if (horizontal >= box.width - 18 || vertical >= box.height - 18) {
       throw new RangeError(
         'Those margins leave almost no page behind. Use smaller values or a different page size.',
       );
     }
-
-    const newLeft = verticalFirst ? bottom : left;
-    const newRight = verticalFirst ? top : right;
-    const newTop = verticalFirst ? right : top;
-    const newBottom = verticalFirst ? left : bottom;
 
     page.setCropBox(
       box.x + newLeft,
@@ -265,6 +317,29 @@ export async function sanitizePdf(
   document.catalog.delete(PDFName.of('OpenAction'));
   document.catalog.delete(PDFName.of('AA'));
   document.catalog.delete(PDFName.of('JavaScript'));
+  const catalogNames = document.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
+  catalogNames?.delete(PDFName.of('JavaScript'));
+
+  // Page-level automatic actions and annotation actions (`/A`, `/AA`) can run
+  // JavaScript or open URLs, so strip them even when the annotations
+  // themselves are kept; deleting `/Annots` below (when asked) plus the
+  // prune after this removes the orphaned action objects entirely.
+  for (const page of pages) {
+    page.node.delete(PDFName.of('AA'));
+    const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+    if (!annots) continue;
+    for (let index = 0; index < annots.size(); index += 1) {
+      const resolved = document.context.lookup(annots.get(index));
+      const dict =
+        resolved instanceof PDFDict
+          ? resolved
+          : resolved instanceof PDFStream
+            ? resolved.dict
+            : undefined;
+      dict?.delete(PDFName.of('A'));
+      dict?.delete(PDFName.of('AA'));
+    }
+  }
 
   if (options.annotations) {
     for (const page of pages) {
@@ -277,6 +352,9 @@ export async function sanitizePdf(
     names?.delete(PDFName.of('EmbeddedFiles'));
     document.catalog.delete(PDFName.of('EmbeddedFiles'));
     document.catalog.delete(PDFName.of('AF'));
+    for (const page of pages) {
+      page.node.delete(PDFName.of('AF'));
+    }
   }
 
   if (options.outlines) {
@@ -290,6 +368,12 @@ export async function sanitizePdf(
     }
   }
 
-  const bytes = await document.save({ useObjectStreams: true });
+  // Every entry deleted above only unlinks its target; pdf-lib would still
+  // serialize the orphaned indirect objects (old Info dict, XMP stream,
+  // embedded files, annotations, JS actions) into the output. Prune the
+  // unreachable graph and save without object streams so removed bytes —
+  // secrets included — are genuinely absent from the file.
+  pruneUnreachableObjects(document);
+  const bytes = await document.save({ useObjectStreams: false });
   return bytes;
 }

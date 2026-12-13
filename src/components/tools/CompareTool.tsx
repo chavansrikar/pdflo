@@ -14,6 +14,17 @@ import { formatBytes } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
 import { extractPdfText } from '@/lib/pdf/text';
 
+/** Line diff is O(n·m); refuse inputs whose line counts would blow that up. */
+const MAX_COMPARE_LINES = 2000;
+
+function countLines(text: string): number {
+  if (!text) return 0;
+  const lines = text.split('\n');
+  // A trailing newline does not add a line of content.
+  if (lines[lines.length - 1] === '') lines.pop();
+  return lines.length;
+}
+
 function PdfSlot({
   label,
   title,
@@ -113,10 +124,15 @@ export function CompareTool() {
         extractPdfText({ name: left.name, data: left.data }, { pageMarkers: markers }),
         extractPdfText({ name: right.name, data: right.data }, { pageMarkers: markers }),
       ]);
-      const lines = diffLines(before.text, after.text);
-      if (before.text.split('\n').length * after.text.split('\n').length > 4_000_000) {
-        throw new RangeError('These documents contain too much text to compare in one run. Try shorter PDFs.');
+      // Guard before the O(n·m) diff: check each file's line count first so
+      // oversized inputs fail fast with a friendly message instead of
+      // freezing the tab while the DP table is built.
+      if (countLines(before.text) > MAX_COMPARE_LINES || countLines(after.text) > MAX_COMPARE_LINES) {
+        throw new RangeError(
+          `These documents are too large to compare line by line (over ${MAX_COMPARE_LINES.toLocaleString()} lines in one file). Try shorter PDFs.`,
+        );
       }
+      const lines = diffLines(before.text, after.text);
       const added = lines.filter((line) => line.type === 'added').length;
       const removed = lines.filter((line) => line.type === 'removed').length;
       const bytes = new TextEncoder().encode(formatDiffText(left.name, right.name, lines));

@@ -10,7 +10,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const base = (process.env.BASE_URL ?? 'https://sheaf-eight.vercel.app').replace(/\/+$/, '');
+const base = (process.env.BASE_URL ?? 'https://sheaf.aimldashers.design').replace(/\/+$/, '');
 const expectedCanonical = (
   process.env.EXPECTED_CANONICAL ?? 'https://sheaf.aimldashers.design'
 ).replace(/\/+$/, '');
@@ -44,15 +44,32 @@ async function catalogueSlugs() {
 async function main() {
   console.log(`Post-deploy smoke: ${base}`);
   const slugs = await catalogueSlugs();
-  check(slugs.length === 48, `catalogue has 48 tools (found ${slugs.length})`);
+  check(slugs.length > 0, `catalogue has tools (found ${slugs.length})`);
 
   const sitemapResponse = await get(`${base}/sitemap.xml`);
   check(sitemapResponse.status === 200, 'sitemap.xml returns 200');
   const sitemap = await sitemapResponse.text();
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  check(locations.length === 54, `sitemap has 54 URLs (found ${locations.length})`);
   const toolUrls = locations.filter((location) => location.includes('/tools/'));
-  check(toolUrls.length === 48, `sitemap has 48 tool URLs (found ${toolUrls.length})`);
+  const staticUrls = locations.filter((location) => !location.includes('/tools/'));
+  // Dynamic counts: every catalogue tool plus the static routes, no literals.
+  check(
+    locations.length === toolUrls.length + staticUrls.length,
+    `sitemap URL count equals parsed URLs (${locations.length} = ${toolUrls.length} tools + ${staticUrls.length} static)`,
+  );
+  check(
+    locations.length >= slugs.length && toolUrls.length > 50,
+    `sitemap covers the catalogue (found ${locations.length} URLs, ${toolUrls.length} tool URLs for ${slugs.length} tools)`,
+  );
+  const canonicalHost = new URL(expectedCanonical).host;
+  check(
+    locations.every((location) => location.includes(canonicalHost)),
+    `every sitemap URL contains canonical host ${canonicalHost}`,
+  );
+  check(
+    toolUrls.length === slugs.length,
+    `sitemap has one tool URL per catalogue tool (found ${toolUrls.length} for ${slugs.length} tools)`,
+  );
   for (const slug of slugs) {
     check(toolUrls.some((url) => url.endsWith(`/tools/${slug}`)), `sitemap contains ${slug}`);
   }

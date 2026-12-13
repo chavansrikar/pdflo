@@ -131,7 +131,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        'inline-grid h-8 w-8 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:pointer-events-none disabled:opacity-30',
+        'inline-grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-lg text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:pointer-events-none disabled:opacity-30',
         tone === 'danger' && 'hover:bg-rose-50 hover:text-rose-600',
         className,
       )}
