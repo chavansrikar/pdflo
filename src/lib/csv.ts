@@ -3,9 +3,20 @@
  * can be used in the browser and in unit tests without any DOM APIs.
  */
 
+/**
+ * Neutralize spreadsheet formula injection: a cell whose first non-space
+ * character is one of = + - @ (or a tab/CR, which spreadsheets trim) would
+ * be executed as a formula when the CSV is opened. Prefixing a leading
+ * apostrophe forces the cell to be treated as text.
+ */
+function neutralizeFormula(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) || /^\s+[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
 /** Escape one field according to RFC 4180: quote when needed, double quotes. */
 function escapeField(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  const safe = neutralizeFormula(value);
+  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /**

@@ -50,6 +50,17 @@ async function write(name, data) {
 }
 
 {
+  // PDF with two embedded files, for the pdf-attachments tool.
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const page = pdf.addPage([612, 792]);
+  page.drawText(`${marker} - with attachments`, { x: 60, y: 700, size: 12, font });
+  await pdf.attach(new TextEncoder().encode('attached invoice payload'), 'invoice.txt', { mimeType: 'text/plain' });
+  await pdf.attach(new Uint8Array([10, 20, 30, 40]), 'data.bin', { mimeType: 'application/octet-stream' });
+  await write('with-attachments.pdf', await pdf.save());
+}
+
+{
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const page = pdf.addPage([612, 792]);

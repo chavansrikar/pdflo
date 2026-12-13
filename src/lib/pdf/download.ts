@@ -43,6 +43,18 @@ function uniqueName(name: string, used: Set<string>): string {
   return candidate;
 }
 
+// These formats are already compressed, so DEFLATE would burn CPU for ~0 gain.
+const ALREADY_COMPRESSED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.zip', '.pdf']);
+
+function compressionFor(name: string): { compression: 'STORE' } | { compression: 'DEFLATE'; compressionOptions: { level: number } } {
+  const base = name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
+  const dot = base.lastIndexOf('.');
+  const extension = dot > 0 ? base.slice(dot).toLowerCase() : '';
+  return ALREADY_COMPRESSED_EXTENSIONS.has(extension)
+    ? { compression: 'STORE' }
+    : { compression: 'DEFLATE', compressionOptions: { level: 6 } };
+}
+
 export async function makeZip(
   files: NamedBytes[],
   onProgress?: (percent: number) => void,
@@ -51,7 +63,7 @@ export async function makeZip(
   const zip = new JSZip();
   const used = new Set<string>();
   for (const file of files) {
-    zip.file(uniqueName(file.name, used), file.data);
+    zip.file(uniqueName(file.name, used), file.data, compressionFor(file.name));
   }
   return zip.generateAsync(
     {

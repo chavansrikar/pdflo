@@ -7,6 +7,18 @@ export const metadata: Metadata = {
   description:
     'The terms for using PDFNest: a free, private, browser-based PDF toolkit with no accounts, payments, or uploads.',
   alternates: { canonical: '/terms' },
+  openGraph: {
+    type: 'website',
+    title: 'Terms of service · PDFNest',
+    description: 'The terms for using PDFNest: a free, private, browser-based PDF toolkit with no accounts, payments, or uploads.',
+    url: '/terms',
+    siteName: site.name,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of service · PDFNest',
+    description: 'The terms for using PDFNest: a free, private, browser-based PDF toolkit with no accounts, payments, or uploads.',
+  },
 };
 
 export default function TermsPage() {

@@ -40,7 +40,7 @@ export async function loadPdf(data: Uint8Array): Promise<PDFDocument> {
     const message = error instanceof Error ? error.message : '';
     if (/encrypted/i.test(message)) {
       throw new PdfError(
-        'This PDF is password-protected. Remove the password with the app that created it, then try again.',
+        'This PDF is password-protected. Use the Unlock PDF tool to remove the password if you know it, then try again.',
         'encrypted',
       );
     }
@@ -97,6 +97,99 @@ export async function getPageCount(
   const count = document.getPageCount();
   if (!count) throw new PdfError('This PDF has no pages.', 'empty');
   return count;
+}
+
+/* -------------------------------------------------------------------------- */
+/* WinAnsi (built-in Helvetica) text                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Characters outside Latin-1 that WinAnsiEncoding still supports (the
+ * 0x80–0x9F slots plus a few common punctuation marks). Everything else —
+ * CJK, Cyrillic, Greek, emoji, … — cannot be drawn with a standard font.
+ */
+const WINANSI_SPECIALS = new Set([
+  '\u20AC', // €
+  '\u201A', // ‚
+  '\u0192', // ƒ
+  '\u201E', // „
+  '\u2026', // …
+  '\u2020', // †
+  '\u2021', // ‡
+  '\u02C6', // ˆ
+  '\u2030', // ‰
+  '\u0160', // Š
+  '\u2039', // ‹
+  '\u0152', // Œ
+  '\u017D', // Ž
+  '\u2018', // ‘
+  '\u2019', // ’
+  '\u201C', // “
+  '\u201D', // ”
+  '\u2022', // •
+  '\u2013', // –
+  '\u2014', // —
+  '\u02DC', // ˜
+  '\u2122', // ™
+  '\u0161', // š
+  '\u203A', // ›
+  '\u0153', // œ
+  '\u017E', // ž
+  '\u0178', // Ÿ
+]);
+
+export function isWinAnsiChar(char: string): boolean {
+  if (WINANSI_SPECIALS.has(char)) return true;
+  const code = char.codePointAt(0) ?? 0;
+  // Printable ASCII, plus Latin-1 supplement (accents such as é, ñ, ü).
+  return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff);
+}
+
+/**
+ * Makes user text safe to draw with a built-in (WinAnsi) font. Unsupported
+ * characters are replaced with `?`; whitespace controls become spaces.
+ * Throws a specific PdfError when nothing renderable remains (for example
+ * text that is entirely CJK), because drawing a run of `?` would be useless
+ * and misleading. The returned string is what callers must draw.
+ */
+export function sanitizeWinAnsiText(text: string, label = 'This text'): string {
+  let supported = 0;
+  let result = '';
+  for (const char of text) {
+    if (char === '\t' || char === '\n' || char === '\r') {
+      result += ' ';
+    } else if (isWinAnsiChar(char)) {
+      result += char;
+      if (char.trim()) supported += 1;
+    } else {
+      result += '?';
+    }
+  }
+  if (text.trim() && supported === 0) {
+    throw new PdfError(
+      `${label} uses characters the built-in PDF font cannot draw (for example Chinese, Japanese, Korean, Cyrillic, or emoji). Use Latin letters and accents instead.`,
+      'unsupported',
+    );
+  }
+  return result;
+}
+
+/**
+ * Strict variant for values that cannot be altered (for example a selected
+ * dropdown option defined by the PDF itself): throws a specific PdfError if
+ * any character is outside WinAnsi instead of silently changing the value.
+ */
+export function assertWinAnsiText(text: string, label = 'This text'): string {
+  for (const char of text) {
+    if (char === '\t' || char === '\n' || char === '\r') continue;
+    if (!isWinAnsiChar(char)) {
+      throw new PdfError(
+        `${label} contains characters the built-in PDF font cannot draw (for example Chinese, Japanese, Korean, Cyrillic, or emoji). Choose a Latin-alphabet option instead.`,
+        'unsupported',
+      );
+    }
+  }
+  return text;
 }
 
 /**

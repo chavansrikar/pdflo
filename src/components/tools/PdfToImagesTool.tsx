@@ -17,6 +17,13 @@ type ImageFormat = 'png' | 'jpeg' | 'webp';
 type PageChoice = 'all' | 'custom';
 type PackageMode = 'individual' | 'zip';
 
+/** Matches the renderer's own export cap; enforced here so Run disables inline. */
+const MAX_EXPORT_PAGES = 300;
+
+function pageCapError(count: number): string {
+  return `This selection has ${count} pages, over the ${MAX_EXPORT_PAGES}-page limit for one image export. Choose ${MAX_EXPORT_PAGES} pages or fewer.`;
+}
+
 export function PdfToImagesTool() {
   const single = useSinglePdf();
   const { busy, error, result, progress, setProgress, run, reset } = useTaskRunner('pdf-to-images');
@@ -31,13 +38,20 @@ export function PdfToImagesTool() {
   const selection = useMemo(() => {
     if (!single.file) return null;
     if (pageChoice === 'all') {
-      return { pages: Array.from({ length: single.file.pages }, (_, index) => index + 1), error: null };
+      const pages = Array.from({ length: single.file.pages }, (_, index) => index + 1);
+      return {
+        pages,
+        error: pages.length > MAX_EXPORT_PAGES ? pageCapError(pages.length) : null,
+      };
     }
     try {
       const pages = rangesToPageIndices(parsePageRanges(pageInput, single.file.pages)).map(
         (index) => index + 1,
       );
-      return { pages, error: null };
+      return {
+        pages,
+        error: pages.length > MAX_EXPORT_PAGES ? pageCapError(pages.length) : null,
+      };
     } catch (caught) {
       return {
         pages: [] as number[],

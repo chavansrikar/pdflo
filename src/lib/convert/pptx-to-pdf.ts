@@ -5,6 +5,8 @@ import { sealPdf } from '@/lib/pdf/io';
 import { parseHexColor } from '@/lib/pdf/color';
 import { readPptx, type PptxDeck, type PptxSlide, type PptxTextRun } from './pptx-reader';
 
+export type PptxPdfResult = { bytes: Uint8Array; warnings: string[] };
+
 export type PptxPdfOptions = {
   /** Tests can inject the bundled Noto Sans files instead of fetching them. */
   fontBytes?: {
@@ -188,7 +190,10 @@ function renderTextShape(
  * and text frames. The theme effects, charts, SmartArt, and animations that
  * the reader does not expand are omitted rather than guessed.
  */
-export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promise<Uint8Array> {
+export async function pptxToPdfDetailed(
+  file: File,
+  options: PptxPdfOptions = {},
+): Promise<PptxPdfResult> {
   if (!/\.(pptx|pptm)$/i.test(file.name)) {
     if (/\.ppt$/i.test(file.name)) {
       throw new PdfError(
@@ -219,6 +224,8 @@ export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promi
     boldItalic: await document.embedFont(bytes.boldItalic, { subset: true }),
   };
 
+  let failedEmbeds = 0;
+
   for (const slide of deck.slides) {
     const width = Math.max(72, pt(slide.width));
     const height = Math.max(72, pt(slide.height));
@@ -237,6 +244,7 @@ export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promi
         try {
           image = shape.mime === 'image/png' ? await document.embedPng(shape.data) : await document.embedJpg(shape.data);
         } catch {
+          failedEmbeds += 1;
           continue;
         }
         const targetWidth = Math.max(1, pt(shape.width));
@@ -259,5 +267,19 @@ export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promi
     }
   }
 
-  return sealPdf(document, `${safeBaseName(file.name.replace(/\.(pptx|pptm)$/i, ''))} — slides`);
+  const warnings = [...(deck.warnings ?? [])];
+  if (failedEmbeds > 0) {
+    warnings.push(
+      `${failedEmbeds} ${failedEmbeds === 1 ? 'image could' : 'images could'} not be embedded in the PDF and ${failedEmbeds === 1 ? 'was' : 'were'} omitted.`,
+    );
+  }
+
+  return {
+    bytes: await sealPdf(document, `${safeBaseName(file.name.replace(/\.(pptx|pptm)$/i, ''))} — slides`),
+    warnings,
+  };
+}
+
+export async function pptxToPdf(file: File, options: PptxPdfOptions = {}): Promise<Uint8Array> {
+  return (await pptxToPdfDetailed(file, options)).bytes;
 }

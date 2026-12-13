@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Search, Sparkles, X } from 'lucide-react';
 import { ToolIcon } from '@/components/ToolIcon';
-import { TOOLS, type ToolCategory } from '@/lib/tools';
+import { toolMatchesQuery } from '@/components/tool-search';
+import { POPULAR_TOOLS, TOOLS, type Tool, type ToolCategory } from '@/lib/tools';
 
 type FilterId = 'all' | ToolCategory;
 
@@ -17,13 +18,61 @@ const FILTERS: Array<{ id: FilterId; label: string }> = [
   { id: 'secure', label: 'Secure' },
 ];
 
+function ToolRow({ tool }: { tool: Tool }) {
+  return (
+    <Link
+      href={`/tools/${tool.slug}`}
+      className="flex min-h-[68px] touch-manipulation items-center gap-3 px-3 py-3 transition-colors hover:bg-mint-50/60 active:bg-mint-50"
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
+        <ToolIcon name={tool.icon} className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold text-ink">{tool.name}</span>
+        <span className="mt-0.5 block truncate text-[11px] text-ink-muted">{tool.blurb}</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function ToolList({ tools }: { tools: readonly Tool[] }) {
+  return (
+    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      {tools.map((tool) => (
+        <ToolRow key={tool.slug} tool={tool} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Compact mobile tool browser. Category pills keep every tool reachable in
- * one short scroll instead of pushing them below a long hero.
+ * one short scroll instead of pushing them below a long hero. The popular
+ * tools sit above the full list (mirroring the desktop hero panel in
+ * page.tsx) so they come first on small screens too; this section stays
+ * lg:hidden because the desktop homepage already renders popular + all.
  */
 export function HomeToolBrowser() {
   const [active, setActive] = useState<FilterId>('all');
-  const tools = active === 'all' ? TOOLS : TOOLS.filter((tool) => tool.category === active);
+  const [query, setQuery] = useState('');
+  const trimmed = query.trim();
+
+  const filtered = useMemo(
+    () =>
+      TOOLS.filter(
+        (tool) =>
+          (active === 'all' || tool.category === active) && toolMatchesQuery(tool, trimmed),
+      ),
+    [active, trimmed],
+  );
+
+  const popular = useMemo(
+    () => POPULAR_TOOLS.filter((tool) => toolMatchesQuery(tool, trimmed)),
+    [trimmed],
+  );
+
+  const showPopular = !trimmed && active === 'all';
 
   return (
     <section className="border-b border-line lg:hidden">
@@ -35,7 +84,37 @@ export function HomeToolBrowser() {
           {TOOLS.length} free tools. Private, unlimited, and processed on your device.
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="relative mt-4">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search tools — merge, compress, sign…"
+            aria-label="Search PDF tools"
+            className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-10 text-sm text-ink shadow-sm placeholder:text-ink-muted/70 focus:border-mint-400 focus:outline-none focus:ring-2 focus:ring-mint-400/20"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-ink/5 hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        <p aria-live="polite" className="mt-1.5 text-[11px] tabular-nums text-ink-muted">
+          {trimmed
+            ? `${filtered.length} ${filtered.length === 1 ? 'tool' : 'tools'} match “${trimmed}”`
+            : `${TOOLS.length} tools`}
+        </p>
+
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {FILTERS.map((filter) => (
             <button
               key={filter.id}
@@ -53,32 +132,41 @@ export function HomeToolBrowser() {
           ))}
         </div>
 
-        <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-          {tools.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={`/tools/${tool.slug}`}
-              className="flex min-h-[68px] touch-manipulation items-center gap-3 px-3 py-3 transition-colors hover:bg-mint-50/60 active:bg-mint-50"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
-                <ToolIcon name={tool.icon} className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-ink">{tool.name}</span>
-                <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
-                  {tool.blurb}
-                </span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        {showPopular ? (
+          <>
+            <h3 className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-ink">
+              <Sparkles className="h-3.5 w-3.5 text-mint-700" aria-hidden="true" />
+              Most-used tools
+            </h3>
+            <div className="mt-2">
+              <ToolList tools={popular} />
+            </div>
+            <h3 className="mt-5 text-sm font-semibold text-ink">All tools</h3>
+            <div className="mt-2">
+              <ToolList tools={TOOLS} />
+            </div>
+          </>
+        ) : trimmed ? (
+          filtered.length ? (
+            <div className="mt-3">
+              <ToolList tools={filtered} />
+            </div>
+          ) : (
+            <p className="mt-3 rounded-xl border border-line bg-white p-5 text-sm text-ink-muted">
+              No tool matches “{trimmed}”. Try another word or clear the search.
+            </p>
+          )
+        ) : (
+          <div className="mt-3">
+            <ToolList tools={filtered} />
+          </div>
+        )}
 
         <Link
-          href="/tools"
+          href={trimmed ? `/tools?q=${encodeURIComponent(trimmed)}` : '/tools'}
           className="mt-4 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-mint-700 hover:underline"
         >
-          Open the full directory
+          {trimmed ? 'Open these results in the full directory' : 'Open the full directory'}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>

@@ -1,6 +1,6 @@
-# Automated 48-tool verification (Phase A)
+# Automated 57-tool verification (Phase A)
 
-This pass adds a safety net around the live 48-tool product. It does not change
+This pass adds a safety net around the live 57-tool product. It does not change
 tool behaviour; it makes a silent tool regression fail before deployment.
 
 ## What is covered
@@ -17,7 +17,7 @@ tool behaviour; it makes a silent tool regression fail before deployment.
 - `tests/e2e/errors.spec.ts` covers damaged, empty, encrypted and no-text-layer
   PDFs, a wrong unlock password, mismatched protect confirmation, and a merge
   attempt with too few files.
-- `tests/e2e/smoke.spec.ts` checks health, sitemap (54 URLs / 55 tools), all 48
+- `tests/e2e/smoke.spec.ts` checks health, sitemap (62 URLs / 57 tools), all 57
   route status codes, the canonical tool redirect, and canonical/OG metadata.
 - `tests/e2e/budget.spec.ts` caps JavaScript loaded per tool route at 750 KB.
 

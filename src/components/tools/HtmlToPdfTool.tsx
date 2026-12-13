@@ -8,7 +8,7 @@ import { useFileItem } from '@/hooks/use-file-item';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
-import { htmlToPdf, type HtmlPdfOptions } from '@/lib/convert/html-layout';
+import { htmlToPdfDetailed, type HtmlPdfOptions } from '@/lib/convert/html-layout';
 import { FileSummary } from './FileSummary';
 import { ResultPanel } from './ResultPanel';
 import { RunBar } from './RunBar';
@@ -40,6 +40,11 @@ export function HtmlToPdfTool() {
 
   useEffect(() => {
     if (!item) return;
+    // Size-check from the File itself before reading it into memory.
+    if (item.file.size > 2 * 1024 * 1024 || item.size > 2 * 1024 * 1024) {
+      setInputError('This file is larger than 2 MB. Split it into smaller HTML documents and try again.');
+      return;
+    }
     let cancelled = false;
     setReading(true);
     item.file
@@ -66,22 +71,27 @@ export function HtmlToPdfTool() {
     const safeMargin = parseMargin(margin);
 
     await runner.run('html-to-pdf', async () => {
-      const bytes = await htmlToPdf(html, {
+      const { bytes, omittedRemoteImages, omittedImages } = await htmlToPdfDetailed(html, {
         pageSize,
         margin: safeMargin,
         title: title.trim() || (file ? outputBase(file.name) : 'HTML document'),
-        baseUrl: typeof window !== 'undefined' ? window.location.origin : undefined,
       });
       const name = file
         ? `${outputBase(file.name)}-converted.pdf`
         : title.trim()
           ? `${safeBaseName(title)}-document.pdf`
           : 'html-document.pdf';
+      const omittedNote =
+        omittedRemoteImages > 0
+          ? ` ${omittedRemoteImages} remote ${omittedRemoteImages === 1 ? 'image was' : 'images were'} omitted (only embedded data: images are included).`
+          : omittedImages > 0
+            ? ` ${omittedImages} ${omittedImages === 1 ? 'image was' : 'images were'} omitted because ${omittedImages === 1 ? 'it' : 'they'} could not be embedded.`
+            : '';
       return {
         name,
         blob: bytesToBlob(bytes),
         meta: `${formatBytes(bytes.byteLength)} PDF`,
-        note: 'Complex CSS, web fonts, animations, and scripts are ignored. Images from other sites are omitted; embedded data: images are kept.',
+        note: `Complex CSS, web fonts, animations, and scripts are ignored. Images from other sites are omitted; embedded data: images are kept.${omittedNote}`,
       };
     });
   }

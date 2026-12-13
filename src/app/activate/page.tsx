@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'No key needed',
   description:
     'PDFNest is completely free. There is no license key, activation, or account — open any tool and start working. Your files never leave your device.',
-  alternates: { canonical: '/activate' },
+  robots: { index: false, follow: false },
 };
 
 export default function ActivatePage() {

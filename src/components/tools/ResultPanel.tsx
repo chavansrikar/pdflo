@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -18,7 +19,7 @@ import { Button, IconButton } from '@/components/ui';
 import { ProcessingNote } from '@/components/ProcessingNote';
 import { ToolIcon } from '@/components/ToolIcon';
 import { FileCard, FileCardGrid } from '@/components/tools/PdfFileCard';
-import { PdfEditor, type PdfEditorTab } from '@/components/tools/PdfEditor';
+import type { PdfEditorTab } from '@/components/tools/PdfEditor';
 import { ResultViewer } from '@/components/tools/ResultViewer';
 import { track } from '@/lib/analytics';
 import { formatBytes } from '@/lib/format';
@@ -26,6 +27,15 @@ import { bytesToBlob, downloadBlob, makeZip } from '@/lib/pdf/download';
 import { buildProofDocument, bytesToHex, HASH_UNAVAILABLE } from '@/lib/proof';
 import { getRelatedTools, TOOL_MAP } from '@/lib/tools';
 import type { ToolResult } from '@/types/pdf';
+
+// PdfEditor (and its edit/OCR deps) is only needed after an explicit Edit
+// click, so keep it out of the initial tool chunk. `ssr: false` is safe here:
+// this is a Client Component and the editor only renders once `editing` is set
+// by a click handler, never during SSR/hydration.
+const PdfEditor = dynamic(() => import('./PdfEditor').then((m) => m.PdfEditor), {
+  ssr: false,
+  loading: () => null,
+});
 
 type DisplayFile = {
   id: string;

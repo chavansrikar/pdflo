@@ -16,6 +16,11 @@ export const metadata: Metadata = {
     url: '/guides',
     siteName: site.name,
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Guides & advanced methods · PDFNest',
+    description: 'Learn how to use every tool and how its local processing works.',
+  },
 };
 
 export default function GuidesPage() {

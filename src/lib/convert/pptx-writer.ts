@@ -7,6 +7,10 @@ export type PptxSlideImage = {
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
+// Embedded JPEG/PNG pages are already compressed; XML parts benefit from DEFLATE.
+const MEDIA_COMPRESSION = { compression: 'STORE' } as const;
+const XML_COMPRESSION = { compression: 'DEFLATE', compressionOptions: { level: 6 } } as const;
+
 const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const NS_P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
@@ -203,7 +207,7 @@ export async function buildPptxFromImages(
     /<p:sldSz[^>]*\/>/,
     `<p:sldSz cx="${SLIDE_WIDTH}" cy="${SLIDE_HEIGHT}"/>`,
   );
-  zip.file('ppt/presentation.xml', nextPresentation);
+  zip.file('ppt/presentation.xml', nextPresentation, XML_COMPRESSION);
 
   const slideRelationships = slides
     .map(
@@ -214,7 +218,7 @@ export async function buildPptxFromImages(
   const nextPresentationRels = presentationRels
     .replace(/<Relationship[^>]*Type="[^"]*\/slide"[^>]*\/>/g, '')
     .replace('</Relationships>', `${slideRelationships}</Relationships>`);
-  zip.file('ppt/_rels/presentation.xml.rels', nextPresentationRels);
+  zip.file('ppt/_rels/presentation.xml.rels', nextPresentationRels, XML_COMPRESSION);
 
   const slideOverrides = slides
     .map(
@@ -226,7 +230,7 @@ export async function buildPptxFromImages(
     .replace(/<Override PartName="\/ppt\/slides\/slide\d+\.xml"[^>]*\/>/g, '')
     .replace(/<Override PartName="\/ppt\/notesSlides\/notesSlide\d+\.xml"[^>]*\/>/g, '')
     .replace('</Types>', `${slideOverrides}</Types>`);
-  zip.file('[Content_Types].xml', nextContentTypes);
+  zip.file('[Content_Types].xml', nextContentTypes, XML_COMPRESSION);
 
   const appFile = zip.file('docProps/app.xml');
   if (appFile) {
@@ -236,6 +240,7 @@ export async function buildPptxFromImages(
       app
         .replace(/<Slides>\d+<\/Slides>/, `<Slides>${slides.length}</Slides>`)
         .replace(/<Notes>\d+<\/Notes>/, '<Notes>0</Notes>'),
+      XML_COMPRESSION,
     );
   }
 
@@ -246,14 +251,17 @@ export async function buildPptxFromImages(
     const size = readImageSize(slide.data, slide.mime) ?? { width: 16, height: 9 };
     const box = fitImage(size.width, size.height);
 
-    zip.file(`ppt/media/${mediaName}`, slide.data);
-    zip.file(`ppt/slides/slide${pageNumber}.xml`, slideXml(pageNumber, 'rId2', box));
+    zip.file(`ppt/media/${mediaName}`, slide.data, MEDIA_COMPRESSION);
+    zip.file(`ppt/slides/slide${pageNumber}.xml`, slideXml(pageNumber, 'rId2', box), XML_COMPRESSION);
     zip.file(
       `ppt/slides/_rels/slide${pageNumber}.xml.rels`,
       slideRelsXml(`../media/${mediaName}`),
+      XML_COMPRESSION,
     );
   });
 
+  // Global DEFLATE is only a fallback for untouched template parts; parts
+  // written above carry their own STORE/DEFLATE option, which JSZip prefers.
   return zip.generateAsync({
     type: 'uint8array',
     compression: 'DEFLATE',

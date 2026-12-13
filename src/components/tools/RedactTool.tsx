@@ -12,7 +12,9 @@ import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
+import { friendlyError } from '@/lib/pdf/errors';
 import { redactPdf, type RedactionBox } from '@/lib/pdf/redact';
+import { verifyRedaction, type RedactionVerification } from '@/lib/pdf/redact-verify';
 
 type Draft = { x0: number; y0: number; x1: number; y1: number };
 
@@ -41,6 +43,10 @@ export function RedactTool() {
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [dpi, setDpi] = useState(150);
+  const [verifyPhrases, setVerifyPhrases] = useState('');
+  const [verifyReport, setVerifyReport] = useState<RedactionVerification | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; pointerId: number } | null>(null);
 
@@ -48,6 +54,10 @@ export function RedactTool() {
     setBoxes([]);
     setPage(1);
     setDraft(null);
+    setVerifyPhrases('');
+    setVerifyReport(null);
+    setVerifyError(null);
+    setVerifying(false);
   }, [file]);
 
   function resetAll() {
@@ -56,6 +66,10 @@ export function RedactTool() {
     setBoxes([]);
     setPage(1);
     setDraft(null);
+    setVerifyPhrases('');
+    setVerifyReport(null);
+    setVerifyError(null);
+    setVerifying(false);
     start.current = null;
   }
 
@@ -126,6 +140,8 @@ export function RedactTool() {
   async function run() {
     if (!file) return;
     if (boxes.length === 0) return;
+    setVerifyReport(null);
+    setVerifyError(null);
     await runner.run('redact', async () => {
       const bytes = await redactPdf(
         { name: file.name, data: file.data },
@@ -141,6 +157,26 @@ export function RedactTool() {
         note: 'Marked pages were rebuilt as images without the hidden content. Other pages keep their selectable text.',
       };
     });
+  }
+
+  async function runVerify() {
+    const blob = runner.result?.blob;
+    if (!blob || verifying) return;
+    setVerifying(true);
+    setVerifyError(null);
+    setVerifyReport(null);
+    try {
+      const phrases = verifyPhrases
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      setVerifyReport(await verifyRedaction(bytes, phrases));
+    } catch (caught) {
+      setVerifyError(friendlyError(caught));
+    } finally {
+      setVerifying(false);
+    }
   }
 
   return (
@@ -294,6 +330,108 @@ export function RedactTool() {
 
           {runner.error ? <Alert tone="error">{runner.error}</Alert> : null}
           {runner.result ? <ResultPanel result={runner.result} onReset={resetAll} tool="redact" /> : null}
+
+          {runner.result?.blob ? (
+            <section
+              aria-labelledby="verify-output-heading"
+              className="space-y-3 rounded-xl border border-line bg-cream p-4"
+            >
+              <h2
+                id="verify-output-heading"
+                className="flex items-center gap-2 text-base font-semibold text-ink"
+              >
+                <ShieldCheck className="h-5 w-5 text-mint-700" aria-hidden="true" />
+                Verify this output
+              </h2>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                This checks the output&rsquo;s text layer for the phrases below, plus its metadata
+                and attachment list. It does not prove scanned or image text is gone — words that
+                exist only as pictures are not checked.
+              </p>
+              <Field
+                label="Phrases that must be gone (one per line)"
+                htmlFor="redact-verify-phrases"
+                hint="Leave blank to check only attachments, metadata, and JavaScript. Add the words that were under your marks to search the text layer for them."
+              >
+                <textarea
+                  id="redact-verify-phrases"
+                  value={verifyPhrases}
+                  onChange={(event) => setVerifyPhrases(event.target.value)}
+                  rows={3}
+                  placeholder="Type a phrase that must be gone…"
+                  disabled={verifying}
+                  className="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-3 text-[15px] text-ink shadow-inset placeholder:text-ink-muted/60 focus:border-mint-500 focus:outline-none focus:ring-2 focus:ring-mint-500/20 disabled:bg-cream disabled:text-ink-muted"
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  void runVerify();
+                }}
+                loading={verifying}
+                disabled={verifying}
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Verify this output
+              </Button>
+
+              {verifyError ? <Alert tone="error">{verifyError}</Alert> : null}
+
+              {verifyReport ? (
+                <div aria-live="polite" className="space-y-2">
+                  {verifyReport.phraseResults.length === 0 ? (
+                    <Alert tone="info">
+                      No phrases entered, so the text layer was not searched for specific words.
+                    </Alert>
+                  ) : (
+                    verifyReport.phraseResults.map((phraseResult, index) =>
+                      phraseResult.foundPages.length === 0 ? (
+                        <Alert key={`${index}-${phraseResult.phrase}`} tone="success">
+                          &ldquo;{phraseResult.phrase}&rdquo; was not found in the text layer.
+                        </Alert>
+                      ) : (
+                        <Alert key={`${index}-${phraseResult.phrase}`} tone="warning">
+                          &ldquo;{phraseResult.phrase}&rdquo; is still in the text layer on{' '}
+                          {phraseResult.foundPages.length === 1 ? 'page' : 'pages'}{' '}
+                          {phraseResult.foundPages.join(', ')}.
+                        </Alert>
+                      ),
+                    )
+                  )}
+                  {verifyReport.hasAttachments ? (
+                    <Alert tone="warning">
+                      Embedded files are still present:{' '}
+                      {verifyReport.attachmentNames.join(', ')}.
+                    </Alert>
+                  ) : (
+                    <Alert tone="success">No embedded files found.</Alert>
+                  )}
+                  {verifyReport.hasMetadata ? (
+                    <Alert tone="warning">
+                      Document metadata is still present (Info dictionary or XMP). Titles, authors,
+                      and dates can be visible to anyone with the file.
+                    </Alert>
+                  ) : (
+                    <Alert tone="success">
+                      No document metadata found in the Info dictionary or XMP metadata.
+                    </Alert>
+                  )}
+                  {verifyReport.hasJavaScript ? (
+                    <Alert tone="warning">
+                      JavaScript or automatic actions (OpenAction/AA) are still present in the
+                      catalog or name dictionary.
+                    </Alert>
+                  ) : (
+                    <Alert tone="success">
+                      No JavaScript, OpenAction, or AA entries found in the catalog or name
+                      dictionary.
+                    </Alert>
+                  )}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
 
           <RunBar
             label="Redact PDF"

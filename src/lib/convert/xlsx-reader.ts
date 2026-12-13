@@ -2,7 +2,11 @@ import { PdfError } from '@/lib/pdf/errors';
 
 export type XlsxCell = { value: string; type: 'string' | 'number' | 'boolean' | 'date' | 'empty' };
 export type XlsxSheet = { name: string; rows: XlsxCell[][]; columnWidths?: number[]; merges?: string[] };
-export type XlsxWorkbook = { sheets: XlsxSheet[] };
+export type XlsxWorkbook = {
+  sheets: XlsxSheet[];
+  /** Human-readable truncation notes (sheets/rows/cells/merges dropped at caps). */
+  warnings: string[];
+};
 
 const MAX_OFFICE_BYTES = 100 * 1024 * 1024;
 const MAX_SHEETS = 50;
@@ -251,10 +255,16 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
   });
 
   const workbook = asRecord(asRecord(parser.parse(workbookXml)).workbook);
-  const sheetNodes = asArray(asRecord(workbook.sheets).sheet).slice(0, MAX_SHEETS);
+  const allSheetNodes = asArray(asRecord(workbook.sheets).sheet);
+  const sheetNodes = allSheetNodes.slice(0, MAX_SHEETS);
   if (sheetNodes.length === 0) {
     throw new PdfError('This workbook has no sheets to convert.', 'empty');
   }
+
+  const droppedSheets = Math.max(0, allSheetNodes.length - sheetNodes.length);
+  let droppedRows = 0;
+  let droppedCells = 0;
+  let droppedMerges = 0;
 
   const relationships = new Map<string, string>();
   const relsXml = await readZipText(zip, 'xl/_rels/workbook.xml.rels');
@@ -313,20 +323,33 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
     let cellCount = 0;
     let lastRow = 0;
 
-    for (const rowNode of rowNodes) {
+    for (let rowPos = 0; rowPos < rowNodes.length; rowPos += 1) {
+      const rowNode = rowNodes[rowPos];
       const row = asRecord(rowNode);
       const rowIndex = attrNumber(row['@_r']) ?? lastRow + 1;
       lastRow = rowIndex;
-      if (rowIndex < 1 || rowIndex > MAX_ROWS) continue;
+      if (rowIndex < 1 || rowIndex > MAX_ROWS) {
+        droppedRows += 1;
+        droppedCells += asArray(row.c).length;
+        continue;
+      }
       let lastColumn = -1;
 
-      for (const cellNode of asArray(row.c)) {
-        if (cellCount >= MAX_CELLS) break;
+      const rowCells = asArray(row.c);
+      for (let cellPos = 0; cellPos < rowCells.length; cellPos += 1) {
+        const cellNode = rowCells[cellPos];
+        if (cellCount >= MAX_CELLS) {
+          droppedCells += rowCells.length - cellPos;
+          break;
+        }
         const cell = asRecord(cellNode);
         const reference = attrString(cell['@_r']);
         const columnIndex = reference ? columnIndexFromRef(reference) : lastColumn + 1;
         lastColumn = columnIndex;
-        if (columnIndex < 0 || columnIndex >= MAX_COLUMNS) continue;
+        if (columnIndex < 0 || columnIndex >= MAX_COLUMNS) {
+          droppedCells += 1;
+          continue;
+        }
 
         const cellType = attrString(cell['@_t']) ?? 'n';
         const styleIndex = attrNumber(cell['@_s']) ?? 0;
@@ -368,7 +391,13 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
         if (columnIndex > maxColumn) maxColumn = columnIndex;
       }
 
-      if (cellCount >= MAX_CELLS) break;
+      if (cellCount >= MAX_CELLS) {
+        for (let rest = rowPos + 1; rest < rowNodes.length; rest += 1) {
+          droppedRows += 1;
+          droppedCells += asArray(asRecord(rowNodes[rest]).c).length;
+        }
+        break;
+      }
     }
 
     const rows: XlsxCell[][] = [];
@@ -399,9 +428,13 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
     }
 
     const merges: string[] = [];
-    for (const mergeNode of asArray(asRecord(worksheet.mergeCells).mergeCell)) {
-      if (merges.length >= MAX_MERGES) break;
-      const ref = attrString(asRecord(mergeNode)['@_ref']);
+    const mergeNodes = asArray(asRecord(worksheet.mergeCells).mergeCell);
+    for (let mergePos = 0; mergePos < mergeNodes.length; mergePos += 1) {
+      if (merges.length >= MAX_MERGES) {
+        droppedMerges += mergeNodes.length - mergePos;
+        break;
+      }
+      const ref = attrString(asRecord(mergeNodes[mergePos])['@_ref']);
       if (ref) merges.push(ref);
     }
 
@@ -417,5 +450,27 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
     throw new PdfError('This workbook does not contain any readable worksheets.', 'invalid');
   }
 
-  return { sheets };
+  const warnings: string[] = [];
+  if (droppedSheets > 0) {
+    warnings.push(
+      `${droppedSheets} ${droppedSheets === 1 ? 'sheet was' : 'sheets were'} omitted because only the first ${MAX_SHEETS} sheets are read.`,
+    );
+  }
+  if (droppedRows > 0) {
+    warnings.push(
+      `${droppedRows} ${droppedRows === 1 ? 'row was' : 'rows were'} omitted because the per-sheet row limit (${MAX_ROWS.toLocaleString()}) or cell limit was reached.`,
+    );
+  }
+  if (droppedCells > 0) {
+    warnings.push(
+      `${droppedCells.toLocaleString()} ${droppedCells === 1 ? 'cell was' : 'cells were'} omitted because the column limit (${MAX_COLUMNS}), row limit, or per-sheet cell limit (${MAX_CELLS.toLocaleString()}) was reached.`,
+    );
+  }
+  if (droppedMerges > 0) {
+    warnings.push(
+      `${droppedMerges} merged-cell ${droppedMerges === 1 ? 'range was' : 'ranges were'} omitted because only the first ${MAX_MERGES.toLocaleString()} per sheet are kept.`,
+    );
+  }
+
+  return { sheets, warnings };
 }

@@ -7,6 +7,18 @@ export const metadata: Metadata = {
   description:
     'PDF files never leave your device on PDFNest. No accounts, no uploads, no ads, no document data — just local processing in your browser.',
   alternates: { canonical: '/privacy' },
+  openGraph: {
+    type: 'website',
+    title: 'Privacy policy · PDFNest',
+    description: 'PDF files never leave your device on PDFNest. No accounts, no uploads, no ads, no document data.',
+    url: '/privacy',
+    siteName: site.name,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy policy · PDFNest',
+    description: 'PDF files never leave your device on PDFNest. No accounts, no uploads, no ads, no document data.',
+  },
 };
 
 export default function PrivacyPage() {

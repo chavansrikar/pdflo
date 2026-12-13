@@ -45,7 +45,8 @@ export function ProtectTool() {
   return (
     <SimplePdfTool
       tool="protect"
-      runLabel="Protect PDF"
+      batch
+      runLabel="Protect PDFs"
       disabled={Boolean(problem)}
       onReset={resetOptions}
       runNote="AES-256 encryption runs in this tab. Permission settings are a request to the PDF reader, not a hard guarantee."

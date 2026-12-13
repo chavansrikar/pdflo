@@ -15,6 +15,7 @@ export function PdfToPdfaTool() {
   return (
     <SimplePdfTool
       tool="pdf-to-pdfa"
+      batch
       runLabel="Convert to PDF/A"
       onReset={() => setConformance('2B')}
       runNote="PDF/A is an archival profile. Validate the result before it becomes your record copy."

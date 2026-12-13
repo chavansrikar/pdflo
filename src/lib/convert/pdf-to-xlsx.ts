@@ -9,6 +9,17 @@ export type PdfToXlsxOptions = {
   splitColumns?: boolean;
 };
 
+/** Excel workbooks hold at most 255 sheets; past that, pages share one sheet. */
+export const MAX_XLSX_SHEETS = 255;
+
+export type PdfToXlsxResult = {
+  bytes: Uint8Array;
+  pageCount: number;
+  /** Effective mode after the sheet-count guard is applied. */
+  oneSheetPerPage: boolean;
+  warnings: string[];
+};
+
 /**
  * Splits a text line on tabs or runs of two or more spaces. This is the only
  * table signal available from the text layer, so it is deliberately simple.
@@ -38,17 +49,30 @@ function pageRows(page: ExtractedPage, splitColumns: boolean): string[][] {
  * Converts the PDF text layer into a spreadsheet. Each page becomes a sheet by
  * default; a single-sheet mode inserts page markers instead. Columns are
  * inferred from tabs and wide gaps, not from a real table model.
+ *
+ * Excel allows at most 255 sheets, so a PDF with more pages than that is
+ * always put on a single sheet (with a warning) even when one-sheet-per-page
+ * was requested — callers can surface `warnings` in their result note.
  */
-export async function pdfToXlsx(
+export async function pdfToXlsxDetailed(
   input: PdfInput,
   options?: PdfToXlsxOptions,
-): Promise<Uint8Array> {
+): Promise<PdfToXlsxResult> {
   const document = await extractText(input);
   if (!document.text.trim()) {
     throw new PdfError(EMPTY_TEXT_MESSAGE, 'unsupported');
   }
 
-  const oneSheetPerPage = options?.oneSheetPerPage ?? true;
+  const requestedOneSheetPerPage = options?.oneSheetPerPage ?? true;
+  const pageCount = document.pages.length;
+  const warnings: string[] = [];
+  let oneSheetPerPage = requestedOneSheetPerPage;
+  if (requestedOneSheetPerPage && pageCount > MAX_XLSX_SHEETS) {
+    oneSheetPerPage = false;
+    warnings.push(
+      `This PDF has ${pageCount} pages, more than the ${MAX_XLSX_SHEETS} sheets Excel allows, so all pages were put on a single sheet instead of one sheet per page.`,
+    );
+  }
   const splitColumns = options?.splitColumns ?? true;
   let sheets: XlsxSheet[];
 
@@ -67,5 +91,12 @@ export async function pdfToXlsx(
     sheets = [{ name: 'Pages', rows }];
   }
 
-  return buildXlsx(sheets);
+  return { bytes: await buildXlsx(sheets), pageCount, oneSheetPerPage, warnings };
+}
+
+export async function pdfToXlsx(
+  input: PdfInput,
+  options?: PdfToXlsxOptions,
+): Promise<Uint8Array> {
+  return (await pdfToXlsxDetailed(input, options)).bytes;
 }

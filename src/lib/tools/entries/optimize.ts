@@ -48,7 +48,7 @@ export const OPTIMIZE_TOOLS = [
         a: 'No. Rendering and rebuilding happen in your browser using pdf.js and pdf-lib. The file never travels over the network.',
       },
     ],
-    related: ['merge-pdf', 'resize-pdf', 'split-pdf'],
+    related: ['merge-pdf', 'resize-pdf', 'grayscale-pdf'],
   },
 
   {
@@ -165,7 +165,7 @@ export const OPTIMIZE_TOOLS = [
         a: '150 DPI suits most office documents. 220 DPI is sharper for small print but produces larger files and uses more memory.',
       },
     ],
-    related: ['compress-pdf', 'protect-pdf', 'pdf-to-jpg'],
+    related: ['compress-pdf', 'grayscale-pdf', 'pdf-to-jpg'],
   },
 
   {
@@ -210,6 +210,6 @@ export const OPTIMIZE_TOOLS = [
         a: 'The visible content should stay the same. Some colour and transparency handling may be adjusted to meet the profile, so compare a few pages before you archive the result.',
       },
     ],
-    related: ['compress-pdf', 'flatten-pdf', 'protect-pdf'],
+    related: ['pdf-attachments', 'flatten-pdf', 'protect-pdf'],
   },
 ] as const satisfies readonly Tool[];

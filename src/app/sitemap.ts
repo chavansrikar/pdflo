@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/site';
-import { TOOLS } from '@/lib/tools';
+import { POPULAR_SLUGS, TOOLS } from '@/lib/tools';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Stable content date so rebuilds do not rewrite every <lastmod>.
-  const lastModified = new Date('2026-11-29T00:00:00.000Z');
+  const lastModified = new Date('2026-12-13T00:00:00.000Z');
+  const popular = new Set<string>(POPULAR_SLUGS);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: site.url, lastModified, changeFrequency: 'weekly', priority: 1 },
@@ -19,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${site.url}/tools/${tool.slug}`,
     lastModified,
     changeFrequency: 'weekly',
-    priority: 0.9,
+    priority: popular.has(tool.slug) ? 0.95 : 0.8,
   }));
 
   return [...staticRoutes, ...toolRoutes];

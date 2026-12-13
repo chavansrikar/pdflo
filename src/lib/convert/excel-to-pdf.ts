@@ -480,7 +480,17 @@ function drawSheetPage(
  * column groups with the first column repeated, and the header row is repeated
  * on every page.
  */
-export async function excelToPdf(file: File, options: ExcelPdfOptions = {}): Promise<Uint8Array> {
+export type ExcelPdfResult = { bytes: Uint8Array; warnings: string[] };
+
+/**
+ * Converts a workbook to PDF and also returns the reader's truncation
+ * warnings (sheets/rows/cells dropped at caps) so callers can show them in
+ * the result note instead of silently losing data.
+ */
+export async function excelToPdfDetailed(
+  file: File,
+  options: ExcelPdfOptions = {},
+): Promise<ExcelPdfResult> {
   const workbook = await readXlsx(file);
   if (workbook.sheets.length === 0) {
     throw new PdfError('This workbook has no sheets to convert.', 'empty');
@@ -540,5 +550,9 @@ export async function excelToPdf(file: File, options: ExcelPdfOptions = {}): Pro
   }
 
   const title = file.name.replace(/\.(xlsx|xlsm)$/i, '').trim() || 'Spreadsheet';
-  return sealPdf(document, title);
+  return { bytes: await sealPdf(document, title), warnings: workbook.warnings ?? [] };
+}
+
+export async function excelToPdf(file: File, options: ExcelPdfOptions = {}): Promise<Uint8Array> {
+  return (await excelToPdfDetailed(file, options)).bytes;
 }

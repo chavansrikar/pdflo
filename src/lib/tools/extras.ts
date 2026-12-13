@@ -805,6 +805,430 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Phone scanner app', note: 'iOS Notes, Google Drive, or a scanner app can capture and OCR in one pass.' },
     ],
   },
+  'make-pdf-searchable': {
+    advanced: [
+      {
+        title: 'The original image is untouched',
+        body: 'The recognised words are added as invisible text over the existing page image. The scan looks exactly as it did; only its searchability changes.',
+      },
+      {
+        title: 'English, Latin text works best',
+        body: 'The bundled OCR model is English. Latin text recognises reliably; other scripts are not supported yet, so search results for them will be sparse.',
+      },
+      {
+        title: 'Proofread the recognised text',
+        body: 'OCR can misread low-contrast or skewed scans. Open the result and choose Edit to correct a visible line, or use PDF to Text for a plain-text copy to check.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to Text', note: 'Extract the same words as a plain text file instead of a searchable PDF.', href: '/tools/pdf-to-text' },
+      { name: 'Edit PDF', note: 'Correct recognised lines on the page in the built-in editor.', href: '/tools/edit-pdf' },
+      { name: 'Scanner software', note: 'A scanner app with OCR can add a text layer at capture time.' },
+    ],
+  },
+  'extract-images-from-pdf': {
+    advanced: [
+      {
+        title: 'Extraction is best-effort',
+        body: 'PDFNest reads the embedded image objects from the file. Tiled, masked, or CMYK images can be reassembled into several files or skipped, so do not rely on it recovering every picture exactly as inserted.',
+      },
+      {
+        title: 'PNG for sharpness, JPEG for size',
+        body: 'PNG keeps sharp edges and transparency but makes larger files. JPEG is smaller for photos, but transparency is lost and a white background is used.',
+      },
+      {
+        title: 'Pages without extractable images are rendered',
+        body: 'When a page holds no image that can be pulled out directly, PDFNest renders that page as an image instead. That fallback keeps every selected page represented in the ZIP.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to JPG', note: 'Render whole pages as images when the embedded objects will not come out cleanly.', href: '/tools/pdf-to-jpg' },
+      { name: 'Add Image to PDF', note: 'Put one of the extracted images back onto a page as a stamp.', href: '/tools/add-image-to-pdf' },
+      { name: 'Compress PDF', note: 'Shrink the source PDF itself if the goal is a smaller file, not the pictures.', href: '/tools/compress-pdf' },
+    ],
+  },
+  'pdf-to-csv': {
+    advanced: [
+      {
+        title: 'A text layer is required',
+        body: 'This converter reads selectable text and groups it into rows and columns. A scan without a text layer produces no rows — run Make PDF Searchable first, then convert the searchable copy.',
+      },
+      {
+        title: 'Clear spacing converts best',
+        body: 'Columns are inferred from gaps between positioned words. When the text layer has no reliable gaps, the tool falls back to one value per line rather than guessing.',
+      },
+      {
+        title: 'Quoting follows RFC 4180',
+        body: 'Fields containing commas, quotes, or line breaks are quoted, and internal quotes are doubled, so spreadsheet apps read the rows back correctly.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to Excel', note: 'The same table as a workbook with one sheet per page.', href: '/tools/pdf-to-excel' },
+      { name: 'CSV to PDF', note: 'The reverse trip, turning a CSV back into a printable table.', href: '/tools/csv-to-pdf' },
+      { name: 'PDF to Text', note: 'Plain lines of text when row and column structure does not matter.', href: '/tools/pdf-to-text' },
+    ],
+  },
+  'csv-to-pdf': {
+    advanced: [
+      {
+        title: 'Quoted values are parsed properly',
+        body: 'The parser follows RFC 4180: quoted commas and newlines stay inside their cell, and doubled quotes are unescaped. Plain comma-splitting would break on both.',
+      },
+      {
+        title: 'Long cells are truncated',
+        body: 'Cells that do not fit the page are cut short with “…”. Use a smaller text size or wider page, and keep the CSV as the source of truth for the full values.',
+      },
+      {
+        title: 'Values only, no spreadsheet styling',
+        body: 'The table is drawn as plain text in a standard font. Formulas, colours, charts, and merged cells are not interpreted — for those, export from a spreadsheet app instead.',
+      },
+    ],
+    alternatives: [
+      { name: 'Excel to PDF', note: 'A fuller route when the source is a workbook with formatting.', href: '/tools/excel-to-pdf' },
+      { name: 'PDF to CSV', note: 'Turn a PDF table back into CSV when the direction reverses.', href: '/tools/pdf-to-csv' },
+      { name: 'Text to PDF', note: 'Plain text layout when no table structure is needed.', href: '/tools/text-to-pdf' },
+    ],
+  },
+  'jpeg-to-jpg': {
+    advanced: [
+      {
+        title: 'Same format, shorter name',
+        body: 'JPEG and JPG are the same image format; only the extension differs. If the name is your only problem, renaming the file on your device achieves the same result without re-encoding.',
+      },
+      {
+        title: 'Re-encoding costs a little quality',
+        body: 'This tool decodes and re-encodes the pixels at the quality you choose, so a small amount of detail can be lost. Use the high end of the slider, or keep the original file.',
+      },
+      {
+        title: 'Batches come back as a ZIP',
+        body: 'Each image is handled separately in the order added. With more than one file the results are bundled locally into a ZIP with .jpg names.',
+      },
+    ],
+    alternatives: [
+      { name: 'PNG to JPG', note: 'A different source format arriving at the same JPG output.', href: '/tools/png-to-jpg' },
+      { name: 'JPG to WebP', note: 'Once the files are JPGs, shrink them further for the web.', href: '/tools/jpg-to-webp' },
+      { name: 'JPG to PDF', note: 'Put the renamed photos straight into a PDF.', href: '/tools/jpg-to-pdf' },
+    ],
+  },
+  'png-to-jpg': {
+    advanced: [
+      {
+        title: 'Transparency is flattened to white',
+        body: 'JPG has no alpha channel. Transparent and semi-transparent pixels are filled with white before encoding, so logos on transparency change background. Use PNG to WebP if the alpha must stay.',
+      },
+      {
+        title: 'Quality around 80–90% for photos',
+        body: 'That range is a good balance of size and detail. Lower values shrink files more but show artifacts; text and line art often look better kept as PNG.',
+      },
+      {
+        title: 'Compare before sharing',
+        body: 'JPG compresses photographic detail far smaller than PNG, which is why photo-like images shrink dramatically. Check the output once before sending it on.',
+      },
+    ],
+    alternatives: [
+      { name: 'JPG to PNG', note: 'The reverse trip back to a lossless format.', href: '/tools/jpg-to-png' },
+      { name: 'PNG to WebP', note: 'Smaller files than PNG while keeping transparency.', href: '/tools/png-to-webp' },
+      { name: 'JPG to PDF', note: 'Combine JPGs into a PDF instead of converting formats.', href: '/tools/jpg-to-pdf' },
+    ],
+  },
+  'jpg-to-png': {
+    advanced: [
+      {
+        title: 'Nothing lost is restored',
+        body: 'PNG preserves the pixels it is given, but detail already discarded when the source was saved as JPG cannot come back. This conversion stops further loss; it does not undo the original.',
+      },
+      {
+        title: 'Expect larger files',
+        body: 'Photographic content usually compresses far better as JPG. Choose PNG when lossless storage or later editing matters more than file size.',
+      },
+      {
+        title: 'No quality slider for PNG',
+        body: 'PNG is lossless, so the quality control does not apply to this output. The page starts with PNG selected and writes the decoded pixels exactly.',
+      },
+    ],
+    alternatives: [
+      { name: 'PNG to JPG', note: 'Back to a smaller, lossy JPG when size matters again.', href: '/tools/png-to-jpg' },
+      { name: 'JPG to WebP', note: 'A smaller web-ready output from the same JPG source.', href: '/tools/jpg-to-webp' },
+      { name: 'WebP to PNG', note: 'The same lossless endpoint from a WebP source.', href: '/tools/webp-to-png' },
+    ],
+  },
+  'webp-to-jpg': {
+    advanced: [
+      {
+        title: 'Transparency becomes white',
+        body: 'JPG cannot store an alpha channel, so transparent WebP areas are filled white. If the transparency matters, convert to PNG instead.',
+      },
+      {
+        title: 'A second lossy encode',
+        body: 'WebP and JPG are both lossy, so re-encoding can soften fine detail slightly. Around 90% quality is a safe default for photos.',
+      },
+      {
+        title: 'For apps that cannot read WebP',
+        body: 'Some older apps and devices still reject WebP. JPG remains the most widely supported photo format, which is what this conversion is for.',
+      },
+    ],
+    alternatives: [
+      { name: 'WebP to PNG', note: 'Keep transparency and store the pixels losslessly.', href: '/tools/webp-to-png' },
+      { name: 'JPG to WebP', note: 'The reverse trip when WebP support is not the problem.', href: '/tools/jpg-to-webp' },
+      { name: 'JPG to PDF', note: 'Turn the JPGs into a PDF once they are converted.', href: '/tools/jpg-to-pdf' },
+    ],
+  },
+  'jpg-to-webp': {
+    advanced: [
+      {
+        title: 'Around 80% is a useful starting point',
+        body: 'That setting often saves noticeable size over JPG. Raise it if artifacts appear around text or fine edges.',
+      },
+      {
+        title: 'Keep the JPG original',
+        body: 'The WebP settings here are lossy, and the conversion is another encode of already-compressed pixels. The JPG is the safer file to archive.',
+      },
+      {
+        title: 'Keep a JPG copy for older software',
+        body: 'All current major browsers display WebP, but some older apps and operating systems do not. Keep the originals for those cases.',
+      },
+    ],
+    alternatives: [
+      { name: 'WebP to JPG', note: 'Back to the most compatible format from a WebP source.', href: '/tools/webp-to-jpg' },
+      { name: 'PNG to WebP', note: 'The same WebP output from a PNG source, transparency included.', href: '/tools/png-to-webp' },
+      { name: 'JPG to PDF', note: 'A PDF instead of a lighter image format.', href: '/tools/jpg-to-pdf' },
+    ],
+  },
+  'png-to-webp': {
+    advanced: [
+      {
+        title: 'Transparency is kept',
+        body: 'WebP supports an alpha channel, so transparent PNG backgrounds stay transparent. Unlike JPG output, no white fill is applied.',
+      },
+      {
+        title: 'Lossy at these settings',
+        body: 'Only colour detail is compressed and very fine lines may soften. For a truly lossless result, keep the PNG.',
+      },
+      {
+        title: 'Modern browsers can write WebP',
+        body: 'If a browser cannot encode WebP, the tool stops with a clear message and suggests JPG or PNG instead of producing a broken file.',
+      },
+    ],
+    alternatives: [
+      { name: 'WebP to PNG', note: 'Back to lossless PNG from a WebP source.', href: '/tools/webp-to-png' },
+      { name: 'PNG to JPG', note: 'The smallest familiar format when transparency is not needed.', href: '/tools/png-to-jpg' },
+      { name: 'JPG to WebP', note: 'The same WebP output from a JPG source.', href: '/tools/jpg-to-webp' },
+    ],
+  },
+  'webp-to-png': {
+    advanced: [
+      {
+        title: 'Transparency survives',
+        body: 'PNG supports an alpha channel, so transparent WebP backgrounds remain transparent in the output.',
+      },
+      {
+        title: 'Compression loss is not undone',
+        body: 'PNG stores the decoded pixels exactly, but detail already discarded by the WebP encode cannot be recovered.',
+      },
+      {
+        title: 'Animation keeps only one frame',
+        body: 'The browser canvas captures the current frame of an animated WebP. Preserving every frame needs a dedicated animation tool.',
+      },
+    ],
+    alternatives: [
+      { name: 'WebP to JPG', note: 'A smaller, universally readable output when alpha is not needed.', href: '/tools/webp-to-jpg' },
+      { name: 'PNG to WebP', note: 'Back to smaller WebP files from the PNG result.', href: '/tools/png-to-webp' },
+      { name: 'JPG to PNG', note: 'The same lossless endpoint from a JPG source.', href: '/tools/jpg-to-png' },
+    ],
+  },
+  'fill-pdf-forms': {
+    advanced: [
+      {
+        title: 'Standard AcroForm fields only',
+        body: 'Text boxes, checkboxes, dropdowns, and radio groups in ordinary AcroForm PDFs can be filled. Scanned forms and XFA forms expose no editable fields to browser libraries.',
+      },
+      {
+        title: 'Flatten only when answers are final',
+        body: 'Flattening draws the answers into the page so they cannot be edited again. Leave it off if the recipient still needs editable fields.',
+      },
+      {
+        title: 'No fields listed? Edit instead',
+        body: 'If no fields appear, the form is probably a scan or an XFA form. Use the Edit action on the file card to type onto the page instead of into fields.',
+      },
+    ],
+    alternatives: [
+      { name: 'Sign PDF', note: 'Add a signature after the form is filled.', href: '/tools/sign-pdf' },
+      { name: 'Flatten PDF', note: 'Lock a filled form into the page when it must not change.', href: '/tools/flatten-pdf' },
+      { name: 'Edit PDF', note: 'Type onto a form that has no fillable fields.', href: '/tools/edit-pdf' },
+    ],
+  },
+  'add-page-labels': {
+    advanced: [
+      {
+        title: 'Labels are not printed numbers',
+        body: 'Page labels only change what a PDF viewer shows in its page navigator. Nothing is drawn on the pages — use Page Numbers when the numbers must be visible in print.',
+      },
+      {
+        title: 'Front matter gets its own scheme',
+        body: 'Set how many opening pages use roman numerals (i, ii, iii) and where main numbering restarts, so a thesis reads correctly in the navigator from page one.',
+      },
+      {
+        title: 'A prefix can be added',
+        body: 'Labels can carry a prefix such as “A-” or “Fig.” before each number. Page content itself is unchanged.',
+      },
+    ],
+    alternatives: [
+      { name: 'Page Numbers', note: 'Print visible numbers on the pages instead of viewer labels.', href: '/tools/add-page-numbers-to-pdf' },
+      { name: 'Header & Footer', note: 'Add printed titles, dates, and numbering together.', href: '/tools/add-header-footer-to-pdf' },
+      { name: 'Organize PDF', note: 'Reorder the pages before the label ranges are set.', href: '/tools/organize-pdf' },
+    ],
+  },
+  'compare-pdfs': {
+    advanced: [
+      {
+        title: 'Text diff, not a visual diff',
+        body: 'The comparison works on the selectable text layer, line by line, with page markers. Changes to images, fonts, or layout are not detected.',
+      },
+      {
+        title: 'Scans need OCR first',
+        body: 'A scan has no text layer, so two scans show no differences. Make both copies searchable first, then compare the searchable files.',
+      },
+      {
+        title: 'Keep the diff as a record',
+        body: 'Additions are marked with + and removals with −. Download comparison.txt to keep a record of every changed line, or copy it from the result viewer.',
+      },
+    ],
+    alternatives: [
+      { name: 'PDF to Text', note: 'Extract one file’s text when you only need its words.', href: '/tools/pdf-to-text' },
+      { name: 'Make PDF Searchable', note: 'Add the text layer a scanned pair needs before comparing.', href: '/tools/make-pdf-searchable' },
+      { name: 'PDF to JPG', note: 'Inspect pages as images side by side when appearance is what changed.', href: '/tools/pdf-to-jpg' },
+    ],
+  },
+  'add-image-to-pdf': {
+    advanced: [
+      {
+        title: 'A visual stamp, not a signature',
+        body: 'The image is drawn into a new copy of the PDF with no identity check, certificate, or audit trail. It does not prove who placed it.',
+      },
+      {
+        title: 'PNG, JPG, and WebP are accepted',
+        body: 'WebP is drawn to a canvas and embedded as high-quality JPEG because the PDF library does not support WebP. HEIC files need exporting as JPG first.',
+      },
+      {
+        title: 'Coordinates are PDF points',
+        body: 'Custom x and y are measured from the bottom-left corner of the page. Corner presets are usually easier; leave the page field blank to stamp every page.',
+      },
+    ],
+    alternatives: [
+      { name: 'Watermark', note: 'A diagonal text mark instead of a placed image.', href: '/tools/watermark-pdf' },
+      { name: 'Sign PDF', note: 'A drawn signature when approval is the real goal.', href: '/tools/sign-pdf' },
+      { name: 'Extract Images', note: 'Pull an embedded logo or photo out of a PDF first.', href: '/tools/extract-images-from-pdf' },
+    ],
+  },
+  'grayscale-pdf': {
+    advanced: [
+      {
+        title: 'Text stops being selectable',
+        body: 'Each page is rebuilt as a grayscale JPEG image. Searchable and copyable words become pixels, so keep the original when the text layer matters.',
+      },
+      {
+        title: 'Smaller is common, not guaranteed',
+        body: 'Removing colour often shrinks a scan, but very detailed pages can stay large after JPEG encoding. Check the download size before relying on the saving.',
+      },
+      {
+        title: 'Made for print and archives',
+        body: 'Grayscale suits black-and-white printing and documents where colour adds noise. The original file is never changed.',
+      },
+    ],
+    alternatives: [
+      { name: 'Compress PDF', note: 'Shrink the file while keeping colour pages selectable where possible.', href: '/tools/compress-pdf' },
+      { name: 'Flatten PDF', note: 'Rasterize pages for a fixed, uneditable copy.', href: '/tools/flatten-pdf' },
+      { name: 'PDF to JPG', note: 'Export pages as colour images instead of a grayscale PDF.', href: '/tools/pdf-to-jpg' },
+    ],
+  },
+  'reverse-pdf-pages': {
+    advanced: [
+      {
+        title: 'The whole document flips',
+        body: 'This reverses every page. For a partial flip, extract the range, reverse that file, then merge it back in the right place.',
+      },
+      {
+        title: 'Pages are copied, not re-rendered',
+        body: 'Vectors, images, and selectable text keep their original quality. Only the page order changes.',
+      },
+      {
+        title: 'Interactive extras may not carry over',
+        body: 'Page content survives the rebuild, but forms, outlines, and signatures can be dropped when the order is rewritten.',
+      },
+    ],
+    alternatives: [
+      { name: 'Organize PDF', note: 'Set an arbitrary order visually instead of a full reversal.', href: '/tools/organize-pdf' },
+      { name: 'Extract Pages', note: 'Pull out a range to reverse on its own.', href: '/tools/extract-pdf-pages' },
+      { name: 'Interleave PDF Pages', note: 'Alternate pages from two files when order comes from a second document.', href: '/tools/interleave-pdf-pages' },
+    ],
+  },
+  'remove-blank-pages': {
+    advanced: [
+      {
+        title: 'Detection renders each page',
+        body: 'Pages are rasterised at a small scale and checked for non-white pixels. That catches blank scans with no text layer, which a text-only check would miss.',
+      },
+      {
+        title: 'Review the list before removing',
+        body: 'Faint watermarks and off-white backgrounds count as content, and a nearly blank page can be flagged either way. Nothing is removed until you confirm the detected pages.',
+      },
+      {
+        title: 'Kept pages are copied through',
+        body: 'Remaining pages retain their original content and quality. Only the pages you approve are dropped.',
+      },
+    ],
+    alternatives: [
+      { name: 'Delete Pages', note: 'Name exact page ranges to remove yourself.', href: '/tools/delete-pdf-pages' },
+      { name: 'Clean PDF', note: 'Strip hidden extras once the blank pages are gone.', href: '/tools/clean-pdf' },
+      { name: 'Organize PDF', note: 'Remove and reorder pages visually with previews.', href: '/tools/organize-pdf' },
+    ],
+  },
+  'interleave-pdf-pages': {
+    advanced: [
+      {
+        title: 'Two files, alternating pages',
+        body: 'Pages alternate from the first and second PDFs. The longer file simply runs out last, and its remaining pages are appended in their original order.',
+      },
+      {
+        title: 'More than two? Merge in groups',
+        body: 'This tool handles two files. Merge extra documents first, then interleave the two results if you need a larger rotation.',
+      },
+      {
+        title: 'Pages are copied, not re-encoded',
+        body: 'Text and images keep their quality because pages are moved rather than rendered. Forms, outlines, and signatures may not carry over.',
+      },
+    ],
+    alternatives: [
+      { name: 'Merge PDF', note: 'All of one file, then all of the next, instead of alternating.', href: '/tools/merge-pdf' },
+      { name: 'Organize PDF', note: 'Build any order manually with page previews.', href: '/tools/organize-pdf' },
+      { name: 'Reverse PDF Pages', note: 'Flip one document when the second file is not the problem.', href: '/tools/reverse-pdf-pages' },
+    ],
+  },
+  'pdf-attachments': {
+    advanced: [
+      {
+        title: 'Document-level attachments only',
+        body: 'Files embedded at the document level — the kind Adobe, Word, and pdf-lib write — are listed, extracted, and removable. Files attached to individual pages are not covered.',
+      },
+      {
+        title: 'Removal deletes the bytes',
+        body: 'Removing an attachment unlinks its name-tree entry and prunes unreachable objects from the output, saved without object streams, so the removed bytes are not hiding elsewhere in the file.',
+      },
+      {
+        title: 'Limits keep batches manageable',
+        body: 'Embed up to 25 MB per file and 50 files at a time. Duplicate names are renamed automatically, such as invoice-2.txt, so nothing is silently overwritten.',
+      },
+      {
+        title: 'Extraction keeps original bytes',
+        body: 'Attached files download byte-for-byte, including Flate-compressed streams, which are decoded locally. Several files arrive together in a ZIP.',
+      },
+    ],
+    alternatives: [
+      { name: 'Clean PDF', note: 'Strip attachments together with metadata, scripts, and annotations.', href: '/tools/clean-pdf' },
+      { name: 'PDF to PDF/A', note: 'Check whether your archive accepts embedded files before converting.', href: '/tools/pdf-to-pdfa' },
+      { name: 'Desktop reader', note: 'Use a desktop app that supports page-level attachments when those are what you need.' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

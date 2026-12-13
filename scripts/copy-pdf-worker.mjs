@@ -22,10 +22,10 @@ const pdfWorker = path.join(root, 'node_modules', 'pdfjs-dist', 'build', 'pdf.wo
 await copyAsset(pdfWorker, path.join(publicDir, 'pdf.worker.min.mjs'), 'pdf.worker.min.mjs');
 
 // OCR: the worker, the three LSTM-only cores it can pick between (plain, SIMD,
-// and relaxed SIMD), and the compact English model. All are served locally.
+// and relaxed SIMD), and the compact Latin-script models. All are served locally.
 const tesseractRoot = path.join(root, 'node_modules', 'tesseract.js');
 const coreRoot = path.join(root, 'node_modules', 'tesseract.js-core');
-const langRoot = path.join(root, 'node_modules', '@tesseract.js-data', 'eng', '4.0.0_best_int');
+const OCR_LANGS = ['eng', 'deu', 'fra', 'spa', 'por'];
 
 await copyAsset(
   path.join(tesseractRoot, 'dist', 'worker.min.js'),
@@ -45,8 +45,10 @@ for (const core of [
   );
 }
 
-await copyAsset(
-  path.join(langRoot, 'eng.traineddata.gz'),
-  path.join(publicDir, 'tesseract', 'lang', 'eng.traineddata.gz'),
-  'English OCR model',
-);
+for (const lang of OCR_LANGS) {
+  await copyAsset(
+    path.join(root, 'node_modules', '@tesseract.js-data', lang, '4.0.0_best_int', `${lang}.traineddata.gz`),
+    path.join(publicDir, 'tesseract', 'lang', `${lang}.traineddata.gz`),
+    `${lang} OCR model`,
+  );
+}

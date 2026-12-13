@@ -212,6 +212,12 @@ export const CASES: ToolCase[] = [
       await page.getByRole('button', { name: 'Add note' }).click();
     },
   },
+  {
+    slug: 'pdf-attachments',
+    inputs: [{ files: [pdf('with-attachments.pdf')] }],
+    run: /^Extract/,
+    ext: ['.zip'],
+  },
 
   // ---- Convert --------------------------------------------------------------
   {
@@ -319,7 +325,7 @@ export const CASES: ToolCase[] = [
     slug: 'pdf-to-excel',
     inputs: [{ files: [pdf()] }],
     run: /^Create spreadsheet/,
-    ext: ['.xlsx'],
+    ext: ['.zip'],
   },
   {
     slug: 'pdf-to-powerpoint',
@@ -405,7 +411,7 @@ export const CASES: ToolCase[] = [
     slug: 'pdf-to-pdfa',
     inputs: [{ files: [pdf()] }],
     run: /^Convert to PDF\/A/,
-    ext: ['.pdf'],
+    ext: ['.zip'],
   },
 
   // ---- Secure ---------------------------------------------------------------
@@ -436,7 +442,7 @@ export const CASES: ToolCase[] = [
     slug: 'protect-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Protect PDF/,
-    ext: ['.pdf'],
+    ext: ['.zip'],
     prepare: async (page) => {
       await page.locator('#protect-password').fill('e2epass');
       await page.locator('#protect-confirmation').fill('e2epass');

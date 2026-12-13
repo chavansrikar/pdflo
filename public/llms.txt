@@ -3,16 +3,16 @@
 Free, unlimited, ad-free, account-free PDF tools that run entirely in the browser. No upload endpoint; files never leave the device.
 
 - Home: https://sheaf.aimldashers.design/
-- All 48 tools: https://sheaf.aimldashers.design/tools
+- All 57 tools: https://sheaf.aimldashers.design/tools
 - Guides: https://sheaf.aimldashers.design/guides
 - Pricing (why it is always free): https://sheaf.aimldashers.design/pricing
 
 ## Tool groups
 
-- Organize: merge, split, organize, rotate, extract pages, delete pages, N-up, resize, reverse, remove blank pages, interleave.
-- Edit: metadata, page numbers, watermark, crop, header and footer, sign, fill forms, page labels, compare, add image, annotate.
-- Convert: JPG to PDF, PDF to JPG, PDF to text, PDF to Word, Word to PDF, make PDF searchable (OCR), extract images, PDF to CSV, CSV to PDF, PDF to Excel, PDF to PowerPoint, Excel to PDF, PowerPoint to PDF, HTML to PDF, text to PDF, Markdown to PDF, scan to PDF.
-- Optimize: compress, grayscale, repair, flatten, PDF/A.
-- Secure: clean PDF, redact, protect with password, unlock with password.
+- Organize (11): Merge PDF (/merge-pdf), Split PDF (/split-pdf), Organize PDF (/organize-pdf), Rotate PDF (/rotate-pdf), Extract pages (/extract-pdf-pages), Delete pages (/delete-pdf-pages), N-up PDF (/n-up-pdf), Resize PDF (/resize-pdf), Reverse PDF pages (/reverse-pdf-pages), Remove blank pages (/remove-blank-pages), Interleave PDF pages (/interleave-pdf-pages).
+- Edit (13): Edit Metadata (/edit-pdf-metadata), Page numbers (/add-page-numbers-to-pdf), Watermark PDF (/watermark-pdf), Crop PDF (/crop-pdf), Header & footer (/add-header-footer-to-pdf), Sign PDF (/sign-pdf), Fill PDF forms (/fill-pdf-forms), Add page labels (/add-page-labels), Compare PDFs (/compare-pdfs), Add image to PDF (/add-image-to-pdf), Annotate PDF (/annotate-pdf), Edit PDF Online (/edit-pdf), PDF Attachments (/pdf-attachments).
+- Convert (24): JPG to PDF (/jpg-to-pdf), PDF to JPG (/pdf-to-jpg), PDF to text (/pdf-to-text), PDF to Word (/pdf-to-word), Word to PDF (/docx-to-pdf), Make PDF searchable (/make-pdf-searchable), Extract images (/extract-images-from-pdf), PDF to CSV (/pdf-to-csv), CSV to PDF (/csv-to-pdf), PDF to Excel (/pdf-to-excel), PDF to PowerPoint (/pdf-to-powerpoint), Excel to PDF (/excel-to-pdf), PowerPoint to PDF (/powerpoint-to-pdf), HTML to PDF (/html-to-pdf), Text to PDF (/text-to-pdf), Markdown to PDF (/markdown-to-pdf), Scan to PDF (/scan-to-pdf), JPEG to JPG (/jpeg-to-jpg), PNG to JPG (/png-to-jpg), JPG to PNG (/jpg-to-png), WebP to JPG (/webp-to-jpg), JPG to WebP (/jpg-to-webp), PNG to WebP (/png-to-webp), WebP to PNG (/webp-to-png).
+- Optimize (5): Compress PDF (/compress-pdf), Grayscale PDF (/grayscale-pdf), Repair PDF (/repair-pdf), Flatten PDF (/flatten-pdf), PDF to PDF/A (/pdf-to-pdfa).
+- Secure (4): Clean PDF (/clean-pdf), Redact PDF (/redact-pdf), Protect PDF (/protect-pdf), Unlock PDF (/unlock-pdf).
 
-Every tool is free, unlimited, watermark-free, and requires no account. Processing uses pdf-lib, pdf.js, fontkit, JSZip, and tesseract.js in the visitor's browser; OCR assets and fonts are served locally. Files are never uploaded, stored, or logged.
+Every one of the 57 tools is free, unlimited, watermark-free, and requires no account. Processing uses pdf-lib, pdf.js, fontkit, JSZip, and tesseract.js in the visitor's browser; OCR assets and fonts are served locally. Files are never uploaded, stored, or logged.

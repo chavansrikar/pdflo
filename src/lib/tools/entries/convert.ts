@@ -48,7 +48,7 @@ export const CONVERT_TOOLS = [
         a: 'This tool makes a single PDF. If you need separate PDFs, create them in batches or use Split PDF afterwards to separate pages.',
       },
     ],
-    related: ['pdf-to-jpg', 'merge-pdf', 'compress-pdf'],
+    related: ['pdf-to-jpg', 'scan-to-pdf', 'compress-pdf'],
   },
 
   {
@@ -138,7 +138,7 @@ export const CONVERT_TOOLS = [
         a: 'Yes. After extraction, a quick preview appears with a Copy button for the first part of the result. Download the file for everything.',
       },
     ],
-    related: ['pdf-to-word', 'docx-to-pdf', 'clean-pdf'],
+    related: ['pdf-to-word', 'docx-to-pdf', 'compare-pdfs'],
   },
 
   {
@@ -262,7 +262,7 @@ export const CONVERT_TOOLS = [
       { q: 'Is OCR free?', a: 'Yes. The worker, core, and English model are served locally, so there is no per-page fee or upload.' },
       { q: 'Can I edit the recognised text?', a: 'Open the result card and choose Edit to change visible lines, or use PDF to Text for a plain-text copy.' },
     ],
-    related: ['pdf-to-text', 'pdf-to-word', 'clean-pdf'],
+    related: ['pdf-to-text', 'compare-pdfs', 'clean-pdf'],
   },
 
   {
@@ -768,7 +768,7 @@ export const CONVERT_TOOLS = [
         a: 'No. Decoding and encoding happen in a canvas in your browser tab. Nothing is sent to a server.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['png-to-jpg', 'webp-to-jpg', 'jpg-to-pdf'],
   },
 
   {
@@ -813,7 +813,7 @@ export const CONVERT_TOOLS = [
         a: 'No. Your PNG is decoded and written to a canvas in this tab and never uploaded.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['jpeg-to-jpg', 'webp-to-jpg', 'jpg-to-webp'],
   },
 
   {
@@ -858,7 +858,7 @@ export const CONVERT_TOOLS = [
         a: 'No. The entire conversion runs in a canvas in your browser; nothing is sent anywhere.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['png-to-jpg', 'png-to-webp', 'jpg-to-pdf'],
   },
 
   {
@@ -903,7 +903,7 @@ export const CONVERT_TOOLS = [
         a: 'No. Everything runs in your browser tab, and no image is uploaded or stored by the site.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['jpeg-to-jpg', 'png-to-jpg', 'jpg-to-png'],
   },
 
   {
@@ -948,7 +948,7 @@ export const CONVERT_TOOLS = [
         a: 'Yes. Add up to 50 images per batch; progress is shown as each one finishes. Nothing is uploaded.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['webp-to-jpg', 'webp-to-png', 'png-to-webp'],
   },
 
   {
@@ -993,7 +993,7 @@ export const CONVERT_TOOLS = [
         a: 'Modern browsers do. If yours cannot write WebP, the tool stops with a clear message and suggests JPG or PNG instead.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['jpg-to-webp', 'webp-to-png', 'jpg-to-pdf'],
   },
 
   {
@@ -1038,6 +1038,6 @@ export const CONVERT_TOOLS = [
         a: 'Only the current frame is captured by the browser canvas. Animated WebP files need a dedicated animation tool to preserve every frame.',
       },
     ],
-    related: ['jpg-to-pdf', 'pdf-to-jpg', 'compress-pdf'],
+    related: ['jpg-to-png', 'png-to-webp', 'png-to-jpg'],
   },
 ] as const satisfies readonly Tool[];

@@ -41,7 +41,8 @@ export type ToolIconName =
   | 'html-to-pdf'
   | 'text-to-pdf'
   | 'markdown-to-pdf'
-  | 'scan-to-pdf';
+  | 'scan-to-pdf'
+  | 'attachments';
 
 export type Faq = {
   q: string;

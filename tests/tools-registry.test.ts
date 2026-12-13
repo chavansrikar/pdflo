@@ -10,6 +10,7 @@ import {
   NEW_TOOL_SLUGS,
   TOOL_ALIASES,
 } from '@/lib/tools';
+import { TOOL_EXTRAS } from '@/lib/tools/extras';
 
 describe('tool registry', () => {
   it('has unique slugs', () => {
@@ -88,6 +89,32 @@ describe('tool registry', () => {
   it('resolves the related tools used on tool pages', () => {
     for (const tool of TOOLS) {
       expect(getRelatedTools(tool).length).toBe(tool.related.length);
+    }
+  });
+
+  it('gives every tool an extras entry', () => {
+    for (const tool of TOOLS) {
+      expect(TOOL_EXTRAS[tool.slug], `${tool.slug} extras`).toBeDefined();
+      expect(TOOL_EXTRAS[tool.slug]!.advanced.length, `${tool.slug} advanced`).toBeGreaterThan(0);
+      expect(TOOL_EXTRAS[tool.slug]!.alternatives.length, `${tool.slug} alternatives`).toBeGreaterThan(0);
+    }
+  });
+
+  it('mentions every tool slug in llms.txt', () => {
+    const llmsPath = fileURLToPath(new URL('../public/llms.txt', import.meta.url));
+    const llms = readFileSync(llmsPath, 'utf8');
+    for (const tool of TOOLS) {
+      expect(llms, `llms.txt mentions ${tool.slug}`).toContain(tool.slug);
+    }
+  });
+
+  it('gives every tool at least one inbound related link', () => {
+    const inbound = new Set<string>();
+    for (const tool of TOOLS) {
+      for (const slug of tool.related) inbound.add(slug);
+    }
+    for (const tool of TOOLS) {
+      expect(inbound.has(tool.slug), `${tool.slug} inbound related`).toBe(true);
     }
   });
 });

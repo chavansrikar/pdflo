@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: '/guides', label: 'Guides' },
   { href: '/tools/merge-pdf', label: 'Merge PDF' },
   { href: '/tools/compress-pdf', label: 'Compress PDF' },
-  { href: '/tools/pdf-to-word', label: 'Convert' },
+  { href: '/tools', label: 'Convert tools' },
   { href: '/pricing', label: 'Always free' },
 ];
 
@@ -48,11 +48,11 @@ export function Header() {
           {NAV_LINKS.map((link) => {
             const active =
               link.href === '/tools'
-                ? pathname === '/tools'
+                ? link.label === 'All tools' && pathname === '/tools'
                 : pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
                 className={`rounded-md text-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 ${
@@ -94,7 +94,7 @@ export function Header() {
           <nav className="flex flex-col" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-2 py-3 text-[15px] text-ink-soft hover:bg-ink/5 hover:text-ink"

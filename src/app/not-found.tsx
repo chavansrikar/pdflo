@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { FileQuestion } from 'lucide-react';
 import { Button } from '@/components/ui';
-import { TOOLS } from '@/lib/tools';
+import { POPULAR_TOOLS } from '@/lib/tools';
 
 export default function NotFound() {
   return (
@@ -22,8 +22,11 @@ export default function NotFound() {
           Back to home
         </Button>
       </div>
-      <div className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-ink-muted">
-        {TOOLS.slice(0, 4).map((tool) => (
+      <p className="mt-10 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+        Most-used tools
+      </p>
+      <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-ink-muted">
+        {POPULAR_TOOLS.map((tool) => (
           <Link
             key={tool.slug}
             href={`/tools/${tool.slug}`}

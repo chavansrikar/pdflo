@@ -12,7 +12,6 @@ import { useTaskRunner } from '@/hooks/use-task-runner';
 import { cx, formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';
 import {
-  COMPRESS_TARGET_LADDER,
   compressPdf,
   compressPdfToTargetSize,
   type CompressionLevel,
@@ -96,18 +95,13 @@ export function CompressTool() {
 
     await run('compress', async () => {
       if (mode === 'target') {
-        // Each ladder rung re-renders the pages, so progress restarts per
-        // rung; count page-1 callbacks to name the current rung.
-        let rung = 0;
+        // The ladder is binary-searched (rungs probe out of order), so the
+        // progress label stays generic; the final result names the rung used.
         const outcome = await compressPdfToTargetSize(file, targetBytes, (done, total) => {
-          if (done === 1) rung += 1;
-          const step = COMPRESS_TARGET_LADDER[rung - 1];
           setProgress({
             done,
             total,
-            label: step
-              ? `Trying ${step.dpi} DPI · page ${done} of ${total}…`
-              : `Compressing page ${done} of ${total}…`,
+            label: `Trying quality levels · page ${done} of ${total}…`,
           });
         });
         const bytes = outcome.bytes;

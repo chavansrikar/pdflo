@@ -23,12 +23,12 @@ const ADVANCED = [
   {
     title: 'Text editing in place',
     body: 'pdf.js extracts text lines with their baseline and width. Changed lines are covered with a white patch and retyped in Helvetica at the original position. Latin, unrotated pages work best; complex scripts may not.',
-    tools: ['clean-pdf', 'pdf-to-text'],
+    tools: ['edit-pdf', 'pdf-to-text'],
   },
   {
     title: 'Local OCR',
     body: 'A page is rendered to a canvas and recognised by tesseract.js. The worker, core, and English model are served from this site, so recognition never needs a CDN and the page image never leaves the tab.',
-    tools: ['pdf-to-text'],
+    tools: ['make-pdf-searchable', 'edit-pdf'],
   },
   {
     title: 'Large-file pacing',
@@ -37,8 +37,8 @@ const ADVANCED = [
   },
   {
     title: 'Compression trade-off',
-    body: 'Compress rebuilds each page as a JPEG. That is why image-heavy scans shrink dramatically while selectable text disappears. Keep the original if you need to search or copy text later.',
-    tools: ['compress-pdf'],
+    body: 'Compress rebuilds each page as a JPEG. That is why image-heavy scans shrink dramatically while selectable text disappears. Keep the original if you need to search or copy text later, or OCR the compressed copy.',
+    tools: ['compress-pdf', 'make-pdf-searchable'],
   },
 ];
 

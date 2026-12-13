@@ -249,14 +249,17 @@ export const COMPRESS_TARGET_LADDER: readonly CompressionLevel[] = [
 ];
 
 /**
- * Compresses until the output is at or under `targetBytes`, walking
- * {@link COMPRESS_TARGET_LADDER} from best to smallest quality and stopping
- * at the first rung that fits. If no rung fits, the smallest (last) result is
- * returned with `targetMet: false`.
+ * Compresses until the output is at or under `targetBytes`, returning the
+ * best-quality rung of {@link COMPRESS_TARGET_LADDER} that fits. If no rung
+ * fits, the smallest (last) result is returned with `targetMet: false`.
  *
- * v1 caveat: each rung re-renders every page via `compressPdf` — renders are
- * not cached across rungs — so a target that needs several rungs takes
- * proportionally longer. The 250-page cap is inherited from `compressPdf`.
+ * The ladder is binary-searched (probed rungs are cached, so no rung renders
+ * twice; at most ~log2(n) full renders instead of up to n). This assumes
+ * output sizes are non-increasing down the ladder — each lower rung is no
+ * larger than the previous — which holds as DPI and JPEG quality both drop.
+ * If that monotonic assumption were violated, the search could miss the
+ * best fitting rung; as a fallback it always probes the last rung when no
+ * fitting rung was found. The 250-page cap is inherited from `compressPdf`.
  */
 export async function compressPdfToTargetSize(
   input: PdfInput,
@@ -266,20 +269,83 @@ export async function compressPdfToTargetSize(
   if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
     throw new RangeError('Choose a target size greater than zero.');
   }
+  if (!COMPRESS_TARGET_LADDER.length) {
+    throw new RangeError('No compression levels are available.');
+  }
 
-  let smallest: CompressToTargetSizeResult | null = null;
-  for (const level of COMPRESS_TARGET_LADDER) {
+  const cache = new Map<number, CompressToTargetSizeResult>();
+  const probe = async (index: number): Promise<CompressToTargetSizeResult> => {
+    const hit = cache.get(index);
+    if (hit) return hit;
+    const level = COMPRESS_TARGET_LADDER[index]!;
     const bytes = await compressPdf(input, level, onProgress);
-    smallest = { bytes, targetMet: false, quality: level.quality, dpi: level.dpi };
-    if (bytes.byteLength <= targetBytes) {
-      return { bytes, targetMet: true, quality: level.quality, dpi: level.dpi };
+    const result: CompressToTargetSizeResult = {
+      bytes,
+      targetMet: bytes.byteLength <= targetBytes,
+      quality: level.quality,
+      dpi: level.dpi,
+    };
+    cache.set(index, result);
+    return result;
+  };
+
+  // Lower-bound search: find the lowest index whose result fits. Rungs left
+  // of `best` are known-or-assumed to be too large, so keep looking left of
+  // any rung that fits; rungs that miss push the search right.
+  let lo = 0;
+  let hi = COMPRESS_TARGET_LADDER.length - 1;
+  let best: number | null = null;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const probed = await probe(mid);
+    if (probed.targetMet) {
+      best = mid;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
     }
   }
 
-  // The ladder is non-empty, so `smallest` is always set here.
-  return smallest!;
+  if (best !== null) return cache.get(best)!;
+
+  // No rung found fitting: fall back to the last (smallest) rung, reusing the
+  // cached probe if the search already rendered it.
+  return probe(COMPRESS_TARGET_LADDER.length - 1);
 }
 
+
+/**
+ * Tries the accelerated `ctx.filter = 'grayscale(1)'` compositing path:
+ * draws `source` onto a fresh canvas with the filter set. Support is
+ * feature-detected by setting the filter and reading it back — browsers
+ * without canvas-filter support ignore the assignment. Returns the new
+ * canvas (caller owns it and should clear it when done), or `null` when the
+ * filter path is unavailable/failed so the caller can use the per-pixel loop.
+ * The source canvas is left untouched either way.
+ */
+function grayscaleViaCanvasFilter(source: HTMLCanvasElement): HTMLCanvasElement | null {
+  let filtered: ReturnType<typeof createCanvas>;
+  try {
+    filtered = createCanvas(source.width, source.height);
+  } catch {
+    return null;
+  }
+  try {
+    filtered.context.filter = 'grayscale(1)';
+    if (filtered.context.filter !== 'grayscale(1)') {
+      filtered.canvas.width = 0;
+      filtered.canvas.height = 0;
+      return null;
+    }
+    filtered.context.drawImage(source, 0, 0);
+    filtered.context.filter = 'none';
+    return filtered.canvas;
+  } catch {
+    filtered.canvas.width = 0;
+    filtered.canvas.height = 0;
+    return null;
+  }
+}
 
 /**
  * Rebuilds each page as a grayscale JPEG. Like compression, this rasterises
@@ -312,23 +378,33 @@ export async function grayscalePdf(
       const scale = Math.min(150 / 72, Math.max(0.1, maxScale));
       const { canvas } = await renderPage(page, scale);
 
-      const context = canvas.getContext('2d');
-      if (!context) throw new PdfError('Your browser could not read the rendered page.', 'internal');
-      const image = context.getImageData(0, 0, canvas.width, canvas.height);
-      const pixels = image.data;
-      for (let index = 0; index < pixels.length; index += 4) {
-        const luma = Math.round(
-          0.299 * pixels[index]! + 0.587 * pixels[index + 1]! + 0.114 * pixels[index + 2]!,
-        );
-        pixels[index] = luma;
-        pixels[index + 1] = luma;
-        pixels[index + 2] = luma;
+      // Prefer the accelerated canvas-filter path; fall back to the
+      // per-pixel luma loop where `ctx.filter` is unsupported.
+      const filteredCanvas = grayscaleViaCanvasFilter(canvas);
+      let outputCanvas = canvas;
+      if (filteredCanvas) {
+        outputCanvas = filteredCanvas;
+        canvas.width = 0;
+        canvas.height = 0;
+      } else {
+        const context = canvas.getContext('2d');
+        if (!context) throw new PdfError('Your browser could not read the rendered page.', 'internal');
+        const image = context.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = image.data;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const luma = Math.round(
+            0.299 * pixels[index]! + 0.587 * pixels[index + 1]! + 0.114 * pixels[index + 2]!,
+          );
+          pixels[index] = luma;
+          pixels[index + 1] = luma;
+          pixels[index + 2] = luma;
+        }
+        context.putImageData(image, 0, 0);
       }
-      context.putImageData(image, 0, 0);
 
-      const jpeg = await canvasToJpegBytes(canvas, 0.8);
-      canvas.width = 0;
-      canvas.height = 0;
+      const jpeg = await canvasToJpegBytes(outputCanvas, 0.8);
+      outputCanvas.width = 0;
+      outputCanvas.height = 0;
       page.cleanup();
 
       const embedded = await output.embedJpg(jpeg);

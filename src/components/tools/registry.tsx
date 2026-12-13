@@ -58,6 +58,7 @@ export const TOOL_COMPONENTS = {
   'pdf-to-pdfa': dynamic(() => import('./PdfToPdfaTool').then((m) => m.PdfToPdfaTool), { loading: ToolSkeleton }),
   'redact-pdf': dynamic(() => import('./RedactTool').then((m) => m.RedactTool), { loading: ToolSkeleton }),
   'annotate-pdf': dynamic(() => import('./AnnotateTool').then((m) => m.AnnotateTool), { loading: ToolSkeleton }),
+  'pdf-attachments': dynamic(() => import('./AttachmentsTool').then((m) => m.AttachmentsTool), { loading: ToolSkeleton }),
   'protect-pdf': dynamic(() => import('./ProtectTool').then((m) => m.ProtectTool), { loading: ToolSkeleton }),
   'unlock-pdf': dynamic(() => import('./UnlockTool').then((m) => m.UnlockTool), { loading: ToolSkeleton }),
   'pdf-to-excel': dynamic(() => import('./PdfToExcelTool').then((m) => m.PdfToExcelTool), { loading: ToolSkeleton }),

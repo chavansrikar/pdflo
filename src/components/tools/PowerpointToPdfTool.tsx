@@ -3,7 +3,7 @@
 import { SimpleFileTool } from './SimpleFileTool';
 import { bytesToBlob } from '@/lib/pdf/download';
 import { formatBytes, safeBaseName } from '@/lib/format';
-import { pptxToPdf } from '@/lib/convert/pptx-to-pdf';
+import { pptxToPdfDetailed } from '@/lib/convert/pptx-to-pdf';
 
 export function PowerpointToPdfTool() {
   return (
@@ -16,12 +16,14 @@ export function PowerpointToPdfTool() {
       runLabel="Convert to PDF"
       runNote="Text, pictures, slide backgrounds, and notes-free layouts are kept. Animations are flattened."
       action={async (item) => {
-        const bytes = await pptxToPdf(item.file);
+        const { bytes, warnings } = await pptxToPdfDetailed(item.file);
         return {
           name: `${safeBaseName(item.name)}.pdf`,
           blob: bytesToBlob(bytes),
           meta: formatBytes(bytes.byteLength),
-          note: 'Theme effects, charts, SmartArt, and transitions are not expanded. Text and pictures are placed on slide-sized pages.',
+          note:
+            'Theme effects, charts, SmartArt, and transitions are not expanded. Text and pictures are placed on slide-sized pages.' +
+            (warnings.length ? ` Note: ${warnings.join(' ')}` : ''),
         };
       }}
     />

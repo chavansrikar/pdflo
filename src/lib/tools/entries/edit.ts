@@ -104,7 +104,7 @@ export const EDIT_TOOLS = [
         a: 'No. Page numbers are added as a new text layer on top of each page. Existing text remains selectable and searchable.',
       },
     ],
-    related: ['watermark-pdf', 'organize-pdf', 'merge-pdf'],
+    related: ['watermark-pdf', 'organize-pdf', 'add-page-labels'],
   },
 
   {
@@ -469,7 +469,7 @@ export const EDIT_TOOLS = [
         a: 'Yes. They are part of the page, so any PDF reader shows them.',
       },
     ],
-    related: ['sign-pdf', 'fill-pdf-forms', 'redact-pdf'],
+    related: ['sign-pdf', 'fill-pdf-forms', 'edit-pdf'],
   },
 
   {
@@ -525,5 +525,59 @@ export const EDIT_TOOLS = [
       },
     ],
     related: ['annotate-pdf', 'sign-pdf', 'fill-pdf-forms'],
+  },
+  {
+    slug: 'pdf-attachments',
+    amount: 0,
+    name: 'PDF Attachments',
+    h1: 'Add, extract, or remove PDF attachments',
+    metaTitle: 'PDF Attachments — Embed, Extract & Remove Files Free',
+    metaDescription:
+      'Embed files inside a PDF, extract the files already attached to one, or remove them completely. Works locally in your browser — no upload, free.',
+    blurb: 'Pull files embedded in a PDF out into a ZIP, tuck new files inside one, or strip attachments away for good.',
+    intro:
+      'Many PDFs carry hidden cargo: invoices, spreadsheets, and source files embedded at document level. List what is inside, download it byte-for-byte, embed your own files (up to 25 MB each), or remove selected attachments with their bytes pruned from the output. Page-level file attachments are not covered. Everything runs in this tab.',
+    category: 'edit',
+    icon: 'attachments',
+    keywords: [
+      'pdf attachments',
+      'embed file in pdf',
+      'extract embedded files from pdf',
+      'remove attachments from pdf',
+      'pdf embedded files viewer',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in one PDF. PDFNest lists the files embedded at document level — name and size — without sending anything anywhere.',
+      },
+      {
+        title: 'Choose an action',
+        body: 'Extract downloads the embedded files (zipped when there are several). Embed tucks your files inside the PDF. Remove deletes selected files and prunes their bytes from the result.',
+      },
+      {
+        title: 'Download the result',
+        body: 'Extracted files keep their original bytes. Embedded or cleaned PDFs download as a new file; the original is never changed.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What kinds of files can be embedded?',
+        a: 'Any file type — spreadsheets, images, text, even other PDFs — up to 25 MB per file and 50 files at a time. Duplicate names are renamed automatically (invoice-2.txt, and so on).',
+      },
+      {
+        q: 'Does removing an attachment really delete its contents?',
+        a: 'Yes. Removal unlinks the name-tree entry and prunes unreachable objects from the output, then saves without object streams, so the removed bytes are not hiding elsewhere in the file. Use Clean PDF when you also want metadata, scripts, and annotations stripped.',
+      },
+      {
+        q: 'My PDF was made by another app — will its attachments show?',
+        a: 'Standard document-level embedded files (the kind Adobe, Word, and pdf-lib write) are listed and extracted with their original bytes, including Flate-compressed streams, which are decoded locally. Files attached to individual pages are not covered.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'Never. Listing, extraction, embedding, and removal all run with pdf-lib inside your browser tab. There is no upload endpoint, and embedded files stay on your device unless you download them.',
+      },
+    ],
+    related: ['clean-pdf', 'pdf-to-pdfa', 'fill-pdf-forms'],
   },
 ] as const satisfies readonly Tool[];

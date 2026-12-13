@@ -6,7 +6,6 @@ export type HtmlPdfOptions = {
   pageSize?: 'a4' | 'letter';
   margin?: number; // points
   title?: string;
-  baseUrl?: string;
   fontBytes?: {
     regular: Uint8Array;
     bold: Uint8Array;
@@ -840,11 +839,14 @@ function decodeDataUrl(source: string): { bytes: Uint8Array; mime: string } {
   return { bytes: new TextEncoder().encode(decodeURIComponent(payload)), mime };
 }
 
-async function resolveImage(
-  block: ImageBlock,
-  baseUrl: string | undefined,
-  document: PDFDocument,
-): Promise<void> {
+/**
+ * Resolves one image block. Only embedded `data:` images are read — remote
+ * URLs are never fetched. That matches the tool copy, avoids surprising
+ * network requests from user-supplied HTML, and means there is no response
+ * body to size-check before buffering it. Remote images are marked omitted
+ * and counted by the caller for the result note.
+ */
+async function resolveImage(block: ImageBlock, document: PDFDocument): Promise<void> {
   const source = block.src;
   if (!source) {
     block.omitted = true;
@@ -855,31 +857,23 @@ async function resolveImage(
   let mime = '';
 
   try {
-    if (/^data:/i.test(source)) {
-      if (source.length > MAX_IMAGE_BYTES * 2) {
-        block.omitted = true;
-        return;
-      }
-      const decoded = decodeDataUrl(source);
-      bytes = decoded.bytes;
-      mime = decoded.mime;
-    } else if (baseUrl) {
-      const base = new URL(baseUrl);
-      const target = new URL(source, base);
-      const sameOrigin =
-        (target.protocol === 'http:' || target.protocol === 'https:') &&
-        target.origin === base.origin;
-      if (sameOrigin) {
-        const response = await fetch(target.href);
-        if (response.ok) {
-          const buffer = await response.arrayBuffer();
-          if (buffer.byteLength > 0 && buffer.byteLength <= MAX_IMAGE_BYTES) {
-            bytes = new Uint8Array(buffer);
-            mime = (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
-          }
-        }
-      }
+    if (!/^data:/i.test(source)) {
+      block.omitted = true;
+      return;
     }
+    // Bound the work before decoding: base64 expands bytes by ~4/3, and the
+    // decoded length is checked again before embedding.
+    if (source.length > MAX_IMAGE_BYTES * 2) {
+      block.omitted = true;
+      return;
+    }
+    const decoded = decodeDataUrl(source);
+    if (decoded.bytes.byteLength === 0 || decoded.bytes.byteLength > MAX_IMAGE_BYTES) {
+      block.omitted = true;
+      return;
+    }
+    bytes = decoded.bytes;
+    mime = decoded.mime;
   } catch {
     block.omitted = true;
     return;
@@ -916,12 +910,22 @@ async function resolveImage(
   }
 }
 
+export type HtmlPdfResult = {
+  bytes: Uint8Array;
+  /** Images whose src was not a data: URL (remote images are never fetched). */
+  omittedRemoteImages: number;
+  /** All image blocks that did not make it into the PDF. */
+  omittedImages: number;
+};
+
 async function resolveImages(
   blocks: Block[],
-  baseUrl: string | undefined,
   document: PDFDocument,
-): Promise<void> {
+): Promise<HtmlPdfResult['omittedRemoteImages']> {
   const images = blocks.filter((block): block is ImageBlock => block.kind === 'image');
+  const omittedRemoteImages = images.filter(
+    (block) => block.src && !/^data:/i.test(block.src),
+  ).length;
   let count = 0;
   await Promise.all(
     images.map(async (block) => {
@@ -930,9 +934,10 @@ async function resolveImages(
         return;
       }
       count += 1;
-      await resolveImage(block, baseUrl, document);
+      await resolveImage(block, document);
     }),
   );
+  return omittedRemoteImages;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1339,8 +1344,13 @@ function clampNumber(value: number, min: number, max: number): number {
  * Lays out HTML as a paginated PDF. This is a deliberately small layout
  * engine: it preserves document structure (headings, paragraphs, lists,
  * quotes, tables, images) but ignores CSS, web fonts, and scripting.
+ * Only embedded data: images are included; remote images are counted in
+ * the result so the caller can say so honestly.
  */
-export async function htmlToPdf(html: string, options: HtmlPdfOptions = {}): Promise<Uint8Array> {
+export async function htmlToPdfDetailed(
+  html: string,
+  options: HtmlPdfOptions = {},
+): Promise<HtmlPdfResult> {
   if (typeof html !== 'string') {
     throw new PdfError('Provide HTML text to convert.', 'empty');
   }
@@ -1398,10 +1408,18 @@ export async function htmlToPdf(html: string, options: HtmlPdfOptions = {}): Pro
     throw new PdfError('There is no visible content to convert in this HTML.', 'empty');
   }
 
-  await resolveImages(blocks, options.baseUrl, document);
+  const omittedRemoteImages = await resolveImages(blocks, document);
 
   const flow = new Flow(document, pageSize[0], pageSize[1], margin, fonts);
   flow.render(blocks);
 
-  return sealPdf(document, options.title?.trim() || 'Document');
+  const bytes = await sealPdf(document, options.title?.trim() || 'Document');
+  const omittedImages = blocks.filter(
+    (block): block is ImageBlock => block.kind === 'image' && Boolean(block.omitted),
+  ).length;
+  return { bytes, omittedRemoteImages, omittedImages };
+}
+
+export async function htmlToPdf(html: string, options: HtmlPdfOptions = {}): Promise<Uint8Array> {
+  return (await htmlToPdfDetailed(html, options)).bytes;
 }

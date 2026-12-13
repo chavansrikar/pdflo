@@ -15,8 +15,19 @@ export type PdfItem = {
 
 export type PdfItemPatch = Partial<Pick<PdfItem, 'name' | 'size' | 'data' | 'pages'>>;
 
-/** Single-PDF selection with validation and page counting. */
-export function useSinglePdf({ allowEncrypted = false }: { allowEncrypted?: boolean } = {}) {
+/**
+ * Single-PDF selection with validation and page counting.
+ *
+ * `tolerant` (used only by the repair tool) skips page-count validation on
+ * drop: a damaged file would fail the strict load before repair ever runs.
+ * The file is stored with `pages: 0` ("unknown") and the tool must say so
+ * until the tolerant repair loader reports a real count. Size, extension,
+ * and the `%PDF-` header check in readPdfFile still apply.
+ */
+export function useSinglePdf({
+  allowEncrypted = false,
+  tolerant = false,
+}: { allowEncrypted?: boolean; tolerant?: boolean } = {}) {
   const [file, setFile] = useState<PdfItem | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loadingFile, setLoadingFile] = useState(false);
@@ -28,7 +39,9 @@ export function useSinglePdf({ allowEncrypted = false }: { allowEncrypted?: bool
     setLoadingFile(true);
     try {
       const source = await readPdfFile(candidate);
-      const pages = await getPageCount(source.data, { ignoreEncryption: allowEncrypted });
+      const pages = tolerant
+        ? 0
+        : await getPageCount(source.data, { ignoreEncryption: allowEncrypted });
       setFile({
         id: uid(),
         name: source.name,
@@ -42,7 +55,7 @@ export function useSinglePdf({ allowEncrypted = false }: { allowEncrypted?: bool
     } finally {
       setLoadingFile(false);
     }
-  }, [allowEncrypted]);
+  }, [allowEncrypted, tolerant]);
 
   const clear = useCallback(() => {
     setFile(null);

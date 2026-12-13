@@ -6,7 +6,13 @@ export type PptxShape =
   | { kind: 'text'; x: number; y: number; width: number; height: number; runs: PptxTextRun[]; align?: 'left' | 'center' | 'right' }
   | { kind: 'image'; x: number; y: number; width: number; height: number; data: Uint8Array; mime: 'image/png' | 'image/jpeg' };
 export type PptxSlide = { width: number; height: number; background?: string; shapes: PptxShape[]; notes?: string };
-export type PptxDeck = { slides: PptxSlide[] };
+export type PptxDeck = {
+  slides: PptxSlide[];
+  /** Human-readable truncation notes (slides/shapes/images dropped at caps). */
+  warnings: string[];
+};
+
+type PptxReadStats = { droppedSlides: number; droppedShapes: number; droppedImages: number };
 
 const MAX_OFFICE_BYTES = 100 * 1024 * 1024;
 const MAX_SLIDES = 100;
@@ -351,6 +357,7 @@ async function extractGroup(
   resources: SlideResources,
   output: PptxShape[],
   depth: number,
+  stats: PptxReadStats,
 ): Promise<void> {
   const group = asRecord(node);
   const frame = asRecord(asRecord(group.grpSpPr).xfrm);
@@ -378,7 +385,7 @@ async function extractGroup(
     childY: attrNumber(childOffset['@_y']) ?? 0,
   };
 
-  await extractShapes(group, childTransform, resources, output, depth + 1);
+  await extractShapes(group, childTransform, resources, output, depth + 1, stats);
 }
 
 async function extractShapes(
@@ -387,26 +394,48 @@ async function extractShapes(
   resources: SlideResources,
   output: PptxShape[],
   depth: number,
+  stats: PptxReadStats,
 ): Promise<void> {
-  if (depth > MAX_GROUP_DEPTH || output.length >= MAX_SHAPES_PER_SLIDE) return;
+  if (depth > MAX_GROUP_DEPTH) {
+    // Everything under an over-deep group is dropped; count its top-level
+    // shapes so the cap is visible in the warnings.
+    const tree = asRecord(spTree);
+    stats.droppedShapes +=
+      asArray(tree.pic).length + asArray(tree.sp).length + asArray(tree.grpSp).length;
+    return;
+  }
   const tree = asRecord(spTree);
+  const atCap = () => output.length >= MAX_SHAPES_PER_SLIDE;
 
   // Pictures first so text boxes end up on top, which matches most decks.
-  for (const pictureNode of asArray(tree.pic)) {
-    if (output.length >= MAX_SHAPES_PER_SLIDE) return;
-    const shape = await readPictureShape(pictureNode, transform, resources);
+  const pictureNodes = asArray(tree.pic);
+  for (let index = 0; index < pictureNodes.length; index += 1) {
+    if (atCap()) {
+      stats.droppedShapes += pictureNodes.length - index;
+      break;
+    }
+    const shape = await readPictureShape(pictureNodes[index], transform, resources);
+    if (shape) output.push(shape);
+    else stats.droppedImages += 1;
+  }
+
+  const shapeNodes = asArray(tree.sp);
+  for (let index = 0; index < shapeNodes.length; index += 1) {
+    if (atCap()) {
+      stats.droppedShapes += shapeNodes.length - index;
+      break;
+    }
+    const shape = readTextShape(shapeNodes[index], transform);
     if (shape) output.push(shape);
   }
 
-  for (const shapeNode of asArray(tree.sp)) {
-    if (output.length >= MAX_SHAPES_PER_SLIDE) return;
-    const shape = readTextShape(shapeNode, transform);
-    if (shape) output.push(shape);
-  }
-
-  for (const groupNode of asArray(tree.grpSp)) {
-    if (output.length >= MAX_SHAPES_PER_SLIDE) return;
-    await extractGroup(groupNode, transform, resources, output, depth + 1);
+  const groupNodes = asArray(tree.grpSp);
+  for (let index = 0; index < groupNodes.length; index += 1) {
+    if (atCap()) {
+      stats.droppedShapes += groupNodes.length - index;
+      break;
+    }
+    await extractGroup(groupNodes[index], transform, resources, output, depth + 1, stats);
   }
 }
 
@@ -523,14 +552,19 @@ export async function readPptx(file: File): Promise<PptxDeck> {
   }
 
   const seen = new Set<string>();
-  const slidePaths = targets
+  const allSlidePaths = targets
     .map((target) => resolveZipPath('ppt', target))
     .filter((path) => {
       if (seen.has(path)) return false;
       seen.add(path);
       return true;
-    })
-    .slice(0, MAX_SLIDES);
+    });
+  const slidePaths = allSlidePaths.slice(0, MAX_SLIDES);
+  const stats: PptxReadStats = {
+    droppedSlides: Math.max(0, allSlidePaths.length - slidePaths.length),
+    droppedShapes: 0,
+    droppedImages: 0,
+  };
 
   const slides: PptxSlide[] = [];
   for (const slidePath of slidePaths) {
@@ -547,6 +581,7 @@ export async function readPptx(file: File): Promise<PptxDeck> {
       { zip, relationships: slideRelationships, slidePath },
       shapes,
       0,
+      stats,
     );
     slides.push({
       width,
@@ -560,5 +595,22 @@ export async function readPptx(file: File): Promise<PptxDeck> {
     throw new PdfError('This presentation has no slides to convert.', 'empty');
   }
 
-  return { slides };
+  const warnings: string[] = [];
+  if (stats.droppedSlides > 0) {
+    warnings.push(
+      `${stats.droppedSlides} ${stats.droppedSlides === 1 ? 'slide was' : 'slides were'} omitted because only the first ${MAX_SLIDES} slides are read.`,
+    );
+  }
+  if (stats.droppedShapes > 0) {
+    warnings.push(
+      `${stats.droppedShapes} ${stats.droppedShapes === 1 ? 'shape was' : 'shapes were'} omitted because of the per-slide shape limit (${MAX_SHAPES_PER_SLIDE}).`,
+    );
+  }
+  if (stats.droppedImages > 0) {
+    warnings.push(
+      `${stats.droppedImages} ${stats.droppedImages === 1 ? 'image was' : 'images were'} omitted because the picture was missing, in an unsupported format, or larger than the size limit.`,
+    );
+  }
+
+  return { slides, warnings };
 }

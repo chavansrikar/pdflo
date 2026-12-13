@@ -9,6 +9,18 @@ export const metadata: Metadata = {
   description:
     'PDFNest is 100% free forever. Every PDF, image, and Word tool is unlimited, ad-free, and private — no account, no uploads, no data collection.',
   alternates: { canonical: '/pricing' },
+  openGraph: {
+    type: 'website',
+    title: 'Always free, for everyone · PDFNest',
+    description: 'PDFNest is 100% free forever. Every tool is unlimited, ad-free, and private — no account, no uploads.',
+    url: '/pricing',
+    siteName: site.name,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Always free, for everyone · PDFNest',
+    description: 'PDFNest is 100% free forever. Every tool is unlimited, ad-free, and private — no account, no uploads.',
+  },
 };
 
 const FREE_FAQS = [

@@ -63,6 +63,7 @@ const toolSlugs = [
   'pdf-to-pdfa',
   'redact-pdf',
   'annotate-pdf',
+  'pdf-attachments',
   'protect-pdf',
   'unlock-pdf',
   'pdf-to-excel',

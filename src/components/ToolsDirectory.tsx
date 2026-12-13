@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search, Sparkles, X } from 'lucide-react';
 import { ToolCard, TOOL_GRID } from '@/components/ToolCard';
@@ -13,6 +13,7 @@ import {
   type ToolCategory,
 } from '@/lib/tools';
 import { cx } from '@/lib/format';
+import { toolMatchesQuery } from '@/components/tool-search';
 
 type Filter = 'all' | 'popular' | 'workflows' | ToolCategory;
 
@@ -67,12 +68,6 @@ const WORKFLOWS: Workflow[] = [
   },
 ];
 
-function matches(tool: (typeof TOOLS)[number], query: string): boolean {
-  if (!query) return true;
-  const haystack = `${tool.name} ${tool.blurb} ${tool.keywords.join(' ')} ${tool.category}`.toLowerCase();
-  return haystack.includes(query.toLowerCase());
-}
-
 function WorkflowCard({ workflow }: { workflow: Workflow }) {
   const first = workflow.steps[0];
   if (!first) return null;
@@ -123,14 +118,65 @@ function WorkflowCard({ workflow }: { workflow: Workflow }) {
 export function ToolsDirectory() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const urlReadyRef = useRef(false);
   const trimmed = query.trim();
 
-  const results = useMemo(() => TOOLS.filter((tool) => matches(tool, trimmed)), [trimmed]);
+  // Initialise from ?q= so links like /tools?q=merge land pre-filtered.
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) setQuery(initial);
+    urlReadyRef.current = true;
+  }, []);
+
+  // Keep ?q= in sync (debounced) without a navigation or re-render of the page.
+  useEffect(() => {
+    if (!urlReadyRef.current) return;
+    const timer = setTimeout(() => {
+      const url = new URL(window.location.href);
+      if (trimmed) {
+        url.searchParams.set('q', trimmed);
+      } else {
+        url.searchParams.delete('q');
+      }
+      window.history.replaceState(null, '', url);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [trimmed]);
+
+  // Cmd/Ctrl+K focuses search anywhere; "/" does too unless already typing.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+        return;
+      }
+      if (event.key === '/') {
+        const target = event.target as HTMLElement | null;
+        const typing =
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable);
+        if (!typing) {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const results = useMemo(() => TOOLS.filter((tool) => toolMatchesQuery(tool, trimmed)), [trimmed]);
 
   const groups = useMemo(() => {
     const categories = TOOLS_BY_CATEGORY.map((group) => ({
       ...group,
-      tools: group.tools.filter((tool) => matches(tool, trimmed)),
+      tools: group.tools.filter((tool) => toolMatchesQuery(tool, trimmed)),
     })).filter((group) => group.tools.length > 0);
 
     if (filter === 'all') return categories;
@@ -157,6 +203,7 @@ export function ToolsDirectory() {
             aria-hidden="true"
           />
           <input
+            ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -167,13 +214,23 @@ export function ToolsDirectory() {
           {query ? (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
               aria-label="Clear search"
               className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-ink/5 hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          ) : null}
+          ) : (
+            <kbd
+              className="pointer-events-none absolute right-3 top-1/2 hidden h-6 -translate-y-1/2 items-center rounded-md border border-line bg-paper px-1.5 text-[10px] font-medium text-ink-muted sm:inline-flex"
+              aria-hidden="true"
+            >
+              ⌘K
+            </kbd>
+          )}
         </div>
 
         <div className="-mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -194,6 +251,12 @@ export function ToolsDirectory() {
             </button>
           ))}
         </div>
+
+        <p aria-live="polite" className="mt-2 text-[11px] tabular-nums text-ink-muted">
+          {trimmed
+            ? `${results.length} ${results.length === 1 ? 'tool' : 'tools'} match “${trimmed}”`
+            : `${TOOLS.length} tools — press ⌘K or / to search`}
+        </p>
       </div>
 
       {!trimmed && filter !== 'workflows' ? (

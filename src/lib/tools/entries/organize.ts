@@ -48,7 +48,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Pages and their visible content are preserved. Interactive forms, bookmarks, attachments, and digital signatures from the source files may not carry over. Always keep the originals.',
       },
     ],
-    related: ['split-pdf', 'organize-pdf', 'compress-pdf'],
+    related: ['split-pdf', 'organize-pdf', 'interleave-pdf-pages'],
   },
 
   {
@@ -273,7 +273,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Pages are copied without re-rendering, but bookmarks pointing to removed pages may be dropped. Check the result if navigation matters.',
       },
     ],
-    related: ['extract-pdf-pages', 'organize-pdf', 'split-pdf'],
+    related: ['extract-pdf-pages', 'organize-pdf', 'remove-blank-pages'],
   },
 
   {
@@ -425,7 +425,7 @@ export const ORGANIZE_TOOLS = [
         a: 'No. Everything happens in this browser tab with pdf-lib.',
       },
     ],
-    related: ['organize-pdf', 'split-pdf', 'merge-pdf'],
+    related: ['organize-pdf', 'interleave-pdf-pages', 'merge-pdf'],
   },
 
   {

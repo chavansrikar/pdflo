@@ -434,16 +434,27 @@ export function PdfEditor({
 
     try {
       const page = await doc.getPage(pageNumber);
-      const canvas = await renderPageCanvas(page, 2);
-      page.cleanup();
+      let canvas: HTMLCanvasElement;
+      try {
+        canvas = await renderPageCanvas(page, 2);
+      } finally {
+        page.cleanup();
+      }
 
       const geometry = pageSize ?? {
         width: canvas.width / 2,
         height: canvas.height / 2,
         rotation: 0,
       };
-      const lines = await recognize(canvas, geometry);
-      if (ocrError) return;
+      // Branch on the returned result, not the `ocrError` state captured
+      // before this await (stale closure — it still held the previous
+      // render's value and let failed runs overwrite page text with []).
+      const recognized = await recognize(canvas, geometry);
+      if (!recognized.ok) {
+        setOcrMessage(`OCR failed: ${recognized.error}`);
+        return;
+      }
+      const lines = recognized.lines;
 
       setPageText((current) => ({
         ...current,
@@ -458,9 +469,11 @@ export function PdfEditor({
           ? `Recognized ${lines.length} line${lines.length === 1 ? '' : 's'}. Edit them in the box below.`
           : 'No readable text was found. Try a sharper scan, a larger page, or another page.',
       );
-    } catch {
-      // useOcr reports worker failures; a render/page failure is shown by the
-      // page error state, so there is nothing extra to display here.
+    } catch (caught) {
+      // Surface render/page failures in the OCR panel instead of swallowing
+      // them; worker failures arrive via the recognize() result above.
+      const detail = caught instanceof Error ? caught.message : 'This page could not be rendered for OCR.';
+      setOcrMessage(`This page could not be rendered for OCR: ${detail}`);
     }
   }
 
@@ -984,7 +997,7 @@ export function PdfEditor({
                     </p>
                   ) : null}
 
-                  {ocrError ? (
+                  {ocrError && !ocrMessage ? (
                     <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-900">
                       {ocrError}
                     </p>

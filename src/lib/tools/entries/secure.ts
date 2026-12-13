@@ -48,7 +48,7 @@ export const SECURE_TOOLS = [
         a: 'Comment, highlight, and note annotations are removed. Page content, including any text those annotations covered, remains.',
       },
     ],
-    related: ['edit-pdf-metadata', 'compress-pdf', 'pdf-to-word'],
+    related: ['edit-pdf-metadata', 'compress-pdf', 'pdf-attachments'],
   },
 
   {

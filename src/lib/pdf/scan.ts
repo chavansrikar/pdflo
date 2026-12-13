@@ -149,6 +149,29 @@ export async function buildScanPdf(images: ScanImage[], options: ScanOptions = {
   return sealPdf(document, `${safeBaseName(images[0]!.name)} — scanned`);
 }
 
+const ENHANCE_FILTER = 'grayscale(1) contrast(1.25) brightness(1.05)';
+
+/**
+ * Feature-detects `ctx.filter` support by setting the filter and reading it
+ * back (browsers without support ignore the assignment). Always resets the
+ * filter to `'none'` before returning, whichever way the probe went.
+ */
+function canvasFilterSupported(context: CanvasRenderingContext2D, filter: string): boolean {
+  try {
+    context.filter = filter;
+    const supported = context.filter.replace(/\s+/g, ' ') === filter;
+    context.filter = 'none';
+    return supported;
+  } catch {
+    try {
+      context.filter = 'none';
+    } catch {
+      // Nothing else to reset if even clearing the filter fails.
+    }
+    return false;
+  }
+}
+
 /**
  * Cleans a phone photo for reading: white background, greyscale, and a mild
  * contrast boost, encoded as JPEG. Browser-only because it needs a canvas.
@@ -187,19 +210,28 @@ export async function enhanceImage(
     const height = Math.max(1, Math.round(image.naturalHeight * scale));
 
     const { canvas, context } = createCanvas(width, height);
-    context.drawImage(image, 0, 0, width, height);
-    const frame = context.getImageData(0, 0, canvas.width, canvas.height);
-    const pixels = frame.data;
 
-    for (let index = 0; index < pixels.length; index += 4) {
-      const grey = 0.299 * pixels[index]! + 0.587 * pixels[index + 1]! + 0.114 * pixels[index + 2]!;
-      const boosted = Math.min(255, Math.max(0, ((grey / 255 - 0.5) * 1.25 + 0.5) * 255));
-      pixels[index] = boosted;
-      pixels[index + 1] = boosted;
-      pixels[index + 2] = boosted;
-      pixels[index + 3] = 255;
+    // Prefer the accelerated canvas-filter path; fall back to the per-pixel
+    // loop (greyscale + 1.25 contrast around mid-grey) where unsupported.
+    if (canvasFilterSupported(context, ENHANCE_FILTER)) {
+      context.filter = ENHANCE_FILTER;
+      context.drawImage(image, 0, 0, width, height);
+      context.filter = 'none';
+    } else {
+      context.drawImage(image, 0, 0, width, height);
+      const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = frame.data;
+
+      for (let index = 0; index < pixels.length; index += 4) {
+        const grey = 0.299 * pixels[index]! + 0.587 * pixels[index + 1]! + 0.114 * pixels[index + 2]!;
+        const boosted = Math.min(255, Math.max(0, ((grey / 255 - 0.5) * 1.25 + 0.5) * 255));
+        pixels[index] = boosted;
+        pixels[index + 1] = boosted;
+        pixels[index + 2] = boosted;
+        pixels[index + 3] = 255;
+      }
+      context.putImageData(frame, 0, 0);
     }
-    context.putImageData(frame, 0, 0);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/jpeg', 0.9),

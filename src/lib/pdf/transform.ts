@@ -9,7 +9,7 @@ import {
 } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
-import { loadPdf, pruneUnreachableObjects, sealPdf } from './io';
+import { loadPdf, pruneUnreachableObjects, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 
@@ -226,14 +226,23 @@ export async function addHeaderFooter(
   input: PdfInput,
   options: HeaderFooterOptions,
 ): Promise<Uint8Array> {
-  const headerText = options.header.enabled ? options.header.text.trim() : '';
-  const footerText = options.footer.enabled ? options.footer.text.trim() : '';
-  if (!headerText && !footerText) {
+  const rawHeaderText = options.header.enabled ? options.header.text.trim() : '';
+  const rawFooterText = options.footer.enabled ? options.footer.text.trim() : '';
+  if (!rawHeaderText && !rawFooterText) {
     throw new RangeError('Turn on a header or footer and enter some text.');
   }
-  if ((headerText + footerText).length > 400) {
+  if ((rawHeaderText + rawFooterText).length > 400) {
     throw new RangeError('Keep header and footer text under 400 characters total.');
   }
+  // Built-in Helvetica is WinAnsi: replace unsupported characters in the
+  // templates up front, and fail specifically if nothing renderable remains.
+  // Token values ({title}, {date}) are sanitized again per page below.
+  const headerText = rawHeaderText
+    ? sanitizeWinAnsiText(rawHeaderText, 'Header text')
+    : '';
+  const footerText = rawFooterText
+    ? sanitizeWinAnsiText(rawFooterText, 'Footer text')
+    : '';
 
   const document = await loadPdf(input.data);
   const pages = document.getPages();
@@ -253,10 +262,9 @@ export async function addHeaderFooter(
     const pageNumber = startAt + index;
 
     const draw = (text: string, slot: 'header' | 'footer', position: 'left' | 'center' | 'right') => {
-      const label = applyHeaderFooterTokens(
-        text,
-        { page: pageNumber, pages: pages.length, title },
-        now,
+      const label = sanitizeWinAnsiText(
+        applyHeaderFooterTokens(text, { page: pageNumber, pages: pages.length, title }, now),
+        slot === 'header' ? 'Header text' : 'Footer text',
       );
       if (!label.trim()) return;
       const textWidth = font.widthOfTextAtSize(label, fontSize);

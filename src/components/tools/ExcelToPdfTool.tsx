@@ -5,7 +5,7 @@ import { Checkbox, Field, Select } from '@/components/ui';
 import { SimpleFileTool } from './SimpleFileTool';
 import { bytesToBlob } from '@/lib/pdf/download';
 import { formatBytes, safeBaseName } from '@/lib/format';
-import { excelToPdf } from '@/lib/convert/excel-to-pdf';
+import { excelToPdfDetailed } from '@/lib/convert/excel-to-pdf';
 
 export function ExcelToPdfTool() {
   const [pageSize, setPageSize] = useState<'a4' | 'letter'>('a4');
@@ -22,12 +22,14 @@ export function ExcelToPdfTool() {
       runLabel="Convert to PDF"
       runNote="Wide sheets are split into column groups with the first column repeated."
       action={async (item) => {
-        const bytes = await excelToPdf(item.file, { pageSize, orientation, gridlines });
+        const { bytes, warnings } = await excelToPdfDetailed(item.file, { pageSize, orientation, gridlines });
         return {
           name: `${safeBaseName(item.name)}.pdf`,
           blob: bytesToBlob(bytes),
           meta: formatBytes(bytes.byteLength),
-          note: 'Sheet layout is approximated for print. Charts, pivot tables, and formulas are not rendered.',
+          note:
+            'Sheet layout is approximated for print. Cached formula values are shown; charts and pivot tables are not rendered.' +
+            (warnings.length ? ` Note: ${warnings.join(' ')}` : ''),
         };
       }}
     >

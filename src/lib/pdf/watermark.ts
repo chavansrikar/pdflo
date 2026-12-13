@@ -1,7 +1,7 @@
 import { StandardFonts, degrees, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
-import { loadPdf, sealPdf } from './io';
+import { loadPdf, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
 
 export type WatermarkLayout = 'diagonal' | 'tile';
@@ -55,9 +55,12 @@ function drawCentered(
  * into the page content and can still be removed with a PDF editor.
  */
 export async function addWatermark(input: PdfInput, options: WatermarkOptions): Promise<Uint8Array> {
-  const text = options.text.replace(/\s+/g, ' ').trim();
-  if (!text) throw new RangeError('Enter the text you want to watermark.');
-  if (text.length > 120) throw new RangeError('Keep the watermark text under 120 characters.');
+  const rawText = options.text.replace(/\s+/g, ' ').trim();
+  if (!rawText) throw new RangeError('Enter the text you want to watermark.');
+  if (rawText.length > 120) throw new RangeError('Keep the watermark text under 120 characters.');
+  // Built-in Helvetica is WinAnsi: replace unsupported characters, and fail
+  // with a specific message when nothing renderable remains (e.g. all-CJK).
+  const text = sanitizeWinAnsiText(rawText, 'Watermark text');
   if (!Number.isFinite(options.fontSize)) throw new RangeError('Choose a valid text size.');
 
   const fontSize = Math.min(160, Math.max(8, Math.round(options.fontSize)));

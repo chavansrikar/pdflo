@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Alert, Checkbox } from '@/components/ui';
 import { SimplePdfTool } from './SimplePdfTool';
-import { pdfToXlsx } from '@/lib/convert/pdf-to-xlsx';
+import { pdfToXlsxDetailed } from '@/lib/convert/pdf-to-xlsx';
 import { bytesToBlob } from '@/lib/pdf/download';
 import { formatBytes, safeBaseName } from '@/lib/format';
 
@@ -16,15 +16,18 @@ export function PdfToExcelTool() {
   return (
     <SimplePdfTool
       tool="pdf-to-excel"
-      runLabel="Create spreadsheet"
+      batch
+      runLabel="Create spreadsheets"
       runNote="Columns are inferred from text spacing. Keep the PDF for the original layout."
       action={async (file) => {
-        const bytes = await pdfToXlsx(file, { oneSheetPerPage, splitColumns: true });
+        const { bytes, warnings } = await pdfToXlsxDetailed(file, { oneSheetPerPage, splitColumns: true });
         return {
           name: `${safeBaseName(file.name)}.xlsx`,
           blob: bytesToBlob(bytes, XLSX_MIME),
           meta: `${file.pages} ${file.pages === 1 ? 'page' : 'pages'} · ${formatBytes(bytes.byteLength)}`,
-          note: 'Table structure is inferred from text spacing. Complex tables, merged cells, and scanned pages may not align.',
+          note:
+            'Table structure is inferred from text spacing. Complex tables, merged cells, and scanned pages may not align.' +
+            (warnings.length ? ` Note: ${warnings.join(' ')}` : ''),
         };
       }}
     >
