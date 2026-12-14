@@ -1363,6 +1363,39 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Make PDF Searchable', note: 'OCR the straightened copy for selectable text.', href: '/tools/make-pdf-searchable' },
     ],
   },
+  'split-by-text': {
+    advanced: [
+      { title: 'Pick distinctive page-top text', body: 'Headings repeat verbatim on every part start. Short common words match too often — include the chapter heading exactly as printed.' },
+      { title: 'Exact line vs anywhere', body: 'Exact-line mode requires the marker to be a whole line by itself. Anywhere mode matches inside sentences — useful for stamps like “PAID” anywhere on an invoice page.' },
+      { title: 'Part 1 keeps the front matter', body: 'By default pages before the first match stay together as part 1. Start-at-first-match drops them when you only want the matched sections.' },
+    ],
+    alternatives: [
+      { name: 'Split PDF', note: 'Manual page ranges when text search is not needed.', href: '/tools/split-pdf' },
+      { name: 'Split by Bookmarks', note: 'Use the document outline instead of text when bookmarks exist.', href: '/tools/split-by-bookmarks' },
+    ],
+  },
+  'verify-signatures': {
+    advanced: [
+      { title: 'Structure, not trust', body: 'This inspector never validates cryptography. A listed signature with a signer name is whatever the file producer wrote — verify trust in Acrobat or DSS for legal reliance.' },
+      { title: 'Partial coverage is common', body: 'Incrementally updated or multiply-signed files legitimately leave bytes outside the signed ranges. Whole-file coverage is the strongest simple signal.' },
+      { title: 'Unsigned fields are placeholders', body: 'An empty signature field means someone prepared the file for signing. Nothing has been signed in it yet.' },
+    ],
+    alternatives: [
+      { name: 'Protect PDF', note: 'Password-encrypt a file after checking its signatures.', href: '/tools/protect-pdf' },
+      { name: 'Sign PDF', note: 'Add a visible signature image (not a digital signature).', href: '/tools/sign-pdf' },
+    ],
+  },
+  'pdf-to-svg': {
+    advanced: [
+      { title: 'Raster inside SVG', body: 'Pages are PNGs embedded in SVG wrappers. Files open anywhere SVG works, but text is not selectable and shapes are not vectors.' },
+      { title: 'Pick DPI for the destination', body: '150 DPI suits screens; 300 DPI suits print but makes much larger SVGs since the PNG is embedded whole.' },
+      { title: 'Want real text?', body: 'Use PDF to HTML for positioned selectable text, or PDF to JPG for plain pictures without the SVG wrapper.' },
+    ],
+    alternatives: [
+      { name: 'PDF to JPG', note: 'Page pictures without the SVG wrapper.', href: '/tools/pdf-to-jpg' },
+      { name: 'Extract Images', note: 'Pull the embedded images instead of rendering pages.', href: '/tools/extract-images-from-pdf' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

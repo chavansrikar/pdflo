@@ -94,6 +94,9 @@ const toolSlugs = [
   'pdf-to-epub',
   'resize-image',
   'deskew-pdf',
+  'split-by-text',
+  'verify-signatures',
+  'pdf-to-svg',
 ];
 
 /**

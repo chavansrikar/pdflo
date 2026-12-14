@@ -243,14 +243,14 @@ export async function runToolCase(page: Page, toolCase: ToolCase) {
 
   const panel = page.locator('[data-result-panel]');
   await expect(panel).toBeVisible({ timeout: 90_000 });
-  await expect(panel.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(panel.locator('h1, h2').first()).toBeVisible();
 
   // The result panel has its own explicit download action; a programmatic
   // <a download> click emits a Playwright "download" event, not a navigation.
   // Match the primary label exactly: multi-file result cards also have small
   // "Download <filename>" icons that appear first on mobile.
   const downloadButton = panel
-    .getByRole('button', { name: /^(Download result|Download anyway|Download all as ZIP)$/ })
+    .getByRole('button', { name: /^(Download result|Download anyway|Download all as ZIP|Download JSON report)$/ })
     .first();
   await expect(downloadButton).toBeVisible();
   const downloadPromise = page.waitForEvent('download', { timeout: 90_000 });

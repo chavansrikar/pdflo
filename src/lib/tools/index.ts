@@ -66,6 +66,9 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'pdf-to-epub',
   'resize-image',
   'deskew-pdf',
+  'split-by-text',
+  'verify-signatures',
+  'pdf-to-svg',
 ]);
 
 /**
@@ -124,6 +127,9 @@ export const TOOL_ALIASES: Record<string, string> = {
   'pdf-to-epub': 'PDF e-book for readers',
   'resize-image': 'Change image dimensions',
   'deskew-pdf': 'Straighten a crooked scan',
+  'split-by-text': 'Split at headings in the text',
+  'verify-signatures': 'Check digital signatures',
+  'pdf-to-svg': 'PDF pages as SVG images',
 };
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(

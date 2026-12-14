@@ -86,6 +86,9 @@ const SUCCESS_TITLES: Record<string, string> = {
   'pdf-to-html': 'HTML file ready!',
   'pdf-to-epub': 'E-book ready!',
   'resize-image': 'Image resized!',
+  'split-by-text': 'Split by text!',
+  'verify-signatures': 'Signatures inspected!',
+  'pdf-to-svg': 'SVGs are ready!',
 };
 
 // Thumbnails start a pdf.js document each. Keep a cap for bulk results, while

@@ -93,7 +93,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through PDFNest.',
       },
     ],
-    related: ['merge-pdf', 'extract-pdf-pages', 'organize-pdf', 'split-by-bookmarks'],
+    related: ['merge-pdf', 'extract-pdf-pages', 'organize-pdf', 'split-by-bookmarks', 'split-by-text'],
   },
 
   {
@@ -570,5 +570,30 @@ export const ORGANIZE_TOOLS = [
       { q: 'Does splitting reduce quality, and is anything uploaded?', a: 'No to both. Pages are copied, not re-rendered, and everything runs in your browser tab.' },
     ],
     related: ['split-pdf', 'extract-pdf-pages', 'organize-pdf'],
+  },
+  {
+    slug: 'split-by-text',
+    amount: 0,
+    name: 'Split PDF by Text',
+    h1: 'Split a PDF by text on the page',
+    metaTitle: 'Split PDF by Text Online — Free & Private',
+    metaDescription: 'Split a PDF before each page containing text you choose, without uploading it. PDFNest finds matching pages in your browser and zips each part. Free and private.',
+    blurb: 'Cut a PDF into parts at every page that contains a heading or phrase you pick.',
+    intro: 'Drop in a searchable PDF and type the text a new part should start with. PDFNest scans the text layer locally and starts a new PDF before each matching page — pages before the first match stay together as part 1 unless you choose otherwise.',
+    category: 'organize',
+    icon: 'split',
+    keywords: ['split pdf by text', 'split pdf by content', 'split pdf at headings', 'split by text without upload'],
+    steps: [
+      { title: 'Add a searchable PDF', body: 'Drop in a PDF with a text layer. Scanned pages without text cannot be searched, so make those searchable first.' },
+      { title: 'Type the marker text', body: 'Enter a heading or phrase. Each page containing it starts a new part — match anywhere on the page, or a whole exact line, with optional case-sensitive matching.' },
+      { title: 'Download the ZIP', body: 'All parts arrive in one ZIP named name-part-1.pdf, name-part-2.pdf, … The original file is never modified.' },
+    ],
+    faqs: [
+      { q: 'What text should I search for?', a: 'Any heading or phrase at the top of each section you want to separate, such as “Chapter 1”. Use Exact line when that text sits on a line by itself.' },
+      { q: 'What happens to pages before the first match?', a: 'By default they stay together as part 1. Tick “Start the first part at the first match” to leave them out instead.' },
+      { q: 'Why does my scanned PDF find nothing?', a: 'Scans are pictures with no text layer to search. Run Make PDF Searchable (OCR) first, then split the searchable copy.' },
+      { q: 'Is anything uploaded?', a: 'No. Text search and splitting run in your browser tab.' },
+    ],
+    related: ['split-pdf', 'split-by-bookmarks', 'extract-pdf-pages'],
   },
 ] as const satisfies readonly Tool[];

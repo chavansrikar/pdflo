@@ -533,6 +533,27 @@ export const CASES: ToolCase[] = [
     run: /^Resize image/,
     ext: ['.png', '.jpg', '.jpeg', '.webp'],
   },
+  {
+    slug: 'split-by-text',
+    inputs: [{ files: [pdf()] }],
+    run: /^Split into|^Split by text/,
+    ext: ['.zip'],
+    prepare: async (page) => {
+      await page.getByLabel(/Start a new part before pages containing/).fill('page 3 of 3');
+    },
+  },
+  {
+    slug: 'verify-signatures',
+    inputs: [{ files: [pdf()] }],
+    run: /^Inspect signatures/,
+    ext: ['.json'],
+  },
+  {
+    slug: 'pdf-to-svg',
+    inputs: [{ files: [pdf()] }],
+    run: /^Convert to SVG/,
+    ext: ['.zip'],
+  },
 ];
 
 /** The matrix must cover the catalogue exactly: no gaps, no stale entries. */

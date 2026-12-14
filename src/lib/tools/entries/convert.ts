@@ -93,7 +93,7 @@ export const CONVERT_TOOLS = [
         a: 'It depends on your device memory. A few dozen pages at 300 DPI usually works on a modern laptop. If a large export fails, try a lower DPI or split the PDF into smaller parts.',
       },
     ],
-    related: ['jpg-to-pdf', 'split-pdf', 'compress-pdf'],
+    related: ['jpg-to-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-svg'],
   },
 
   {
@@ -581,7 +581,7 @@ export const CONVERT_TOOLS = [
       },
       {
         q: 'Will the CSS look the same?',
-        a: 'Basic typography, spacing, lists, tables, and colours are supported. Complex layouts, flexbox, grid, web fonts, and animations are simplified.',
+        a: 'Only a small CSS subset is honoured: text colour (#hex or basic named colours), bold/italic, left/centre/right alignment, and font size from inline styles or single-class rules. Complex layouts, flexbox, grid, web fonts, animations, and other selectors or colour formats are simplified or ignored.',
       },
       {
         q: 'Are remote images included?',
@@ -1160,5 +1160,29 @@ export const CONVERT_TOOLS = [
       { q: 'Are my images uploaded?', a: 'No. Decoding and resizing happen on a canvas in this tab; nothing leaves your device.' },
     ],
     related: ['jpg-to-png', 'compress-pdf', 'jpg-to-pdf'],
+  },
+  {
+    slug: 'pdf-to-svg',
+    amount: 0,
+    name: 'PDF to SVG',
+    h1: 'Convert PDF pages to SVG',
+    metaTitle: 'PDF to SVG Converter — Free Online, No Upload',
+    metaDescription: 'Convert PDF pages to SVG files in your browser. Each page is embedded as a PNG image inside the SVG — not editable vector text. One page downloads as .svg, more as a ZIP. No upload.',
+    blurb: 'Wrap each PDF page in an SVG file — as an embedded picture, not editable vector text.',
+    intro: 'PDFNest renders each page locally and embeds it as a PNG inside a page-sized SVG with a white background. It looks like the PDF page, but the text is pixels, not vectors — for editable text use PDF to HTML.',
+    category: 'convert',
+    icon: 'pdf-to-images',
+    keywords: ['pdf to svg', 'convert pdf to svg', 'pdf to svg without upload', 'private pdf to svg converter'],
+    steps: [
+      { title: 'Load the PDF', body: 'Drop in one PDF (up to 300 pages). Pages render in your browser tab; nothing is uploaded.' },
+      { title: 'Choose the resolution', body: '150 DPI is the everyday default. 300 DPI stays sharper zoomed or printed, but the embedded PNG — and therefore the SVG — is larger.' },
+      { title: 'Download the SVG or ZIP', body: 'A one-page PDF downloads as a single .svg. Multi-page PDFs come as a ZIP of SVGs, each also listed individually.' },
+    ],
+    faqs: [
+      { q: 'Is the SVG text editable vector text?', a: 'No. Each page is embedded as a PNG image inside the SVG, so text cannot be selected, searched, or edited. For selectable text use PDF to HTML; for a plain picture use PDF to JPG.' },
+      { q: 'Will the SVG stay sharp at any size?', a: 'Only as sharp as the PNG embedded in it. Choose 300 DPI for large or print use; higher DPI means a larger file.' },
+      { q: 'Are my files uploaded?', a: 'No. Rendering and SVG building run locally in your browser.' },
+    ],
+    related: ['pdf-to-jpg', 'extract-images-from-pdf', 'pdf-to-html'],
   },
 ] as const satisfies readonly Tool[];

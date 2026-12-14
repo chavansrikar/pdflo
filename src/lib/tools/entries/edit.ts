@@ -284,7 +284,7 @@ export const EDIT_TOOLS = [
         a: 'Yes. Choose “Every page”. Most people use the last page or a specific signature line; placement controls let you get close without a visual drag editor.',
       },
     ],
-    related: ['add-header-footer-to-pdf', 'watermark-pdf', 'add-page-numbers-to-pdf'],
+    related: ['add-header-footer-to-pdf', 'watermark-pdf', 'add-page-numbers-to-pdf', 'verify-signatures'],
   },
 
   {
