@@ -6,7 +6,7 @@ const MAX_MARKDOWN_BYTES = 2 * 1024 * 1024;
 /**
  * Converts Markdown to PDF through marked and the shared HTML layout engine.
  * GFM tables, lists, quotes, and code blocks are supported; raw HTML is laid
- * out with the same simplified engine and scripts/styles are ignored.
+ * out with the same simplified engine and scripts are ignored; a bounded subset of styles is honoured.
  */
 export async function markdownToPdf(markdown: string): Promise<Uint8Array> {
   if (typeof markdown !== 'string' || !markdown.trim()) {

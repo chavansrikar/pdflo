@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Combine, Plus } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
-import { Alert, Card } from '@/components/ui';
+import { Alert, Card, Checkbox } from '@/components/ui';
 import { FileCard, FileCardGrid } from '@/components/tools/PdfFileCard';
 import { PdfEditor, type PdfEditorTab } from '@/components/tools/PdfEditor';
 import { ResultPanel } from '@/components/tools/ResultPanel';
@@ -20,6 +20,7 @@ export function MergeTool() {
   const { busy, error, result, run, reset } = useTaskRunner('merge');
   const [editing, setEditing] = useState<{ item: PdfItem; tab: PdfEditorTab } | null>(null);
   const [dragged, setDragged] = useState<number | null>(null);
+  const [bookmarksFromFilenames, setBookmarksFromFilenames] = useState(false);
 
   const totalPages = multi.items.reduce((sum, item) => sum + item.pages, 0);
   const totalSize = multi.items.reduce((sum, item) => sum + item.size, 0);
@@ -54,7 +55,9 @@ export function MergeTool() {
   async function merge() {
     multi.setFileError(null);
     await run('merge', async () => {
-      const bytes = await mergePdfs(multi.items.map(({ name, data }) => ({ name, data })));
+      const bytes = await mergePdfs(multi.items.map(({ name, data }) => ({ name, data })), {
+        bookmarksFromFilenames,
+      });
       return {
         name: datedName('merged', 'pdf'),
         blob: bytesToBlob(bytes),
@@ -141,6 +144,14 @@ export function MergeTool() {
               disabled={busy || multi.loadingFile}
             />
           ) : null}
+
+          <Checkbox
+            label="Add bookmarks from file names"
+            description="Creates a bookmark outline in the merged PDF — one entry per file, titled by its file name and pointing at its first page."
+            checked={bookmarksFromFilenames}
+            onChange={(event) => setBookmarksFromFilenames(event.target.checked)}
+            disabled={busy}
+          />
         </div>
       )}
 

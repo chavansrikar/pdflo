@@ -15,18 +15,23 @@ test.describe('deployment smoke (local server or E2E_BASE_URL)', () => {
     expect(response.status()).toBe(200);
     const xml = await response.text();
     const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
-    // Derive expectations from TOOLS: one sitemap URL per tool plus the
-    // static routes, so this stays correct as the catalogue grows.
-    const toolUrls = locations.filter((loc) => loc.includes('/tools/'));
-    const staticUrls = locations.filter((loc) => !loc.includes('/tools/'));
-    expect(toolUrls).toHaveLength(TOOLS.length);
-    expect(locations.length).toBeGreaterThanOrEqual(TOOLS.length + staticUrls.length);
-    expect(locations.length).toBe(toolUrls.length + staticUrls.length);
+    // Derive the expected count instead of hard-coding it: the 6 static
+    // routes in src/app/sitemap.ts, one URL per catalogue tool, plus the 5
+    // compress-to-size landing pages. Stays correct as the catalogue grows.
+    const staticRouteCount = 6;
+    const landingSlugs = ['100kb', '200kb', '500kb', '1mb', '2mb'];
+    expect(locations.length).toBe(staticRouteCount + TOOLS.length + landingSlugs.length);
     expect(new Set(locations).size).toBe(locations.length);
     for (const tool of TOOLS) {
       expect(
         locations.some((location) => location.endsWith(`/tools/${tool.slug}`)),
         `missing ${tool.slug} in sitemap`,
+      ).toBe(true);
+    }
+    for (const size of landingSlugs) {
+      expect(
+        locations.some((location) => location.endsWith(`/compress-pdf-to-${size}`)),
+        `missing compress-pdf-to-${size} in sitemap`,
       ).toBe(true);
     }
   });

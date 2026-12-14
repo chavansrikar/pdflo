@@ -1,13 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card } from '@/components/ui';
+import { Alert, Badge, Button, Card, type BadgeTone } from '@/components/ui';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
 import { formatBytes } from '@/lib/format';
-import { getPdfInfo, pdfInfoToJson, type PdfInfo } from '@/lib/pdf/info';
+import { getPdfInfo, pdfInfoToJson, type PdfInfo, type PdfInfoCheckStatus } from '@/lib/pdf/info';
 import { downloadBytes } from '@/lib/pdf/download';
+
+const CHECK_BADGES: Record<PdfInfoCheckStatus, { tone: BadgeTone; text: string }> = {
+  pass: { tone: 'mint', text: 'Pass' },
+  warn: { tone: 'amber', text: 'Warn' },
+  fail: { tone: 'rose', text: 'Fail' },
+  unknown: { tone: 'neutral', text: 'Unknown' },
+};
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -114,7 +121,32 @@ export function PdfInfoTool() {
                   fonts and attachments cannot be listed until it is unlocked.
                 </Alert>
               )}
-              <dl className="divide-y divide-line rounded-xl border border-line px-4">
+              {info.checks?.length ? (
+                <section aria-label="Document checks" className="mt-4">
+                  <h2 className="text-base font-semibold tracking-tight text-ink">Document checks</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    Exploratory local checks — a guide, not a PDF/A or PDF/UA validation. Text and image
+                    findings are content-stream proxies (see each detail).
+                  </p>
+                  <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
+                    {info.checks.map((check) => {
+                      const badge = CHECK_BADGES[check.status] ?? CHECK_BADGES.unknown;
+                      return (
+                        <li key={check.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-ink">{check.label}</p>
+                            <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{check.detail}</p>
+                          </div>
+                          <Badge tone={badge.tone} className="mt-0.5 shrink-0">
+                            {badge.text}
+                          </Badge>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
+              <dl className="mt-4 divide-y divide-line rounded-xl border border-line px-4">
                 <Row label="File" value={`${info.fileName} · ${formatBytes(info.fileSize)}`} />
                 <Row label="PDF version" value={info.pdfVersion} />
                 <Row label="Pages" value={String(info.pageCount)} />

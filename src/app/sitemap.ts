@@ -23,5 +23,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: popular.has(tool.slug) ? 0.95 : 0.8,
   }));
 
-  return [...staticRoutes, ...toolRoutes];
+  // Programmatic compress-to-size landing pages (src/app/compress-pdf-to-*).
+  // Keep in sync with PRESETS in src/app/compress-pdf-to-[size]/landing.tsx.
+  const landingRoutes: MetadataRoute.Sitemap = ['100kb', '200kb', '500kb', '1mb', '2mb'].map(
+    (size) => ({
+      url: `${site.url}/compress-pdf-to-${size}`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }),
+  );
+
+  return [...staticRoutes, ...toolRoutes, ...landingRoutes];
 }

@@ -5,7 +5,11 @@ import { Field, Input, RadioPill, SegmentedControl, Select } from '@/components/
 import { SimpleFileTool } from './SimpleFileTool';
 import { formatBytes } from '@/lib/format';
 import { convertedName, type ImageFormat } from '@/lib/image/convert';
-import { resizeImageBlob, type ResizeMode } from '@/lib/image/resize';
+import {
+  resizeImageBlob,
+  resizeImageToTargetBytes,
+  type ResizeMode,
+} from '@/lib/image/resize';
 import type { FileItem } from '@/hooks/use-file-item';
 
 const ACCEPT =
@@ -40,6 +44,13 @@ const MODE_HINT: Record<ResizeMode, string> = {
   percent: 'Scale the whole image. 50 gives half size; over 100 enlarges.',
 };
 
+/** UI mode: the pixel modes from `ResizeMode`, plus the exact-file-size mode. */
+type UiMode = ResizeMode | 'target';
+
+const KB = 1024;
+const MIN_TARGET_KB = 10;
+const MAX_TARGET_KB = 10000;
+
 /** Sensible default output: keep the source format when it is one we save. */
 function suggestedFormat(file: File): ImageFormat {
   const type = (file.type ?? '').toLowerCase();
@@ -51,19 +62,28 @@ function suggestedFormat(file: File): ImageFormat {
 }
 
 export function ResizeImageTool() {
-  const [mode, setMode] = useState<ResizeMode>('longest');
+  const [mode, setMode] = useState<UiMode>('longest');
   const [valueText, setValueText] = useState('1600');
+  const [targetKbText, setTargetKbText] = useState('500');
   const [formatChoice, setFormatChoice] = useState<ImageFormat | null>(null);
 
   const value = Number(valueText);
   const valueValid = Number.isFinite(value) && value > 0;
+  const targetKb = Number(targetKbText);
+  const targetBytes = Math.round(targetKb * KB);
+  const targetKbValid =
+    Number.isFinite(targetKb) && targetKb >= MIN_TARGET_KB && targetKb <= MAX_TARGET_KB;
+  const inputValid = mode === 'target' ? targetKbValid : valueValid;
 
   function resolveFormat(item: FileItem): ImageFormat {
     return formatChoice ?? suggestedFormat(item.file);
   }
 
-  function chooseMode(next: ResizeMode) {
+  function chooseMode(next: UiMode) {
     setMode(next);
+    // The exact-size mode has its own KB field, so switching to or from it
+    // leaves the pixel/percent value untouched.
+    if (next === 'target') return;
     // Keep the number in a sane range for the new unit without erasing a
     // value the user just typed for a pixel mode.
     if (next === 'percent' && value > 100) setValueText('50');
@@ -79,10 +99,35 @@ export function ResizeImageTool() {
       dropHint="JPG, PNG, WebP, AVIF, GIF, BMP, or SVG — HEIC where your browser can decode it. One image at a time."
       runLabel="Resize image"
       runNote="The aspect ratio is kept. Resizing runs locally in your browser; nothing is uploaded."
-      disabled={!valueValid}
+      disabled={!inputValid}
       onReset={() => setFormatChoice(null)}
-      action={async (item) => {
+      action={async (item, progress) => {
         const format = resolveFormat(item);
+        if (mode === 'target') {
+          // Original pixel dimensions: JPG/WebP then only step quality down,
+          // while PNG (lossless) steps the dimensions down instead.
+          const outcome = await resizeImageToTargetBytes(
+            item.file,
+            { mode: 'percent', value: 100 },
+            format,
+            targetBytes,
+            (info) => progress(info.iteration, info.maxIterations),
+          );
+          const where =
+            format === 'png'
+              ? `at ${Math.round(outcome.qualityOrScale * 100)}% of the original dimensions`
+              : `at ${Math.round(outcome.qualityOrScale * 100)}% quality`;
+          return {
+            name: convertedName(item.name, format),
+            blob: outcome.blob,
+            meta: `${FORMAT_LABEL[format]} · ${formatBytes(outcome.blob.size)} · target ${formatBytes(targetBytes)} · ${
+              outcome.targetMet ? 'target met' : 'not met — smallest possible'
+            }`,
+            note: outcome.targetMet
+              ? `Sized locally in your browser to fit ${formatBytes(targetBytes)}, ${where}.${format === 'jpg' ? ' JPG has no transparency, so transparent areas were filled white.' : ''}`
+              : `This is the smallest possible result ${where} — it is still larger than the ${formatBytes(targetBytes)} target. Sized locally in your browser.${format === 'jpg' ? ' JPG has no transparency, so transparent areas were filled white.' : ''}`,
+          };
+        }
         const blob = await resizeImageBlob(item.file, { mode, value }, format);
         return {
           name: convertedName(item.name, format),
@@ -110,27 +155,52 @@ export function ResizeImageTool() {
                   {MODE_LABEL[option]}
                 </RadioPill>
               ))}
+              <RadioPill
+                name="resize-image-mode"
+                value="target"
+                checked={mode === 'target'}
+                onChange={() => chooseMode('target')}
+              >
+                Exact size (KB)
+              </RadioPill>
             </SegmentedControl>
           </Field>
 
           <Field
-            label={mode === 'percent' ? 'Scale (%)' : 'Size (px)'}
+            label={
+              mode === 'target'
+                ? 'Target size (KB)'
+                : mode === 'percent'
+                  ? 'Scale (%)'
+                  : 'Size (px)'
+            }
             htmlFor="resize-image-value"
             hint={
-              valueValid
-                ? MODE_HINT[mode]
-                : 'Enter a number larger than 0.'
+              mode === 'target'
+                ? targetKbValid
+                  ? resolveFormat(item) === 'png'
+                    ? 'PNG is lossless, so the dimensions shrink (to at most 20% of the original) until the file fits — or the smallest possible result is returned.'
+                    : 'The original dimensions are kept; quality steps down until the file fits — or the smallest possible result is returned.'
+                  : `Enter a target between ${MIN_TARGET_KB} KB and ${MAX_TARGET_KB.toLocaleString()} KB.`
+                : valueValid
+                  ? MODE_HINT[mode]
+                  : 'Enter a number larger than 0.'
             }
           >
             <Input
               id="resize-image-value"
               type="number"
               inputMode="numeric"
-              min={1}
+              min={mode === 'target' ? MIN_TARGET_KB : 1}
+              max={mode === 'target' ? MAX_TARGET_KB : undefined}
               step={1}
-              value={valueText}
-              onChange={(event) => setValueText(event.target.value)}
-              aria-invalid={!valueValid}
+              value={mode === 'target' ? targetKbText : valueText}
+              onChange={(event) =>
+                mode === 'target'
+                  ? setTargetKbText(event.target.value)
+                  : setValueText(event.target.value)
+              }
+              aria-invalid={!inputValid}
             />
           </Field>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { convertedName, isSupportedImage } from '@/lib/image/convert';
-import { resizeDimensions } from '@/lib/image/resize';
+import { resizeDimensions, searchQuality } from '@/lib/image/resize';
 import { decodeImageFile } from '@/lib/pdf/image-client';
 import { PdfError } from '@/lib/pdf/errors';
 
@@ -140,6 +140,83 @@ describe('resizeDimensions', () => {
     expect(() =>
       resizeDimensions(100, 100, { mode: 'bogus' as never, value: 50 }),
     ).toThrow(RangeError);
+  });
+});
+
+describe('searchQuality', () => {
+  it('finds the highest fitting quality for a monotonic measure', async () => {
+    // 500 bytes at quality 0.3 up to 1150 bytes at 0.95.
+    const measure = async (q: number) => Math.round(200 + q * 1000);
+    const result = await searchQuality(measure, 700);
+
+    expect(result.targetMet).toBe(true);
+    expect(result.bytes).toBeLessThanOrEqual(700);
+    // Near the optimum (quality ~0.5), not just the minimum.
+    expect(result.bytes).toBeGreaterThan(600);
+    expect(result.qualityOrScale).toBeGreaterThanOrEqual(0.3);
+    expect(result.qualityOrScale).toBeLessThanOrEqual(0.95);
+    expect(result.value).toBe(result.qualityOrScale);
+    expect(result.iterations).toBeLessThanOrEqual(8);
+  });
+
+  it('reports targetMet false at the minimum when even that exceeds the target', async () => {
+    // 1300 bytes at quality 0.3 up to 1950 bytes at 0.95: nothing fits 500.
+    const measure = async (q: number) => Math.round(1000 + q * 1000);
+    const result = await searchQuality(measure, 500);
+
+    expect(result.targetMet).toBe(false);
+    expect(result.qualityOrScale).toBe(0.3);
+    expect(result.bytes).toBe(1300);
+    expect(result.iterations).toBeLessThanOrEqual(8);
+  });
+
+  it('returns the maximum quality immediately when it already fits', async () => {
+    const result = await searchQuality(async (q) => Math.round(q * 100), 1000);
+
+    expect(result.qualityOrScale).toBe(0.95);
+    expect(result.bytes).toBe(95);
+    expect(result.targetMet).toBe(true);
+    expect(result.iterations).toBe(1);
+  });
+
+  it('searches a scale range for the PNG path', async () => {
+    // 400 bytes at scale 0.2 up to 10000 bytes at scale 1.
+    const measure = async (s: number) => Math.round(s * s * 10000);
+    const result = await searchQuality(measure, 2500, { min: 0.2, max: 1 });
+
+    expect(result.targetMet).toBe(true);
+    expect(result.bytes).toBeLessThanOrEqual(2500);
+    expect(result.qualityOrScale).toBeGreaterThanOrEqual(0.2);
+    expect(result.qualityOrScale).toBeLessThanOrEqual(1);
+    expect(result.iterations).toBeLessThanOrEqual(8);
+  });
+
+  it('calls measure at most 8 times and reports each probe', async () => {
+    let calls = 0;
+    const progress: number[] = [];
+    const result = await searchQuality(
+      async (q) => {
+        calls += 1;
+        return Math.round(200 + q * 1000);
+      },
+      700,
+      {
+        onProgress: (info) => {
+          progress.push(info.iteration);
+          expect(info.maxIterations).toBe(8);
+          expect(info.targetBytes).toBe(700);
+        },
+      },
+    );
+
+    expect(calls).toBeLessThanOrEqual(8);
+    expect(result.iterations).toBe(calls);
+    expect(progress).toEqual(Array.from({ length: calls }, (_, i) => i + 1));
+  });
+
+  it('rejects a non-positive target', async () => {
+    await expect(searchQuality(async () => 100, 0)).rejects.toThrow(RangeError);
+    await expect(searchQuality(async () => 100, Number.NaN)).rejects.toThrow(RangeError);
   });
 });
 

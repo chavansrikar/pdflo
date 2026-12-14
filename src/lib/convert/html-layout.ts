@@ -25,6 +25,8 @@ const MAX_NODES = 60_000;
 const MAX_PAGES = 2_000;
 const MAX_DEPTH = 80;
 const BODY_SIZE = 11;
+const MIN_FONT_SIZE = 6;
+const MAX_FONT_SIZE = 72;
 const TABLE_SIZE = 9.5;
 const TABLE_LINE_HEIGHT = 1.4;
 const CELL_PADDING = 5;
@@ -134,11 +136,270 @@ async function embedFonts(document: PDFDocument, bytes: Record<FontName, Uint8Ar
 /* Inline model                                                               */
 /* -------------------------------------------------------------------------- */
 
-type RunStyle = { bold?: boolean; italic?: boolean; underline?: boolean; link?: boolean };
+type RunStyle = {
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  link?: boolean;
+  color?: PdfColor;
+  size?: number;
+};
 type Run = { text: string; style: RunStyle; hardBreak?: boolean };
-type LinePart = { text: string; font: PDFFont; width: number; underline?: boolean; link?: boolean };
+type LinePart = {
+  text: string;
+  font: PDFFont;
+  width: number;
+  size: number;
+  color?: PdfColor;
+  underline?: boolean;
+  link?: boolean;
+};
 type Line = { parts: LinePart[]; width: number; size: number; height: number };
 type PdfColor = ReturnType<typeof rgb>;
+
+/* -------------------------------------------------------------------------- */
+/* Bounded CSS subset                                                          */
+/*                                                                            */
+/* Supported declarations (inline `style` and single-class rules from a      */
+/* `<style>` element): `color` (#rgb, #rrggbb, rgb(...), or a basic named     */
+/* colour), `font-weight`, `font-style`, `text-align`, and `font-size`        */
+/* (px/pt/em, clamped to 6..72pt). Everything else — combinators, pseudo-    */
+/* classes, element selectors, flex/grid, web fonts — is ignored.            */
+/* -------------------------------------------------------------------------- */
+
+type TextAlign = 'left' | 'center' | 'right';
+type CssFontSize = { value: number; unit: 'pt' | 'px' | 'em' };
+type DeclaredStyle = {
+  color?: PdfColor;
+  bold?: boolean;
+  italic?: boolean;
+  align?: TextAlign;
+  fontSize?: CssFontSize;
+};
+
+const NAMED_COLORS: Record<string, readonly [number, number, number]> = {
+  black: [0, 0, 0],
+  white: [255, 255, 255],
+  red: [255, 0, 0],
+  green: [0, 128, 0],
+  lime: [0, 255, 0],
+  blue: [0, 0, 255],
+  yellow: [255, 255, 0],
+  cyan: [0, 255, 255],
+  aqua: [0, 255, 255],
+  magenta: [255, 0, 255],
+  fuchsia: [255, 0, 255],
+  gray: [128, 128, 128],
+  grey: [128, 128, 128],
+  silver: [192, 192, 192],
+  maroon: [128, 0, 0],
+  olive: [128, 128, 0],
+  purple: [128, 0, 128],
+  teal: [0, 128, 128],
+  navy: [0, 0, 128],
+  orange: [255, 165, 0],
+  pink: [255, 192, 203],
+  brown: [165, 42, 42],
+};
+
+function clampFontSize(pt: number): number {
+  if (!Number.isFinite(pt)) return BODY_SIZE;
+  return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, pt));
+}
+
+function resolveFontSize(decl: CssFontSize, baseSize: number): number {
+  const pt =
+    decl.unit === 'px'
+      ? decl.value * 0.75
+      : decl.unit === 'em'
+        ? decl.value * baseSize
+        : decl.value;
+  return clampFontSize(pt);
+}
+
+function parseCssColor(raw: string): PdfColor | undefined {
+  const value = raw.trim().toLowerCase();
+  if (!value) return undefined;
+
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(value);
+  if (hex) {
+    const digits = hex[1]!;
+    if (digits.length === 3) {
+      return rgb(
+        Number.parseInt(digits[0]! + digits[0]!, 16) / 255,
+        Number.parseInt(digits[1]! + digits[1]!, 16) / 255,
+        Number.parseInt(digits[2]! + digits[2]!, 16) / 255,
+      );
+    }
+    return rgb(
+      Number.parseInt(digits.slice(0, 2), 16) / 255,
+      Number.parseInt(digits.slice(2, 4), 16) / 255,
+      Number.parseInt(digits.slice(4, 6), 16) / 255,
+    );
+  }
+
+  const fn = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(value);
+  if (fn) {
+    const channel = (text: string) => Math.min(255, Math.max(0, Number(text))) / 255;
+    return rgb(channel(fn[1]!), channel(fn[2]!), channel(fn[3]!));
+  }
+
+  const named = NAMED_COLORS[value];
+  if (named) return rgb(named[0] / 255, named[1] / 255, named[2] / 255);
+  return undefined;
+}
+
+function parseDeclarations(text: string): DeclaredStyle {
+  const out: DeclaredStyle = {};
+  for (const part of text.split(';')) {
+    const colon = part.indexOf(':');
+    if (colon < 0) continue;
+    const prop = part.slice(0, colon).trim().toLowerCase();
+    const value = part
+      .slice(colon + 1)
+      .trim()
+      .replace(/!important\s*$/i, '')
+      .trim();
+    if (!prop || !value) continue;
+
+    switch (prop) {
+      case 'color': {
+        const color = parseCssColor(value);
+        if (color) out.color = color;
+        break;
+      }
+      case 'font-weight': {
+        const weight = value.toLowerCase();
+        if (weight === 'bold' || weight === 'bolder') out.bold = true;
+        else if (weight === 'normal' || weight === 'lighter') out.bold = false;
+        else {
+          const numeric = Number.parseInt(weight, 10);
+          if (Number.isFinite(numeric)) out.bold = numeric >= 600;
+        }
+        break;
+      }
+      case 'font-style': {
+        const styleValue = value.toLowerCase();
+        if (styleValue === 'italic' || styleValue === 'oblique') out.italic = true;
+        else if (styleValue === 'normal') out.italic = false;
+        break;
+      }
+      case 'text-align': {
+        const align = value.toLowerCase();
+        if (align === 'left' || align === 'center' || align === 'right') out.align = align;
+        break;
+      }
+      case 'font-size': {
+        const match = /^(\d+(?:\.\d+)?|\.\d+)\s*(px|pt|em|rem)?$/i.exec(value);
+        if (match) {
+          const amount = Number(match[1]);
+          if (Number.isFinite(amount) && amount > 0) {
+            const unit = (match[2] ?? 'pt').toLowerCase() as 'pt' | 'px' | 'em' | 'rem';
+            out.fontSize = { value: amount, unit: unit === 'rem' ? 'em' : unit };
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+  return out;
+}
+
+function declaredStyleForElement(
+  element: Element,
+  classStyles?: Map<string, DeclaredStyle>,
+): DeclaredStyle {
+  let out: DeclaredStyle = {};
+  if (classStyles?.size) {
+    const classes = new Set(
+      (element.getAttribute('class') ?? '').split(/\s+/).filter(Boolean),
+    );
+    if (classes.size) {
+      // Stylesheet order: a later rule for a class that is present wins.
+      for (const [cls, decl] of classStyles) {
+        if (classes.has(cls)) out = { ...out, ...decl };
+      }
+    }
+  }
+  const inline = element.getAttribute('style');
+  if (inline) out = { ...out, ...parseDeclarations(inline) };
+  return out;
+}
+
+/**
+ * Applies a declared style on top of a base run style. `baseSize` is the
+ * size `em` values resolve against (the heading size inside a heading, the
+ * inherited size elsewhere). `size` is left untouched when `ignoreFontSize`
+ * is set (table cells keep their fixed size).
+ */
+function styleFromDeclared(
+  base: RunStyle,
+  declared: DeclaredStyle,
+  baseSize: number,
+  ignoreFontSize = false,
+): RunStyle {
+  return {
+    ...base,
+    bold: declared.bold ?? base.bold,
+    italic: declared.italic ?? base.italic,
+    color: declared.color ?? base.color,
+    size:
+      !ignoreFontSize && declared.fontSize
+        ? resolveFontSize(declared.fontSize, baseSize)
+        : base.size,
+  };
+}
+
+const MAX_CSS_RULES = 1000;
+const MAX_STYLE_ELEMENTS = 50;
+
+/** Minimal `<style>` parser: only exact single-class selectors (`.cls`). */
+function parseClassRules(cssText: string, into: Map<string, DeclaredStyle>): void {
+  const css = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+  let match: RegExpExecArray | null;
+  let rules = 0;
+  while ((match = ruleRe.exec(css)) !== null && rules < MAX_CSS_RULES) {
+    rules += 1;
+    const decl = parseDeclarations(match[2] ?? '');
+    if (!Object.keys(decl).length) continue;
+    for (const selector of (match[1] ?? '').split(',')) {
+      const cls = /^\.([A-Za-z_][\w-]*)$/.exec(selector.trim());
+      if (!cls) continue;
+      const name = cls[1]!;
+      into.set(name, { ...(into.get(name) ?? {}), ...decl });
+    }
+  }
+}
+
+function collectClassStyles(
+  parsed: Document,
+  root: Element,
+): Map<string, DeclaredStyle> {
+  const styles = new Map<string, DeclaredStyle>();
+  const seen = new Set<Element>();
+  const collect = (elements: Element[]) => {
+    for (const element of elements) {
+      if (seen.size >= MAX_STYLE_ELEMENTS) return;
+      if (seen.has(element)) continue;
+      seen.add(element);
+      parseClassRules(element.textContent ?? '', styles);
+    }
+  };
+  try {
+    collect(Array.from(parsed.querySelectorAll('style')));
+  } catch {
+    // A host without querySelectorAll still gets inline styles.
+  }
+  try {
+    collect(Array.from(root.querySelectorAll('style')));
+  } catch {
+    // As above.
+  }
+  return styles;
+}
 
 type ParagraphBlock = {
   kind: 'paragraph';
@@ -152,6 +413,7 @@ type ParagraphBlock = {
   code: boolean;
   marker?: string;
   color?: PdfColor;
+  align?: TextAlign;
 };
 
 type RuleBlock = { kind: 'rule' };
@@ -233,15 +495,16 @@ function buildLines(
 ): Line[] {
   const tokens = tokenize(runs);
   const lines: Line[] = [];
-  const height = size * lineHeightFactor;
   let parts: LinePart[] = [];
   let width = 0;
 
-  const pushPart = (text: string, style: RunStyle, partWidth: number) => {
+  const pushPart = (text: string, style: RunStyle, partWidth: number, partSize: number) => {
     parts.push({
       text,
       font: pickFont(style, fonts),
       width: partWidth,
+      size: partSize,
+      color: style.color,
       underline: style.underline,
       link: style.link,
     });
@@ -249,7 +512,8 @@ function buildLines(
   };
 
   const flush = () => {
-    lines.push({ parts, width, size, height });
+    const lineSize = parts.reduce((max, part) => Math.max(max, part.size), size);
+    lines.push({ parts, width, size: lineSize, height: lineSize * lineHeightFactor });
     parts = [];
     width = 0;
   };
@@ -261,20 +525,21 @@ function buildLines(
     }
 
     const font = pickFont(token.style, fonts);
-    const wordWidth = font.widthOfTextAtSize(token.text, size);
+    const tokenSize = clampFontSize(token.style.size ?? size);
+    const wordWidth = font.widthOfTextAtSize(token.text, tokenSize);
     const spaceWidth =
-      token.spaceBefore && parts.length ? font.widthOfTextAtSize(' ', size) : 0;
+      token.spaceBefore && parts.length ? font.widthOfTextAtSize(' ', tokenSize) : 0;
 
     if (width + spaceWidth + wordWidth <= maxWidth || (!parts.length && wordWidth <= maxWidth)) {
-      if (spaceWidth) pushPart(' ', token.style, spaceWidth);
-      pushPart(token.text, token.style, wordWidth);
+      if (spaceWidth) pushPart(' ', token.style, spaceWidth, tokenSize);
+      pushPart(token.text, token.style, wordWidth, tokenSize);
       continue;
     }
 
     if (parts.length) flush();
 
     if (wordWidth <= maxWidth) {
-      pushPart(token.text, token.style, wordWidth);
+      pushPart(token.text, token.style, wordWidth, tokenSize);
       continue;
     }
 
@@ -282,9 +547,9 @@ function buildLines(
     let chunk = '';
     let chunkWidth = 0;
     for (const character of token.text) {
-      const charWidth = font.widthOfTextAtSize(character, size);
+      const charWidth = font.widthOfTextAtSize(character, tokenSize);
       if (chunk && chunkWidth + charWidth > maxWidth) {
-        pushPart(chunk, token.style, chunkWidth);
+        pushPart(chunk, token.style, chunkWidth, tokenSize);
         flush();
         chunk = '';
         chunkWidth = 0;
@@ -292,11 +557,13 @@ function buildLines(
       chunk += character;
       chunkWidth += charWidth;
     }
-    if (chunk) pushPart(chunk, token.style, chunkWidth);
+    if (chunk) pushPart(chunk, token.style, chunkWidth, tokenSize);
   }
 
   if (parts.length) flush();
-  if (!lines.length) lines.push({ parts: [], width: 0, size, height });
+  if (!lines.length) {
+    lines.push({ parts: [], width: 0, size, height: size * lineHeightFactor });
+  }
   return lines;
 }
 
@@ -304,7 +571,15 @@ function buildLines(
 /* HTML walk                                                                  */
 /* -------------------------------------------------------------------------- */
 
-type WalkContext = { indent: number; quote: boolean; baseStyle: RunStyle };
+type WalkContext = {
+  indent: number;
+  quote: boolean;
+  baseStyle: RunStyle;
+  /** Effective font size inherited from the container (root: BODY_SIZE). */
+  size: number;
+  align?: TextAlign;
+  classStyles: Map<string, DeclaredStyle>;
+};
 type WalkState = { nodes: number };
 
 const HEADINGS: Record<string, { size: number; before: number; after: number }> = {
@@ -397,13 +672,27 @@ function isHidden(element: Element): boolean {
   return Boolean(style && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(style));
 }
 
-function collectChildren(element: Element, style: RunStyle, out: Run[], depth: number): void {
+function collectChildren(
+  element: Element,
+  style: RunStyle,
+  out: Run[],
+  depth: number,
+  classStyles?: Map<string, DeclaredStyle>,
+  ignoreFontSize = false,
+): void {
   for (const child of Array.from(element.childNodes)) {
-    collectInline(child, style, out, depth + 1);
+    collectInline(child, style, out, depth + 1, classStyles, ignoreFontSize);
   }
 }
 
-function collectInline(node: Node, style: RunStyle, out: Run[], depth = 0): void {
+function collectInline(
+  node: Node,
+  style: RunStyle,
+  out: Run[],
+  depth = 0,
+  classStyles?: Map<string, DeclaredStyle>,
+  ignoreFontSize = false,
+): void {
   if (depth > MAX_DEPTH) return;
   if (node.nodeType === 3) {
     const text = normalizeText(node.nodeValue);
@@ -417,43 +706,64 @@ function collectInline(node: Node, style: RunStyle, out: Run[], depth = 0): void
   const tag = tagName(element);
   if (IGNORED.has(tag)) return;
 
+  if (tag === 'br') {
+    out.push({ text: '', style, hardBreak: true });
+    return;
+  }
+  if (tag === 'table') return;
+
+  // Tag-derived style first (b/strong, i/em, link, ...), then the element's
+  // own class/inline declarations on top, so e.g. <b style="font-weight:normal">
+  // un-bolds and <span style="color:..."> recolours its subtree. `em` sizes
+  // resolve against the inherited run size (heading size inside a heading).
+  let tagStyle = style;
   switch (tag) {
-    case 'br':
-      out.push({ text: '', style, hardBreak: true });
-      return;
     case 'strong':
     case 'b':
-      collectChildren(element, { ...style, bold: true }, out, depth);
-      return;
+      tagStyle = { ...style, bold: true };
+      break;
     case 'em':
     case 'i':
     case 'cite':
     case 'dfn':
     case 'var':
-      collectChildren(element, { ...style, italic: true }, out, depth);
-      return;
+      tagStyle = { ...style, italic: true };
+      break;
     case 'u':
     case 'ins':
-      collectChildren(element, { ...style, underline: true }, out, depth);
-      return;
+      tagStyle = { ...style, underline: true };
+      break;
     case 'a':
-      collectChildren(element, { ...style, underline: true, link: true }, out, depth);
-      return;
-    case 'img': {
-      const alt = (element.getAttribute('alt') ?? '').trim();
-      out.push({ text: alt ? `[image: ${alt}]` : '[image]', style });
-      return;
-    }
-    case 'table':
-      return;
+      // Drop any inherited colour so the link colour applies unless the
+      // anchor declares its own (applied just below).
+      tagStyle = { ...style, underline: true, link: true, color: undefined };
+      break;
     default:
-      collectChildren(element, style, out, depth);
+      break;
   }
+  const effective = styleFromDeclared(
+    tagStyle,
+    declaredStyleForElement(element, classStyles),
+    tagStyle.size ?? BODY_SIZE,
+    ignoreFontSize,
+  );
+
+  if (tag === 'img') {
+    const alt = (element.getAttribute('alt') ?? '').trim();
+    out.push({ text: alt ? `[image: ${alt}]` : '[image]', style: effective });
+    return;
+  }
+  collectChildren(element, effective, out, depth, classStyles, ignoreFontSize);
 }
 
-function collectElementRuns(element: Element, style: RunStyle): Run[] {
+function collectElementRuns(
+  element: Element,
+  style: RunStyle,
+  classStyles?: Map<string, DeclaredStyle>,
+  ignoreFontSize = false,
+): Run[] {
   const runs: Run[] = [];
-  collectChildren(element, style, runs, 0);
+  collectChildren(element, style, runs, 0, classStyles, ignoreFontSize);
   return trimRuns(runs);
 }
 
@@ -461,7 +771,7 @@ function paragraph(runs: Run[], ctx: WalkContext, extra: Partial<ParagraphBlock>
   return {
     kind: 'paragraph',
     runs,
-    size: extra.size ?? BODY_SIZE,
+    size: extra.size ?? ctx.size,
     lineHeightFactor: extra.lineHeightFactor ?? 1.45,
     indent: extra.indent ?? ctx.indent,
     spaceBefore: extra.spaceBefore ?? 0,
@@ -470,6 +780,7 @@ function paragraph(runs: Run[], ctx: WalkContext, extra: Partial<ParagraphBlock>
     code: extra.code ?? false,
     marker: extra.marker,
     color: extra.color,
+    align: extra.align ?? ctx.align,
   };
 }
 
@@ -494,23 +805,27 @@ function imageBlock(element: Element): ImageBlock {
 function addPre(element: Element, ctx: WalkContext, out: Block[]): void {
   const text = (element.textContent ?? '').replace(/\r\n?/g, '\n');
   if (!text.trim()) return;
+  const declared = declaredStyleForElement(element, ctx.classStyles);
+  const preStyle = styleFromDeclared({}, declared, 9.5);
   const runs: Run[] = [];
   const sourceLines = text.split('\n');
   sourceLines.forEach((line, index) => {
-    if (index > 0) runs.push({ text: '', style: {}, hardBreak: true });
+    if (index > 0) runs.push({ text: '', style: preStyle, hardBreak: true });
     const expanded = line.replace(/\t/g, '    ');
-    if (expanded) runs.push({ text: expanded, style: {} });
+    if (expanded) runs.push({ text: expanded, style: preStyle });
   });
   const trimmed = trimRuns(runs);
   if (!hasText(trimmed)) return;
   out.push(
     paragraph(trimmed, ctx, {
-      size: 9.5,
+      size: preStyle.size ?? 9.5,
       lineHeightFactor: 1.4,
       indent: ctx.indent + 8,
       spaceBefore: 4,
       spaceAfter: 8,
       code: true,
+      color: declared.color,
+      align: declared.align ?? ctx.align,
     }),
   );
 }
@@ -526,7 +841,15 @@ function walkList(
   const ordered = tagName(element) === 'ol';
   const startValue = Number.parseInt(element.getAttribute('start') ?? '', 10);
   let itemNumber = Number.isFinite(startValue) ? startValue : 1;
-  const itemCtx: WalkContext = { ...ctx, indent: ctx.indent + 18 };
+  const listDeclared = declaredStyleForElement(element, ctx.classStyles);
+  const listStyle = styleFromDeclared(ctx.baseStyle, listDeclared, ctx.size);
+  const itemCtx: WalkContext = {
+    ...ctx,
+    indent: ctx.indent + 18,
+    baseStyle: listStyle,
+    size: listStyle.size ?? ctx.size,
+    align: listDeclared.align ?? ctx.align,
+  };
   const items = Array.from(element.children).filter((child) => tagName(child) === 'li');
 
   for (const item of items) {
@@ -535,13 +858,15 @@ function walkList(
       throw new PdfError('This HTML is too complex to convert. Try a simpler document.', 'too-large');
     }
 
+    const itemDeclared = declaredStyleForElement(item, ctx.classStyles);
+    const itemStyle = styleFromDeclared(itemCtx.baseStyle, itemDeclared, itemCtx.size);
     const runs: Run[] = [];
     const nestedLists: Element[] = [];
 
     for (const child of Array.from(item.childNodes)) {
       if (child.nodeType === 3) {
         const text = normalizeText(child.nodeValue);
-        if (text) runs.push({ text, style: itemCtx.baseStyle });
+        if (text) runs.push({ text, style: itemStyle });
         continue;
       }
       if (!isElement(child)) continue;
@@ -552,15 +877,17 @@ function walkList(
       }
       if (isHidden(child) || IGNORED.has(childTag)) continue;
       if (BLOCK_TAGS.has(childTag) && runs.length) {
-        runs.push({ text: '', style: itemCtx.baseStyle, hardBreak: true });
+        runs.push({ text: '', style: itemStyle, hardBreak: true });
       }
-      collectInline(child, itemCtx.baseStyle, runs, 0);
+      collectInline(child, itemStyle, runs, 0, ctx.classStyles);
     }
 
     const trimmed = trimRuns(runs);
     if (hasText(trimmed)) {
       out.push(
         paragraph(trimmed, itemCtx, {
+          size: itemStyle.size ?? itemCtx.size,
+          align: itemDeclared.align ?? itemCtx.align,
           spaceAfter: 3,
           marker: ordered ? `${itemNumber}.` : '\u2022',
         }),
@@ -576,11 +903,20 @@ function walkList(
 
 function walkTable(
   element: Element,
+  ctx: WalkContext,
   out: Block[],
   state: WalkState,
 ): void {
   const rows: TableRow[] = [];
   let header: TableRow | null = null;
+  // Colour/weight inherit from the table and cell; font-size is ignored in
+  // cells so the fixed table metrics stay valid.
+  const tableStyle = styleFromDeclared(
+    {},
+    declaredStyleForElement(element, ctx.classStyles),
+    TABLE_SIZE,
+    true,
+  );
   const rowElements = Array.from(element.querySelectorAll('tr'));
 
   for (const rowElement of rowElements) {
@@ -605,7 +941,13 @@ function walkTable(
     for (const cell of Array.from(rowElement.children)) {
       const cellTag = tagName(cell);
       if (cellTag !== 'td' && cellTag !== 'th') continue;
-      const runs = collectElementRuns(cell, { bold: cellTag === 'th' });
+      const cellStyle = styleFromDeclared(
+        { ...tableStyle, bold: cellTag === 'th', size: TABLE_SIZE },
+        declaredStyleForElement(cell, ctx.classStyles),
+        TABLE_SIZE,
+        true,
+      );
+      const runs = collectElementRuns(cell, cellStyle, ctx.classStyles, true);
       cells.push({ runs, header: cellTag === 'th' });
     }
     if (!cells.length) continue;
@@ -651,12 +993,21 @@ function walkBlock(
   }
 
   if (/^h[1-6]$/.test(tag)) {
-    const runs = collectElementRuns(element, { ...ctx.baseStyle, bold: true });
-    if (!hasText(runs)) return;
     const spec = HEADINGS[tag]!;
+    const declared = declaredStyleForElement(element, ctx.classStyles);
+    // `em` on a heading resolves against the heading's own size; inline
+    // descendants then resolve against the resulting heading style size.
+    const headingStyle = styleFromDeclared(
+      { ...ctx.baseStyle, bold: true, size: spec.size },
+      declared,
+      spec.size,
+    );
+    const runs = collectElementRuns(element, headingStyle, ctx.classStyles);
+    if (!hasText(runs)) return;
     out.push(
       paragraph(runs, ctx, {
-        size: spec.size,
+        size: headingStyle.size ?? spec.size,
+        align: declared.align ?? ctx.align,
         spaceBefore: spec.before,
         spaceAfter: spec.after,
       }),
@@ -672,8 +1023,17 @@ function walkBlock(
         for (const image of images) out.push(imageBlock(image));
         return;
       }
-      const runs = collectElementRuns(element, ctx.baseStyle);
-      if (hasText(runs)) out.push(paragraph(runs, ctx));
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const pStyle = styleFromDeclared(ctx.baseStyle, declared, ctx.size);
+      const runs = collectElementRuns(element, pStyle, ctx.classStyles);
+      if (hasText(runs)) {
+        out.push(
+          paragraph(runs, ctx, {
+            size: pStyle.size ?? ctx.size,
+            align: declared.align ?? ctx.align,
+          }),
+        );
+      }
       return;
     }
     case 'ul':
@@ -681,24 +1041,43 @@ function walkBlock(
       walkList(element, ctx, out, state, depth);
       return;
     case 'li': {
-      const runs = collectElementRuns(element, ctx.baseStyle);
-      if (hasText(runs)) out.push(paragraph(runs, ctx, { marker: '\u2022' }));
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const liStyle = styleFromDeclared(ctx.baseStyle, declared, ctx.size);
+      const runs = collectElementRuns(element, liStyle, ctx.classStyles);
+      if (hasText(runs)) {
+        out.push(
+          paragraph(runs, ctx, {
+            size: liStyle.size ?? ctx.size,
+            align: declared.align ?? ctx.align,
+            marker: '\u2022',
+          }),
+        );
+      }
       return;
     }
-    case 'blockquote':
+    case 'blockquote': {
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const quoteStyle = styleFromDeclared(
+        { ...ctx.baseStyle, italic: true },
+        declared,
+        ctx.size,
+      );
       walkContainer(
         element,
         {
           ...ctx,
           indent: ctx.indent + 14,
           quote: true,
-          baseStyle: { ...ctx.baseStyle, italic: true },
+          baseStyle: quoteStyle,
+          size: quoteStyle.size ?? ctx.size,
+          align: declared.align ?? ctx.align,
         },
         out,
         state,
         depth + 1,
       );
       return;
+    }
     case 'pre':
       addPre(element, ctx, out);
       return;
@@ -706,35 +1085,103 @@ function walkBlock(
       out.push({ kind: 'rule' });
       return;
     case 'table':
-      walkTable(element, out, state);
+      walkTable(element, ctx, out, state);
       return;
     case 'img':
       out.push(imageBlock(element));
       return;
     case 'figcaption': {
-      const runs = collectElementRuns(element, { ...ctx.baseStyle, italic: true });
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const figStyle = styleFromDeclared(
+        { ...ctx.baseStyle, italic: true, size: 9.5 },
+        declared,
+        9.5,
+      );
+      const runs = collectElementRuns(element, figStyle, ctx.classStyles);
       if (hasText(runs)) {
-        out.push(paragraph(runs, ctx, { size: 9.5, spaceAfter: 8, color: MUTED }));
+        out.push(
+          paragraph(runs, ctx, {
+            size: figStyle.size ?? 9.5,
+            align: declared.align ?? ctx.align,
+            spaceAfter: 8,
+            color: declared.color ?? MUTED,
+          }),
+        );
       }
       return;
     }
     case 'dt': {
-      const runs = collectElementRuns(element, { ...ctx.baseStyle, bold: true });
-      if (hasText(runs)) out.push(paragraph(runs, ctx, { spaceAfter: 2 }));
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const dtStyle = styleFromDeclared(
+        { ...ctx.baseStyle, bold: true },
+        declared,
+        ctx.size,
+      );
+      const runs = collectElementRuns(element, dtStyle, ctx.classStyles);
+      if (hasText(runs)) {
+        out.push(
+          paragraph(runs, ctx, {
+            size: dtStyle.size ?? ctx.size,
+            align: declared.align ?? ctx.align,
+            spaceAfter: 2,
+          }),
+        );
+      }
       return;
     }
     case 'dd': {
-      const runs = collectElementRuns(element, ctx.baseStyle);
-      if (hasText(runs)) out.push(paragraph(runs, ctx, { indent: ctx.indent + 16, spaceAfter: 5 }));
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const ddStyle = styleFromDeclared(ctx.baseStyle, declared, ctx.size);
+      const runs = collectElementRuns(element, ddStyle, ctx.classStyles);
+      if (hasText(runs)) {
+        out.push(
+          paragraph(runs, ctx, {
+            size: ddStyle.size ?? ctx.size,
+            align: declared.align ?? ctx.align,
+            indent: ctx.indent + 16,
+            spaceAfter: 5,
+          }),
+        );
+      }
       return;
     }
     case 'summary': {
-      const runs = collectElementRuns(element, { ...ctx.baseStyle, bold: true });
-      if (hasText(runs)) out.push(paragraph(runs, ctx, { spaceAfter: 4 }));
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const summaryStyle = styleFromDeclared(
+        { ...ctx.baseStyle, bold: true },
+        declared,
+        ctx.size,
+      );
+      const runs = collectElementRuns(element, summaryStyle, ctx.classStyles);
+      if (hasText(runs)) {
+        out.push(
+          paragraph(runs, ctx, {
+            size: summaryStyle.size ?? ctx.size,
+            align: declared.align ?? ctx.align,
+            spaceAfter: 4,
+          }),
+        );
+      }
       return;
     }
-    default:
-      walkContainer(element, ctx, out, state, depth + 1);
+    default: {
+      const declared = declaredStyleForElement(element, ctx.classStyles);
+      const containerStyle = styleFromDeclared(ctx.baseStyle, declared, ctx.size);
+      const align =
+        declared.align ?? (tag === 'center' ? 'center' : ctx.align);
+      walkContainer(
+        element,
+        {
+          ...ctx,
+          baseStyle: containerStyle,
+          size: containerStyle.size ?? ctx.size,
+          align,
+        },
+        out,
+        state,
+        depth + 1,
+      );
+    }
   }
 }
 
@@ -785,7 +1232,7 @@ function walkContainer(
       continue;
     }
 
-    collectInline(child, ctx.baseStyle, pending, 0);
+    collectInline(child, ctx.baseStyle, pending, 0, ctx.classStyles);
   }
 
   flush();
@@ -809,10 +1256,28 @@ function contentRoot(parsed: Document): Element {
   return container;
 }
 
-function buildBlocks(body: Element): Block[] {
+function buildBlocks(
+  body: Element,
+  classStyles: Map<string, DeclaredStyle> = new Map(),
+): Block[] {
   const blocks: Block[] = [];
   const state: WalkState = { nodes: 0 };
-  walkContainer(body, { indent: 0, quote: false, baseStyle: {} }, blocks, state, 0);
+  const declared = declaredStyleForElement(body, classStyles);
+  const rootStyle = styleFromDeclared({}, declared, BODY_SIZE);
+  walkContainer(
+    body,
+    {
+      indent: 0,
+      quote: false,
+      baseStyle: { ...rootStyle, size: rootStyle.size ?? BODY_SIZE },
+      size: rootStyle.size ?? BODY_SIZE,
+      align: declared.align,
+      classStyles,
+    },
+    blocks,
+    state,
+    0,
+  );
   return blocks;
 }
 
@@ -953,14 +1418,15 @@ function measureRuns(runs: Run[], size: number, fonts: FontSet): number {
       continue;
     }
     const font = pickFont(run.style, fonts);
+    const runSize = run.style.size ?? size;
     for (const chunk of run.text.split(/(\s+)/)) {
       if (!chunk) continue;
       if (/^\s+$/.test(chunk)) {
         pendingSpace = true;
         continue;
       }
-      if (pendingSpace && width > 0) width += font.widthOfTextAtSize(' ', size);
-      width += font.widthOfTextAtSize(chunk, size);
+      if (pendingSpace && width > 0) width += font.widthOfTextAtSize(' ', runSize);
+      width += font.widthOfTextAtSize(chunk, runSize);
       pendingSpace = false;
     }
   }
@@ -1090,11 +1556,14 @@ class Flow {
   private drawLineParts(line: Line, x: number, baseline: number, size: number, color: PdfColor): void {
     let cursor = x;
     for (const part of line.parts) {
-      const partColor = part.link ? LINK_COLOR : color;
+      const partSize = part.size ?? size;
+      // An explicit run colour wins; otherwise links keep the link colour
+      // and everything else uses the block/default colour.
+      const partColor = part.color ?? (part.link ? LINK_COLOR : color);
       this.page.drawText(part.text, {
         x: cursor,
         y: baseline,
-        size,
+        size: partSize,
         font: part.font,
         color: partColor,
       });
@@ -1146,20 +1615,27 @@ class Flow {
         });
       }
 
-      const baseline = top - block.size * 1.08;
+      const baseline = top - line.size * 1.08;
+
+      let lineX = x;
+      if (block.align === 'center') {
+        lineX = x + Math.max(0, (available - line.width) / 2);
+      } else if (block.align === 'right') {
+        lineX = x + Math.max(0, available - line.width);
+      }
 
       if (block.marker && index === 0) {
-        const markerWidth = this.fonts.regular.widthOfTextAtSize(block.marker, block.size);
+        const markerWidth = this.fonts.regular.widthOfTextAtSize(block.marker, line.size);
         this.page.drawText(block.marker, {
-          x: Math.max(this.margin, x - 8 - markerWidth),
+          x: Math.max(this.margin, lineX - 8 - markerWidth),
           y: baseline,
-          size: block.size,
+          size: line.size,
           font: this.fonts.regular,
           color: rgb(0.35, 0.37, 0.35),
         });
       }
 
-      this.drawLineParts(line, x, baseline, block.size, block.color ?? INK);
+      this.drawLineParts(line, lineX, baseline, block.size, block.color ?? INK);
       this.y -= line.height;
     }
 
@@ -1186,7 +1662,13 @@ class Flow {
       this.renderParagraph(
         paragraph(
           [{ text: label, style: { italic: true } }],
-          { indent: 0, quote: false, baseStyle: {} },
+          {
+            indent: 0,
+            quote: false,
+            baseStyle: {},
+            size: 9.5,
+            classStyles: new Map<string, DeclaredStyle>(),
+          },
           { size: 9.5, lineHeightFactor: 1.35, spaceBefore: 2, spaceAfter: 6, color: MUTED },
         ),
       );
@@ -1343,7 +1825,9 @@ function clampNumber(value: number, min: number, max: number): number {
 /**
  * Lays out HTML as a paginated PDF. This is a deliberately small layout
  * engine: it preserves document structure (headings, paragraphs, lists,
- * quotes, tables, images) but ignores CSS, web fonts, and scripting.
+ * quotes, tables, images) and a bounded CSS subset (inline styles and
+ * single-class `<style>` rules for colour, weight, style, alignment, and
+ * font size), but ignores the rest of CSS, web fonts, and scripting.
  * Only embedded data: images are included; remote images are counted in
  * the result so the caller can say so honestly.
  */
@@ -1403,7 +1887,8 @@ export async function htmlToPdfDetailed(
     : await loadFontSet();
 
   const fonts = await embedFonts(document, fontBytes);
-  const blocks = buildBlocks(contentRoot(parsed));
+  const root = contentRoot(parsed);
+  const blocks = buildBlocks(root, collectClassStyles(parsed, root));
   if (!blocks.length) {
     throw new PdfError('There is no visible content to convert in this HTML.', 'empty');
   }

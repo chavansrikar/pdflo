@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Info, Minimize2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
@@ -72,6 +72,19 @@ export function CompressTool() {
   const [targetKb, setTargetKb] = useState('500');
   const [batchMode, setBatchMode] = useState(false);
   const [batchNotice, setBatchNotice] = useState<string | null>(null);
+
+  // Preselect target-size mode from a deep link such as
+  // /tools/compress-pdf?target=200 (used by the compress-to-[size] landing
+  // pages). Read window.location once on mount instead of useSearchParams,
+  // so the statically generated tool page needs no Suspense boundary.
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('target');
+    if (!raw) return;
+    const kb = Number(raw);
+    if (!Number.isFinite(kb) || kb < MIN_TARGET_KB || kb > MAX_TARGET_KB) return;
+    setMode('target');
+    setTargetKb(String(Math.round(kb)));
+  }, []);
   const level = LEVELS.find((item) => item.id === levelId) ?? LEVELS[1]!;
 
   const targetKbValue = Number(targetKb);
