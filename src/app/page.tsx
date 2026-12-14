@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { HomeToolBrowser } from '@/components/HomeToolBrowser';
 import { QuickCheck } from '@/components/QuickCheck';
-import { ToolCard, TOOL_GRID } from '@/components/ToolCard';
+import { ToolCard } from '@/components/ToolCard';
+import { TOOL_GRID } from '@/lib/tool-grid';
 import { Badge, Button } from '@/components/ui';
 import { site } from '@/lib/site';
 import { POPULAR_TOOLS, TOOLS, TOOLS_BY_CATEGORY } from '@/lib/tools';
@@ -199,7 +200,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-mint-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -left-24 top-40 -z-10 h-[300px] w-[300px] rounded-full bg-mint-100/60 blur-3xl" />
 
-        <div className="mx-auto max-w-content px-5 pb-7 pt-8 sm:pb-12 sm:pt-16">
+        <div className="mx-auto max-w-content px-5 pb-6 pt-6 sm:pb-8 sm:pt-10">
           <div className="mx-auto max-w-3xl text-center">
             <p className="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-700 sm:block">
               PDFNest
@@ -212,7 +213,7 @@ export default function HomePage() {
               <Badge tone="outline" className="hidden sm:inline-flex">No uploads. No accounts.</Badge>
             </div>
 
-            <h1 className="mt-0 font-sans text-[1.85rem] font-bold leading-[1.1] tracking-tight text-ink sm:mt-4 sm:font-display sm:text-5xl sm:font-semibold sm:tracking-[-0.02em] lg:text-[3.9rem]">
+            <h1 className="mt-0 font-sans text-[1.85rem] font-bold leading-[1.1] tracking-tight text-ink sm:mt-4 sm:font-display sm:text-5xl sm:font-semibold sm:tracking-[-0.02em] lg:text-[3.25rem]">
               Free PDF tools that never see your files.
             </h1>
 
@@ -251,7 +252,7 @@ export default function HomePage() {
             </dl>
           </div>
 
-          <div className="mt-10 hidden rounded-2xl border border-line bg-white/70 p-4 shadow-card backdrop-blur-sm sm:p-6 lg:block">
+          <div className="mt-6 hidden rounded-2xl sm:mt-8 border border-line bg-white/70 p-4 shadow-card backdrop-blur-sm sm:p-6 lg:block">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-mint-700">
@@ -357,67 +358,6 @@ export default function HomePage() {
               </ul>
             </div>
             <QuickCheck />
-          </div>
-        </div>
-      </section>
-
-      {/* See it in action ---------------------------------------------------- */}
-      <section className="border-b border-line">
-        <div className="mx-auto max-w-content px-5 py-16 sm:py-20">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
-              From the tools themselves
-            </p>
-            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
-              See it in action.
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
-              No mockups — these are the actual Merge, Compress, and Edit screens with sample files
-              loaded. What you see is the whole workflow: drop a file in, and the work happens in
-              this tab.
-            </p>
-            <p className="mt-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-ink-soft shadow-sm">
-              <span>
-                <strong className="font-semibold tabular-nums text-ink">{TOOLS.length}</strong> tools
-              </span>
-              <span aria-hidden="true" className="text-mint-600">·</span>
-              <span>
-                <strong className="font-semibold tabular-nums text-ink">0</strong> uploads
-              </span>
-              <span aria-hidden="true" className="text-mint-600">·</span>
-              <span>works offline</span>
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SHOWCASE_SHOTS.map((shot) => (
-              <article
-                key={shot.href}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
-              >
-                <div className={`relative aspect-[16/11] overflow-hidden border-b border-line ${shot.frameClass}`}>
-                  <img
-                    src={shot.src}
-                    alt={shot.alt}
-                    width={shot.width}
-                    height={shot.height}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-contain"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-xl tracking-tight text-ink">{shot.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{shot.caption}</p>
-                  <Link
-                    href={shot.href}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
-                  >
-                    Try it
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
           </div>
         </div>
       </section>
@@ -578,6 +518,67 @@ export default function HomePage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint-700">{title}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{body}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* See it in action ---------------------------------------------------- */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-content px-5 py-16 sm:py-20">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
+              From the tools themselves
+            </p>
+            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+              See it in action.
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
+              No mockups — these are the actual Merge, Compress, and Edit screens with sample files
+              loaded. What you see is the whole workflow: drop a file in, and the work happens in
+              this tab.
+            </p>
+            <p className="mt-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-ink-soft shadow-sm">
+              <span>
+                <strong className="font-semibold tabular-nums text-ink">{TOOLS.length}</strong> tools
+              </span>
+              <span aria-hidden="true" className="text-mint-600">·</span>
+              <span>
+                <strong className="font-semibold tabular-nums text-ink">0</strong> uploads
+              </span>
+              <span aria-hidden="true" className="text-mint-600">·</span>
+              <span>works offline</span>
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SHOWCASE_SHOTS.map((shot) => (
+              <article
+                key={shot.href}
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
+              >
+                <div className={`relative aspect-[16/11] overflow-hidden border-b border-line ${shot.frameClass}`}>
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-xl tracking-tight text-ink">{shot.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{shot.caption}</p>
+                  <Link
+                    href={shot.href}
+                    className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
+                  >
+                    Try it
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
             ))}
           </div>
         </div>

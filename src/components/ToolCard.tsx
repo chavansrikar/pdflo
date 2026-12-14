@@ -6,8 +6,9 @@ import { ToolIcon } from '@/components/ToolIcon';
 import { useFavorites } from '@/hooks/use-frecency';
 import { NEW_TOOL_SLUGS, TOOLS, TOOL_ALIASES } from '@/lib/tools';
 
-export const TOOL_GRID =
-  'grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-6';
+// Re-exported for existing client importers; the canonical definition
+// lives in '@/lib/tool-grid' so Server Components can use it safely.
+export { TOOL_GRID } from '@/lib/tool-grid';
 
 export function ToolCard({ slug }: { slug: string }) {
   const { favorites, toggleFavorite } = useFavorites();
