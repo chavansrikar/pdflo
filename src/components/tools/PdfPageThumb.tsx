@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { FileText } from 'lucide-react';
 import { cx } from '@/lib/format';
-import '@/lib/pdf/promise-try-polyfill';
+import '@/lib/pdf/modern-polyfills';
 
 /**
  * A lazy page thumbnail for the editor rail. Rendering starts only when the

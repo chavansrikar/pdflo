@@ -3,7 +3,7 @@ import type { NamedBytes, PdfInput, ProgressCallback } from '@/types/pdf';
 import { padNumber, safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { yieldToBrowser } from './progress';
-import './promise-try-polyfill';
+import './modern-polyfills';
 
 type PdfJsModule = typeof import('pdfjs-dist');
 type PageProxy = PDFPageProxy;

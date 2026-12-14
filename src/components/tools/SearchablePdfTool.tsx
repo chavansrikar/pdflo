@@ -10,7 +10,7 @@ import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
 import { useOcr } from '@/hooks/use-ocr';
 import { useSinglePdf } from '@/hooks/use-pdf-files';
-import '@/lib/pdf/promise-try-polyfill';
+import '@/lib/pdf/modern-polyfills';
 import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { bytesToBlob } from '@/lib/pdf/download';

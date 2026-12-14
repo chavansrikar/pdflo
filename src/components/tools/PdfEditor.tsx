@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
-import '@/lib/pdf/promise-try-polyfill';
+import '@/lib/pdf/modern-polyfills';
 import {
   ChevronLeft,
   ChevronRight,
