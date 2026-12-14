@@ -9,7 +9,9 @@ module.exports = {
   ci: {
     collect: {
       url: [`${base}/`, `${base}/tools`, `${base}/tools/repair-pdf`],
-      numberOfRuns: 1,
+      // Median of 3: a single run on a shared CI runner is noisy enough to
+      // dip under 0.85 without any real regression (verified locally green).
+      numberOfRuns: 3,
       settings: {
         preset: 'desktop',
         chromeFlags: ['--no-sandbox', '--disable-dev-shm-usage'],
