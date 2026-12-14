@@ -1,6 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { PdfInput } from '@/types/pdf';
 import { PdfError } from './errors';
+import './promise-try-polyfill';
 
 type PdfJsModule = typeof import('pdfjs-dist');
 

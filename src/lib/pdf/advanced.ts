@@ -4,6 +4,7 @@ import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
 import { deletePdfPages } from './transform';
+import './promise-try-polyfill';
 
 /**
  * Rebuilds a PDF with its pages in reverse order. Pages are copied, not

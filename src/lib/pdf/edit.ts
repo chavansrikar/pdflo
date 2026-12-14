@@ -1,6 +1,7 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
 import { loadPdfLib } from './pdf-lib-lazy';
 import { loadPdf } from './io';
+import './promise-try-polyfill';
 
 /**
  * A single line of text with enough geometry to cover and redraw it in place.

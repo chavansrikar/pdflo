@@ -3,6 +3,7 @@ import type { PdfInput, ProgressCallback } from '@/types/pdf';
 import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
+import './promise-try-polyfill';
 
 type PdfJsModule = typeof import('pdfjs-dist');
 type PositionedItem = { x: number; y: number; width: number; height: number; text: string };

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { cx } from '@/lib/format';
+import '@/lib/pdf/promise-try-polyfill';
 
 /**
  * Renders the first page of a produced PDF as a local thumbnail. The bytes are

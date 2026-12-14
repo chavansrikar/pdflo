@@ -1,6 +1,7 @@
 import type { PdfInput } from '@/types/pdf';
 import { PdfError } from '@/lib/pdf/errors';
 import { openPdfDocument } from '@/lib/pdf/render';
+import '../pdf/promise-try-polyfill';
 
 export type TextRun = {
   text: string;

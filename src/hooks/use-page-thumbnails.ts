@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { PdfInput } from '@/types/pdf';
+import '../lib/pdf/promise-try-polyfill';
 
 type ThumbnailState = {
   thumbs: string[];

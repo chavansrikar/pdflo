@@ -5,6 +5,7 @@ import { padNumber, safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { loadPdfLib } from './pdf-lib-lazy';
 import { yieldToBrowser } from './progress';
+import './promise-try-polyfill';
 
 type PdfJsModule = typeof import('pdfjs-dist');
 
