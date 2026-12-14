@@ -1,0 +1,42 @@
+name: New tool request
+description: Request a new browser-local PDF/image/Office/text tool
+title: "[Tool request] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PDFNest tools run entirely in the browser with no upload, account, or
+        server processing. A good request describes an input file, the
+        transformation, and the output file — see the existing catalogue in
+        the README for the shape of current tools.
+  - type: input
+    id: tool-name
+    attributes:
+      label: Tool name
+      description: Short name, e.g. "PDF to EPUB".
+      placeholder: "Tool name"
+    validations:
+      required: true
+  - type: input
+    id: input-output
+    attributes:
+      label: Input and output formats
+      description: What the user uploads, and what they download.
+      placeholder: "e.g. Input: PDF · Output: EPUB"
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Example workflow
+      description: "Walk through a realistic use — the source file, the options chosen, and what a good result looks like."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Options that matter (page ranges, DPI, quality…), edge cases, or tools elsewhere that do this well.
+    validations:
+      required: false

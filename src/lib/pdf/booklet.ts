@@ -1,5 +1,6 @@
-import { PDFDocument, PDFName, type PDFPage } from 'pdf-lib';
+import type { PDFDocument, PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -19,6 +20,7 @@ export type BookletResult = {
  * sheet, preserving aspect ratio; text remains text.
  */
 export async function bookletPdf(input: PdfInput): Promise<BookletResult> {
+  const { PDFDocument, PDFName } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pageCount = source.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');

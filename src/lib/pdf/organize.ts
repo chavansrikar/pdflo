@@ -1,5 +1,5 @@
-import { PDFDocument, degrees } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -40,6 +40,7 @@ export async function organizePdf(input: PdfInput, pages: PageState[]): Promise<
     }
   }
 
+  const { PDFDocument, degrees } = await loadPdfLib();
   const output = await PDFDocument.create();
   const copied = await output.copyPages(
     source,

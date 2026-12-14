@@ -1,5 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -10,6 +10,7 @@ import { deletePdfPages } from './transform';
  * re-rendered, so text, vectors, and image quality are preserved.
  */
 export async function reversePdfPages(input: PdfInput): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const indices = source.getPageIndices();
   if (!indices.length) throw new PdfError('This PDF has no pages.', 'empty');
@@ -29,6 +30,7 @@ export async function reversePdfPages(input: PdfInput): Promise<Uint8Array> {
  * of a form without manually rebuilding the order.
  */
 export async function interleavePdfs(first: PdfInput, second: PdfInput): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
   const a = await loadPdf(first.data);
   const b = await loadPdf(second.data);
   const aPages = a.getPageIndices();

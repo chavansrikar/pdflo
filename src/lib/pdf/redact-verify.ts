@@ -1,15 +1,6 @@
-import {
-  PDFArray,
-  PDFBool,
-  PDFDict,
-  PDFDocument,
-  PDFHexString,
-  PDFName,
-  PDFNull,
-  PDFNumber,
-  PDFString,
-} from 'pdf-lib';
+import type { PDFDict, PDFDocument } from 'pdf-lib';
 import { extractText } from '@/lib/convert/text-extract';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { listAttachments } from './attachments';
 import { loadPdf } from './io';
 
@@ -27,12 +18,19 @@ export type RedactionVerification = {
   hasJavaScript: boolean;
 };
 
+/** Runtime pdf-lib classes the sync helpers below need, passed in by the caller. */
+type RedactVerifyLib = Pick<
+  Awaited<ReturnType<typeof loadPdfLib>>,
+  'PDFArray' | 'PDFBool' | 'PDFDict' | 'PDFHexString' | 'PDFName' | 'PDFNull' | 'PDFNumber' | 'PDFString'
+>;
+
 /** Lowercases and collapses whitespace so line breaks/hyphen spacing do not hide a phrase. */
 function normalizeForSearch(text: string): string {
   return text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function hasEntry(dict: PDFDict, key: string): boolean {
+function hasEntry(dict: PDFDict, key: string, pdfLib: RedactVerifyLib): boolean {
+  const { PDFName, PDFNull } = pdfLib;
   const value = dict.lookup(PDFName.of(key));
   // pdf-lib exports `PDFNull` as a singleton instance, not a class.
   return value !== undefined && value !== PDFNull;
@@ -43,7 +41,9 @@ function hasEntry(dict: PDFDict, key: string): boolean {
  * (a title, author, date, ...). Empty strings left behind by a cleaner do
  * not count.
  */
-function infoHasNonEmptyValue(document: PDFDocument): boolean {
+function infoHasNonEmptyValue(document: PDFDocument, pdfLib: RedactVerifyLib): boolean {
+  const { PDFArray, PDFBool, PDFDict, PDFHexString, PDFName, PDFNull, PDFNumber, PDFString } =
+    pdfLib;
   const infoRef = document.context.trailerInfo.Info;
   if (!infoRef) return false;
   const info = document.context.lookup(infoRef);
@@ -81,6 +81,8 @@ export async function verifyRedaction(
   bytes: Uint8Array,
   phrases: string[],
 ): Promise<RedactionVerification> {
+  const pdfLib = await loadPdfLib();
+  const { PDFDict, PDFName } = pdfLib;
   const input = { name: 'redacted.pdf', data: bytes };
   const trimmedPhrases = phrases
     .map((phrase) => phrase.trim())
@@ -111,13 +113,13 @@ export async function verifyRedaction(
 
   const catalogNames = document.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
   const hasJavaScript =
-    hasEntry(document.catalog, 'OpenAction') ||
-    hasEntry(document.catalog, 'AA') ||
-    hasEntry(document.catalog, 'JavaScript') ||
-    (catalogNames ? hasEntry(catalogNames, 'JavaScript') : false);
+    hasEntry(document.catalog, 'OpenAction', pdfLib) ||
+    hasEntry(document.catalog, 'AA', pdfLib) ||
+    hasEntry(document.catalog, 'JavaScript', pdfLib) ||
+    (catalogNames ? hasEntry(catalogNames, 'JavaScript', pdfLib) : false);
 
   const hasMetadata =
-    hasEntry(document.catalog, 'Metadata') || infoHasNonEmptyValue(document);
+    hasEntry(document.catalog, 'Metadata', pdfLib) || infoHasNonEmptyValue(document, pdfLib);
 
   return {
     phraseResults,

@@ -1,5 +1,6 @@
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFStream, PDFString } from 'pdf-lib';
+import type { PDFDict, PDFDocument, PDFStream } from 'pdf-lib';
 import type { NamedBytes, PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { loadPdf, pruneUnreachableObjects, sealPdf } from './io';
@@ -19,12 +20,24 @@ export type AttachmentInfo = {
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 const MAX_ATTACHMENTS = 50;
 
-function embeddedFilesDict(document: PDFDocument): PDFDict | undefined {
+/** Runtime pdf-lib classes the sync helpers below need, passed in by callers. */
+type AttachmentLib = Pick<
+  Awaited<ReturnType<typeof loadPdfLib>>,
+  'PDFArray' | 'PDFDict' | 'PDFHexString' | 'PDFName' | 'PDFNumber' | 'PDFStream' | 'PDFString'
+>;
+
+function embeddedFilesDict(document: PDFDocument, pdfLib: AttachmentLib): PDFDict | undefined {
+  const { PDFDict, PDFName } = pdfLib;
   const names = document.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
   return names?.lookupMaybe(PDFName.of('EmbeddedFiles'), PDFDict);
 }
 
-function filespecStream(document: PDFDocument, fileSpec: PDFDict): PDFStream | undefined {
+function filespecStream(
+  document: PDFDocument,
+  fileSpec: PDFDict,
+  pdfLib: AttachmentLib,
+): PDFStream | undefined {
+  const { PDFDict, PDFName, PDFStream } = pdfLib;
   const ef = document.context.lookup(fileSpec.get(PDFName.of('EF')));
   if (!(ef instanceof PDFDict)) return undefined;
   const resolved = document.context.lookup(ef.get(PDFName.of('F')) ?? ef.get(PDFName.of('UF')));
@@ -33,6 +46,7 @@ function filespecStream(document: PDFDocument, fileSpec: PDFDict): PDFStream | u
 
 /** Decodes an embedded-file stream (FlateDecode via the native zlib decoder). */
 export async function decodeEmbeddedStream(stream: PDFStream): Promise<Uint8Array> {
+  const { PDFArray, PDFName } = await loadPdfLib();
   const raw = stream.getContents();
   const filter = stream.dict.lookup(PDFName.of('Filter'));
   const isFlate =
@@ -63,8 +77,14 @@ export async function decodeEmbeddedStream(stream: PDFStream): Promise<Uint8Arra
   return out;
 }
 
-function filespecInfo(document: PDFDocument, name: string, fileSpec: PDFDict): AttachmentInfo {
-  const stream = filespecStream(document, fileSpec);
+function filespecInfo(
+  document: PDFDocument,
+  name: string,
+  fileSpec: PDFDict,
+  pdfLib: AttachmentLib,
+): AttachmentInfo {
+  const { PDFDict, PDFName, PDFNumber } = pdfLib;
+  const stream = filespecStream(document, fileSpec, pdfLib);
   let size = 0;
   let mimeType = '';
   if (stream) {
@@ -83,8 +103,10 @@ function filespecInfo(document: PDFDocument, name: string, fileSpec: PDFDict): A
 
 /** Lists catalog-level embedded files without extracting their bytes. */
 export async function listAttachments(input: PdfInput): Promise<AttachmentInfo[]> {
+  const pdfLib = await loadPdfLib();
+  const { PDFArray, PDFDict, PDFHexString, PDFName, PDFString } = pdfLib;
   const document = await loadPdf(input.data);
-  const dict = embeddedFilesDict(document);
+  const dict = embeddedFilesDict(document, pdfLib);
   const namesArray = dict?.lookupMaybe(PDFName.of('Names'), PDFArray);
   if (!namesArray) return [];
 
@@ -93,15 +115,17 @@ export async function listAttachments(input: PdfInput): Promise<AttachmentInfo[]
     const key = document.context.lookup(namesArray.get(index));
     const spec = document.context.lookup(namesArray.get(index + 1));
     if (!(key instanceof PDFString || key instanceof PDFHexString) || !(spec instanceof PDFDict)) continue;
-    out.push(filespecInfo(document, key.decodeText(), spec));
+    out.push(filespecInfo(document, key.decodeText(), spec, pdfLib));
   }
   return out;
 }
 
 /** Extracts every embedded file with its original bytes. */
 export async function extractAttachments(input: PdfInput): Promise<NamedBytes[]> {
+  const pdfLib = await loadPdfLib();
+  const { PDFArray, PDFDict, PDFHexString, PDFName, PDFString } = pdfLib;
   const document = await loadPdf(input.data);
-  const dict = embeddedFilesDict(document);
+  const dict = embeddedFilesDict(document, pdfLib);
   const namesArray = dict?.lookupMaybe(PDFName.of('Names'), PDFArray);
   if (!namesArray) {
     throw new PdfError('This PDF has no embedded files to extract.', 'empty');
@@ -113,7 +137,7 @@ export async function extractAttachments(input: PdfInput): Promise<NamedBytes[]>
     const key = document.context.lookup(namesArray.get(index));
     const spec = document.context.lookup(namesArray.get(index + 1));
     if (!(key instanceof PDFString || key instanceof PDFHexString) || !(spec instanceof PDFDict)) continue;
-    const stream = filespecStream(document, spec);
+    const stream = filespecStream(document, spec, pdfLib);
     if (!stream) continue;
     let name = key.decodeText().replace(/[\\/:*?"<>|]/g, '_') || 'attachment';
     let candidate = name;
@@ -178,8 +202,10 @@ export async function embedAttachments(input: PdfInput, files: EmbedAttachmentFi
  */
 export async function removeAttachments(input: PdfInput, names: string[]): Promise<Uint8Array> {
   if (!names.length) throw new PdfError('Choose at least one embedded file to remove.', 'empty');
+  const pdfLib = await loadPdfLib();
+  const { PDFArray, PDFHexString, PDFName, PDFString } = pdfLib;
   const document = await loadPdf(input.data);
-  const dict = embeddedFilesDict(document);
+  const dict = embeddedFilesDict(document, pdfLib);
   const namesArray = dict?.lookupMaybe(PDFName.of('Names'), PDFArray);
   if (!dict || !namesArray) throw new PdfError('This PDF has no embedded files.', 'empty');
 
@@ -203,6 +229,6 @@ export async function removeAttachments(input: PdfInput, names: string[]): Promi
     dict.set(PDFName.of('Names'), document.context.obj(kept as never));
   }
 
-  pruneUnreachableObjects(document);
+  await pruneUnreachableObjects(document);
   return document.save({ useObjectStreams: false });
 }

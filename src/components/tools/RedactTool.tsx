@@ -1,9 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Eraser, ShieldCheck, Trash2 } from 'lucide-react';
+import { Eraser, Hand, Pencil, ShieldCheck, Trash2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
-import { Alert, Badge, Button, Card, Field, Select } from '@/components/ui';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Field,
+  RadioPill,
+  SegmentedControl,
+  Select,
+} from '@/components/ui';
 import { FileSummary } from './FileSummary';
 import { PdfPagePreview } from './PdfPagePreview';
 import { ResultPanel } from './ResultPanel';
@@ -17,6 +26,7 @@ import { redactPdf, type RedactionBox } from '@/lib/pdf/redact';
 import { verifyRedaction, type RedactionVerification } from '@/lib/pdf/redact-verify';
 
 type Draft = { x0: number; y0: number; x1: number; y1: number };
+type InteractionMode = 'scroll' | 'draw';
 
 const MIN_SIZE = 0.008;
 const QUICK_DPI = [110, 150, 200, 250];
@@ -40,6 +50,7 @@ export function RedactTool() {
   const file = single.file;
 
   const [boxes, setBoxes] = useState<RedactionBox[]>([]);
+  const [interactionMode, setInteractionMode] = useState<InteractionMode>('draw');
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [dpi, setDpi] = useState(150);
@@ -73,6 +84,15 @@ export function RedactTool() {
     start.current = null;
   }
 
+  function chooseInteractionMode(next: InteractionMode) {
+    setInteractionMode(next);
+    if (next === 'scroll') {
+      // Let the page scroll instead of drawing; abandon any in-progress box.
+      start.current = null;
+      setDraft(null);
+    }
+  }
+
   function point(event: React.PointerEvent<HTMLDivElement>): { x: number; y: number } | null {
     const overlay = overlayRef.current;
     if (!overlay) return null;
@@ -85,6 +105,7 @@ export function RedactTool() {
   }
 
   function pointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     if (event.target !== event.currentTarget) return;
     const pointNow = point(event);
     if (!pointNow) return;
@@ -95,6 +116,7 @@ export function RedactTool() {
   }
 
   function pointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     if (!start.current || start.current.pointerId !== event.pointerId) return;
     const pointNow = point(event);
     if (!pointNow) return;
@@ -102,6 +124,7 @@ export function RedactTool() {
   }
 
   function pointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     if (!start.current || start.current.pointerId !== event.pointerId) return;
     const pointNow = point(event);
     if (pointNow) {
@@ -217,17 +240,47 @@ export function RedactTool() {
             or recovered. Pages without marks keep their text layer.
           </Alert>
 
+          <SegmentedControl label="Page interaction">
+            <RadioPill
+              name="redact-interaction-mode"
+              value="scroll"
+              checked={interactionMode === 'scroll'}
+              onChange={() => chooseInteractionMode('scroll')}
+            >
+              <Hand className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              Scroll page
+            </RadioPill>
+            <RadioPill
+              name="redact-interaction-mode"
+              value="draw"
+              checked={interactionMode === 'draw'}
+              onChange={() => chooseInteractionMode('draw')}
+            >
+              <Pencil className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              Draw
+            </RadioPill>
+          </SegmentedControl>
+
           <PdfPagePreview
             data={file.data}
             page={page}
             pageCount={file.pages}
             onPageChange={setPage}
-            label="Drag across anything private"
+            interactive={interactionMode === 'draw'}
+            label={
+              interactionMode === 'scroll'
+                ? 'Scroll the page — switch to Draw to mark it. Use + to zoom in.'
+                : 'Drag across anything private'
+            }
           >
             {() => (
               <div
                 ref={overlayRef}
-                className="absolute inset-0 cursor-crosshair touch-none"
+                className={
+                  interactionMode === 'draw'
+                    ? 'absolute inset-0 cursor-crosshair touch-none'
+                    : 'pointer-events-none absolute inset-0 touch-auto'
+                }
                 onPointerDown={pointerDown}
                 onPointerMove={pointerMove}
                 onPointerUp={pointerUp}

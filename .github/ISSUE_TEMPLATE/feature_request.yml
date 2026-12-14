@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an improvement to an existing tool or the site
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that is currently awkward or impossible?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should happen instead? Which tool/page, and what would the options or output look like?
+    validations:
+      required: true
+  - type: textarea
+    id: workarounds
+    attributes:
+      label: Workarounds you use today
+      description: Other tools, manual steps, or scripts you rely on at the moment.
+    validations:
+      required: false
+  - type: textarea
+    id: criteria
+    attributes:
+      label: How we would know it works
+      description: Example input and expected output that would prove the feature is done.
+      placeholder: "Input: … Expected output: …"
+    validations:
+      required: false

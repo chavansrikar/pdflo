@@ -1,5 +1,6 @@
-import { degrees, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { Degrees, PDFFont, PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { parseHexColor } from './color';
 import { PdfError } from './errors';
@@ -245,6 +246,7 @@ function drawTextLines(
   font: PDFFont,
   annotation: Extract<Annotation, { kind: 'text' }>,
   box: PagePlacementBox,
+  degrees: (angle: number) => Degrees,
 ): void {
   const size = clamp(annotation.fontSize ?? 12, 6, 48);
   const color = parseHexColor(annotation.color ?? '#1f2937');
@@ -315,6 +317,7 @@ export async function annotatePdf(
     throw new PdfError('Add at least one note, highlight, box, or pen stroke.', 'empty');
   }
 
+  const { degrees } = await loadPdfLib();
   const document = await loadPdf(input.data);
   const pageCount = document.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');
@@ -361,7 +364,7 @@ export async function annotatePdf(
         ) {
           throw new RangeError('Place the note inside the page.');
         }
-        if (font) drawTextLines(page, font, annotation, box);
+        if (font) drawTextLines(page, font, annotation, box, degrees);
         break;
       }
       case 'highlight': {

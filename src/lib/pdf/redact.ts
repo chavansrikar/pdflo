@@ -1,5 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
 import type { PdfInput, ProgressCallback } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -72,6 +72,7 @@ export async function redactPdf(
   options: { dpi?: number } = {},
   onProgress?: ProgressCallback,
 ): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pageCount = source.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');

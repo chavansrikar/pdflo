@@ -107,6 +107,48 @@ const TRUST_POINTS = [
   { icon: Gauge, label: 'Page-by-page' },
 ];
 
+/**
+ * Real screenshots captured from the running tools by
+ * scripts/capture-showcase.mjs (public/showcase/*.png, resized to 760px
+ * wide). Wrapper backgrounds match each screenshot's own surround colour so
+ * the letterboxed frames blend seamlessly at a shared aspect ratio.
+ */
+const SHOWCASE_SHOTS = [
+  {
+    src: '/showcase/merge.png',
+    alt: 'Merge PDF tool showing two uploaded PDFs, sample.pdf and sample-b.pdf, listed in order with page counts and reorder controls',
+    width: 760,
+    height: 555,
+    frameClass: 'bg-[#f5f4fb]',
+    title: 'Merge PDF files',
+    caption:
+      'Two PDFs loaded and listed in merge order. Reorder with the arrows, then combine them into one file — all in this tab.',
+    href: '/tools/merge-pdf',
+  },
+  {
+    src: '/showcase/compress.png',
+    alt: 'Compress PDF tool showing an uploaded PDF with Target file size mode selected and a 500 KB target',
+    width: 760,
+    height: 432,
+    frameClass: 'bg-[#f5f4fb]',
+    title: 'Compress to a target size',
+    caption:
+      'A PDF loaded with target-size mode set to 500 KB. Choose a preset level or an exact size, then compare before and after.',
+    href: '/tools/compress-pdf',
+  },
+  {
+    src: '/showcase/editor.png',
+    alt: 'PDF editor dialog showing page 1 of a sample PDF with its extracted text lines ready to edit and a Save edited copy button',
+    width: 760,
+    height: 541,
+    frameClass: 'bg-white',
+    title: 'Edit text in place',
+    caption:
+      'The built-in editor open on page 1, with the extracted lines ready to correct. Save a copy — the original stays untouched.',
+    href: '/tools/edit-pdf',
+  },
+];
+
 export default function HomePage() {
   const structuredData = {
     '@context': 'https://schema.org',
@@ -315,6 +357,67 @@ export default function HomePage() {
               </ul>
             </div>
             <QuickCheck />
+          </div>
+        </div>
+      </section>
+
+      {/* See it in action ---------------------------------------------------- */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-content px-5 py-16 sm:py-20">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint-700">
+              From the tools themselves
+            </p>
+            <h2 className="mt-2 font-display text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl">
+              See it in action.
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
+              No mockups — these are the actual Merge, Compress, and Edit screens with sample files
+              loaded. What you see is the whole workflow: drop a file in, and the work happens in
+              this tab.
+            </p>
+            <p className="mt-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-ink-soft shadow-sm">
+              <span>
+                <strong className="font-semibold tabular-nums text-ink">{TOOLS.length}</strong> tools
+              </span>
+              <span aria-hidden="true" className="text-mint-600">·</span>
+              <span>
+                <strong className="font-semibold tabular-nums text-ink">0</strong> uploads
+              </span>
+              <span aria-hidden="true" className="text-mint-600">·</span>
+              <span>works offline</span>
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SHOWCASE_SHOTS.map((shot) => (
+              <article
+                key={shot.href}
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
+              >
+                <div className={`relative aspect-[16/11] overflow-hidden border-b border-line ${shot.frameClass}`}>
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-xl tracking-tight text-ink">{shot.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{shot.caption}</p>
+                  <Link
+                    href={shot.href}
+                    className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-mint-700 underline-offset-4 hover:underline"
+                  >
+                    Try it
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

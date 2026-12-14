@@ -1,13 +1,5 @@
-import {
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFName,
-  PDFStream,
-  StandardFonts,
-  degrees,
-} from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { loadPdf, pruneUnreachableObjects, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
@@ -39,6 +31,7 @@ export async function rotatePdf(
   if (![90, 180, 270].includes(rotation)) {
     throw new RangeError('Choose a rotation of 90, 180, or 270 degrees.');
   }
+  const { degrees } = await loadPdfLib();
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
@@ -66,6 +59,7 @@ export async function extractPdfPages(input: PdfInput, pages: number[]): Promise
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');
   const selection = validateSelection(pages, pageCount);
 
+  const { PDFDocument } = await loadPdfLib();
   const output = await PDFDocument.create();
   const copied = await output.copyPages(source, selection);
   for (const page of copied) output.addPage(page);
@@ -86,6 +80,7 @@ export async function deletePdfPages(input: PdfInput, pages: number[]): Promise<
     throw new RangeError(`This tool handles up to ${MAX_TOTAL_PAGES} pages at once.`);
   }
 
+  const { PDFDocument } = await loadPdfLib();
   const output = await PDFDocument.create();
   const copied = await output.copyPages(source, keep);
   for (const page of copied) output.addPage(page);
@@ -248,6 +243,7 @@ export async function addHeaderFooter(
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
 
+  const { StandardFonts } = await loadPdfLib();
   const font = await document.embedFont(StandardFonts.Helvetica);
   const color = parseHexColor(options.color, '#3F463F');
   const fontSize = Math.min(36, Math.max(6, Math.round(options.fontSize)));
@@ -309,6 +305,7 @@ export async function sanitizePdf(
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
 
+  const { PDFArray, PDFDict, PDFName, PDFStream } = await loadPdfLib();
   // Remove the XMP metadata stream and the classic Info dictionary.
   document.catalog.delete(PDFName.of('Metadata'));
   document.context.trailerInfo.Info = undefined;
@@ -381,7 +378,7 @@ export async function sanitizePdf(
   // embedded files, annotations, JS actions) into the output. Prune the
   // unreachable graph and save without object streams so removed bytes —
   // secrets included — are genuinely absent from the file.
-  pruneUnreachableObjects(document);
+  await pruneUnreachableObjects(document);
   const bytes = await document.save({ useObjectStreams: false });
   return bytes;
 }

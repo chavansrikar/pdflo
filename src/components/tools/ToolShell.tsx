@@ -1,11 +1,16 @@
+'use client';
+
 import Link from 'next/link';
 import { ChevronRight, Lock } from 'lucide-react';
 import { ProcessingNote } from '@/components/ProcessingNote';
 import { ToolIcon } from '@/components/ToolIcon';
 import { Badge } from '@/components/ui';
+import { useRecordToolVisit } from '@/hooks/use-frecency';
 import { getRelatedTools, TOOL_CATEGORIES, type Tool } from '@/lib/tools';
 
 export function ToolShell({ tool, children }: { tool: Tool; children: React.ReactNode }) {
+  // Record the visit by slug only (no filenames/content) for "Jump back in".
+  useRecordToolVisit(tool.slug);
   const related = getRelatedTools(tool);
 
   return (

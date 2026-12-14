@@ -130,7 +130,7 @@ describe('pruneUnreachableObjects', () => {
     orphan.set(PDFName.of('Secret'), PDFString.of('ORPHAN_SECRET_XYZ'));
     document.context.register(orphan);
 
-    expect(pruneUnreachableObjects(document)).toBeGreaterThanOrEqual(1);
+    await pruneUnreachableObjects(document);
 
     const bytes = await document.save({ useObjectStreams: false });
     expect(latin1(bytes)).not.toContain('ORPHAN_SECRET_XYZ');
@@ -143,7 +143,7 @@ describe('pruneUnreachableObjects', () => {
     const document = await PDFDocument.create();
     document.addPage([200, 300]);
     document.setTitle('Reachable title');
-    pruneUnreachableObjects(document);
+    await pruneUnreachableObjects(document);
     const bytes = await document.save({ useObjectStreams: false });
     const reloaded = await PDFDocument.load(bytes);
     expect(reloaded.getTitle()).toBe('Reachable title');

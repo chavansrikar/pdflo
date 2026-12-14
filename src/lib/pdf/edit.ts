@@ -1,5 +1,5 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
-import { StandardFonts, rgb } from 'pdf-lib';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { loadPdf } from './io';
 
 /**
@@ -151,6 +151,7 @@ export async function applyTextEdits(
   input: Uint8Array,
   edits: PageTextEdit[],
 ): Promise<ApplyEditsResult> {
+  const { StandardFonts, rgb } = await loadPdfLib();
   const pdf = await loadPdf(new Uint8Array(input));
   const pages = pdf.getPages();
   const font = await pdf.embedFont(StandardFonts.Helvetica);

@@ -1,5 +1,6 @@
-import { PDFDocument } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { assertPdfBytes } from './io';
@@ -14,6 +15,7 @@ export type RepairReport = { bytes: Uint8Array; pages: number; note: string };
 export async function repairPdf(input: PdfInput): Promise<RepairReport> {
   assertPdfBytes(input.data, `“${input.name}”`);
 
+  const { PDFDocument } = await loadPdfLib();
   let document: PDFDocument;
   try {
     document = await PDFDocument.load(input.data, {

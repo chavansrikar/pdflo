@@ -1,5 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
 import type { NamedBytes, PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import type { SplitGroup } from './ranges';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
@@ -17,6 +17,7 @@ export async function splitPdf(input: PdfInput, groups: SplitGroup[]): Promise<N
     throw new RangeError('Split into 200 files or fewer at a time.');
   }
 
+  const { PDFDocument } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pageCount = source.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');

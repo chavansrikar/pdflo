@@ -1,5 +1,5 @@
-import { degrees, PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -41,6 +41,7 @@ export async function flipPdf(input: PdfInput, options: FlipOptions): Promise<Ui
     throw new RangeError(`This tool handles up to ${MAX_TOTAL_PAGES} pages at once.`);
   }
 
+  const { PDFDocument, degrees } = await loadPdfLib();
   const flipHorizontal = options.axis === 'horizontal' || options.axis === 'both';
   const flipVertical = options.axis === 'vertical' || options.axis === 'both';
 

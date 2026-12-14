@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Highlighter, MessageSquarePlus, Pencil, Square, Trash2, Undo2 } from 'lucide-react';
+import { Hand, Highlighter, MessageSquarePlus, Pencil, Square, Trash2, Undo2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import {
   Alert,
@@ -24,6 +24,7 @@ import { annotatePdf, type Annotation } from '@/lib/pdf/annotate';
 import { bytesToBlob } from '@/lib/pdf/download';
 
 type Mode = 'note' | 'highlight' | 'rect' | 'pen';
+type InteractionMode = 'scroll' | 'draw';
 type Draft = { x0: number; y0: number; x1: number; y1: number };
 
 const COLORS = [
@@ -67,6 +68,7 @@ export function AnnotateTool() {
   const file = single.file;
 
   const [mode, setMode] = useState<Mode>('note');
+  const [interactionMode, setInteractionMode] = useState<InteractionMode>('draw');
   const [color, setColor] = useState('#111827');
   const [fontSize, setFontSize] = useState(12);
   const [page, setPage] = useState(1);
@@ -118,6 +120,17 @@ export function AnnotateTool() {
     else if (next === 'pen') setColor('#111827');
   }
 
+  function chooseInteractionMode(next: InteractionMode) {
+    setInteractionMode(next);
+    if (next === 'scroll') {
+      // Let the page scroll instead of drawing; abandon any in-progress mark.
+      drawing.current = null;
+      penRef.current = [];
+      setPenPoints([]);
+      setDraft(null);
+    }
+  }
+
   function point(event: React.PointerEvent<HTMLDivElement>): { x: number; y: number } | null {
     const overlay = overlayRef.current;
     if (!overlay) return null;
@@ -130,6 +143,7 @@ export function AnnotateTool() {
   }
 
   function pointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     if (event.target !== event.currentTarget) return;
     if (mode === 'note') return;
     const pointNow = point(event);
@@ -150,6 +164,7 @@ export function AnnotateTool() {
   }
 
   function pointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     const state = drawing.current;
     if (!state || state.pointerId !== event.pointerId) return;
     const pointNow = point(event);
@@ -170,6 +185,7 @@ export function AnnotateTool() {
   }
 
   function pointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     const state = drawing.current;
     if (!state || state.pointerId !== event.pointerId) return;
     drawing.current = null;
@@ -215,6 +231,7 @@ export function AnnotateTool() {
   }
 
   function placeNote(event: React.MouseEvent<HTMLDivElement>) {
+    if (interactionMode !== 'draw') return;
     if (mode !== 'note' || event.target !== event.currentTarget) return;
     const overlay = overlayRef.current;
     if (!overlay) return;
@@ -324,23 +341,51 @@ export function AnnotateTool() {
             </RadioPill>
           </SegmentedControl>
 
+          <SegmentedControl label="Page interaction">
+            <RadioPill
+              name="annotate-interaction-mode"
+              value="scroll"
+              checked={interactionMode === 'scroll'}
+              onChange={() => chooseInteractionMode('scroll')}
+            >
+              <Hand className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              Scroll page
+            </RadioPill>
+            <RadioPill
+              name="annotate-interaction-mode"
+              value="draw"
+              checked={interactionMode === 'draw'}
+              onChange={() => chooseInteractionMode('draw')}
+            >
+              <Pencil className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              Draw
+            </RadioPill>
+          </SegmentedControl>
+
           <PdfPagePreview
             data={file.data}
             page={page}
             pageCount={file.pages}
             onPageChange={setPage}
+            interactive={interactionMode === 'draw'}
             label={
-              mode === 'note'
-                ? 'Click the page where the note should go'
-                : mode === 'pen'
-                  ? 'Draw with a finger, mouse, or stylus'
-                  : 'Drag to draw'
+              interactionMode === 'scroll'
+                ? 'Scroll the page — switch to Draw to mark it. Use + to zoom in.'
+                : mode === 'note'
+                  ? 'Click the page where the note should go'
+                  : mode === 'pen'
+                    ? 'Draw with a finger, mouse, or stylus'
+                    : 'Drag to draw'
             }
           >
             {(info: PagePreviewInfo) => (
               <div
                 ref={overlayRef}
-                className={`absolute inset-0 touch-none ${mode === 'note' ? 'cursor-copy' : 'cursor-crosshair'}`}
+                className={
+                  interactionMode === 'draw'
+                    ? `absolute inset-0 touch-none ${mode === 'note' ? 'cursor-copy' : 'cursor-crosshair'}`
+                    : 'pointer-events-none absolute inset-0 touch-auto'
+                }
                 onPointerDown={pointerDown}
                 onPointerMove={pointerMove}
                 onPointerUp={pointerUp}

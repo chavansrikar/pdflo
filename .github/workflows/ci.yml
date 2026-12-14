@@ -40,6 +40,9 @@ jobs:
         env:
           NEXT_PUBLIC_CONTACT_EMAIL: ci@example.com
 
+      - name: Check JS budgets
+        run: node scripts/check-budgets.mjs
+
   e2e:
     name: Playwright matrix (desktop + 390px)
     needs: check
@@ -62,7 +65,9 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # Playwright's webServer builds the app and serves the production build.
-      - name: Run all 48 tool E2E cases
+      # The matrix covers every catalogue tool at desktop + 390px; a test in
+      # tests/e2e/tool-matrix.spec.ts fails if a tool has no row.
+      - name: Run Playwright E2E matrix (all catalogue tools, desktop + 390px)
         run: npm run test:e2e
 
       - name: Upload Playwright report

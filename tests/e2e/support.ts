@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 export { expect };
@@ -114,6 +114,100 @@ async function uploadWhenHydrated(page: Page, target: ReturnType<Page['locator']
   throw new Error(`[upload] React never handled the change event for ${files.join(', ')}`);
 }
 
+/**
+ * Byte-level sanity for a downloaded result, chosen by extension. Extension
+ * and size alone cannot tell a corrupt/truncated file from a real one (e.g. an
+ * HTML error page saved as .pdf), so every case also checks the file magic —
+ * and, for PDFs, that pdf-lib can actually parse it and find pages.
+ */
+async function assertValidDownloadBytes(slug: string, filename: string, bytes: Buffer): Promise<void> {
+  const ext = path.extname(filename.toLowerCase());
+  const check = (condition: boolean, expectation: string) =>
+    expect(condition, `[${slug}] download "${filename}": ${expectation}`).toBe(true);
+
+  if (ext === '.pdf') {
+    check(bytes.subarray(0, 5).toString('latin1') === '%PDF-', 'missing %PDF- header');
+    let pageCount = 0;
+    let loadError: string | null = null;
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const document = await PDFDocument.load(new Uint8Array(bytes));
+      pageCount = document.getPageCount();
+    } catch (error) {
+      loadError = error instanceof Error ? error.message : String(error);
+    }
+    expect(loadError, `[${slug}] download "${filename}": pdf-lib could not load PDF: ${loadError}`).toBeNull();
+    expect(pageCount, `[${slug}] download "${filename}": PDF has no pages`).toBeGreaterThanOrEqual(1);
+    return;
+  }
+
+  if (ext === '.zip') {
+    check(
+      bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04,
+      'missing PK\\x03\\x04 local-file-header magic',
+    );
+    // First local file header: filename length at offset 26, name at offset 30.
+    // Full entry parse is skipped, but the declared first entry name must fit
+    // in the file and be printable/non-empty.
+    const nameLength = bytes.length >= 30 ? bytes.readUInt16LE(26) : 0;
+    const entryName = nameLength > 0 ? bytes.subarray(30, 30 + nameLength).toString('utf8') : '';
+    check(
+      nameLength > 0 &&
+        30 + nameLength <= bytes.length &&
+        entryName.trim().length > 0 &&
+        !/[\u0000-\u001f\u007f]/.test(entryName) &&
+        !entryName.startsWith('/') &&
+        !entryName.split('/').includes('..'),
+      'first ZIP entry name is missing or implausible',
+    );
+    return;
+  }
+
+  if (ext === '.docx' || ext === '.xlsx' || ext === '.pptx') {
+    check(bytes[0] === 0x50 && bytes[1] === 0x4b, 'missing PK (ZIP) magic');
+    return;
+  }
+
+  if (ext === '.jpg' || ext === '.jpeg') {
+    check(bytes[0] === 0xff && bytes[1] === 0xd8, 'missing JPEG FFD8 magic');
+    return;
+  }
+
+  if (ext === '.png') {
+    check(
+      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47,
+      'missing PNG 89504E47 magic',
+    );
+    return;
+  }
+
+  if (ext === '.webp') {
+    check(
+      bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP',
+      'missing RIFF/WEBP magic',
+    );
+    return;
+  }
+
+  if (ext === '.txt' || ext === '.md' || ext === '.csv' || ext === '.json') {
+    let decoded: string | null = null;
+    let decodeError: string | null = null;
+    try {
+      decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (error) {
+      decodeError = error instanceof Error ? error.message : String(error);
+    }
+    expect(decodeError, `[${slug}] download "${filename}": not valid UTF-8: ${decodeError}`).toBeNull();
+    expect(decoded!.trim().length, `[${slug}] download "${filename}": empty text content`).toBeGreaterThan(0);
+    if (ext === '.json') {
+      expect(() => JSON.parse(decoded!), `[${slug}] download "${filename}": invalid JSON`).not.toThrow();
+    }
+    return;
+  }
+
+  expect(false, `[${slug}] download "${filename}": no byte validator for extension "${ext}"`).toBe(true);
+}
+
 /** Uploads the case's fixtures, applies options, runs the tool, and checks the download. */
 export async function runToolCase(page: Page, toolCase: ToolCase) {
   await page.goto(`/tools/${toolCase.slug}`);
@@ -173,6 +267,11 @@ export async function runToolCase(page: Page, toolCase: ToolCase) {
   expect(downloadPath, `[${toolCase.slug}] download had no path`).not.toBeNull();
   const { size } = await stat(downloadPath!);
   expect(size, `[${toolCase.slug}] empty download`).toBeGreaterThan(0);
+  await assertValidDownloadBytes(
+    toolCase.slug,
+    download.suggestedFilename(),
+    await readFile(downloadPath!),
+  );
 
   return { filename: download.suggestedFilename(), size };
 }

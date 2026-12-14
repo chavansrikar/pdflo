@@ -1,5 +1,5 @@
-import { PDFDocument, degrees, rgb } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -143,6 +143,7 @@ export function placePageInCell({
  * is embedded without rasterizing, so text stays sharp and the file stays small.
  */
 export async function nUpPdf(input: PdfInput, options: NUpOptions): Promise<Uint8Array> {
+  const { PDFDocument, degrees, rgb } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pageCount = source.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');

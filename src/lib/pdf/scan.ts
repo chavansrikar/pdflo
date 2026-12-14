@@ -1,5 +1,6 @@
-import { degrees, PDFDocument, type PDFImage, type PDFPage } from 'pdf-lib';
+import type { Degrees, PDFImage, PDFPage } from 'pdf-lib';
 import { safeBaseName } from '@/lib/format';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
 import { createCanvas } from './render';
@@ -64,7 +65,7 @@ export function rotatedAnchor(
   };
 }
 
-function drawImage(page: PDFPage, image: PDFImage, rotation: 0 | 90 | 180 | 270, cx: number, cy: number, width: number, height: number): void {
+function drawImage(page: PDFPage, image: PDFImage, degrees: (angle: number) => Degrees, rotation: 0 | 90 | 180 | 270, cx: number, cy: number, width: number, height: number): void {
   const anchor = rotatedAnchor(rotation, width, height, cx, cy);
   page.drawImage(image, {
     x: anchor.x,
@@ -89,6 +90,7 @@ export async function buildScanPdf(images: ScanImage[], options: ScanOptions = {
 
   const pageSize = options.pageSize ?? 'fit';
   const margin = Math.min(72, Math.max(0, Math.round(options.margin ?? 24)));
+  const { PDFDocument, degrees } = await loadPdfLib();
   const document = await PDFDocument.create();
 
   for (const image of images) {
@@ -118,6 +120,7 @@ export async function buildScanPdf(images: ScanImage[], options: ScanOptions = {
       drawImage(
         page,
         embedded,
+        degrees,
         rotation,
         pageWidth / 2,
         pageHeight / 2,
@@ -138,6 +141,7 @@ export async function buildScanPdf(images: ScanImage[], options: ScanOptions = {
     drawImage(
       page,
       embedded,
+      degrees,
       rotation,
       pageWidth / 2,
       pageHeight / 2,

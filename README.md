@@ -4,6 +4,10 @@
 
 **Live:** <https://sheaf.aimldashers.design/> · **Code:** <https://github.com/chavansrikar/sheaf>
 
+[![CI](https://img.shields.io/github/actions/workflow/status/chavansrikar/sheaf/ci.yml?branch=main&label=CI)](https://github.com/chavansrikar/sheaf/actions/workflows/ci.yml)
+[![Nightly](https://img.shields.io/github/actions/workflow/status/chavansrikar/sheaf/nightly.yml?label=Nightly)](https://github.com/chavansrikar/sheaf/actions/workflows/nightly.yml)
+[![License: MIT](https://img.shields.io/github/license/chavansrikar/sheaf)](LICENSE)
+
 PDFNest is a browser-based PDF, image, Office, and text toolkit with **62 tools**. Every document is
 processed inside the tab with [pdf-lib](https://pdf-lib.js.org/) and [pdf.js](https://mozilla.github.io/pdf.js/).
 There is no upload endpoint, no document storage, and no account.
@@ -121,6 +125,7 @@ Open <http://localhost:3000>. `npm install` and `npm run dev` copy the pdf.js wo
 | `npm test` | Run all Vitest tests once. |
 | `npm run test:watch` | Watch mode. |
 | `npm run check` | Typecheck, tests, and production build in one command. |
+| `node scripts/check-budgets.mjs` | Per-route initial-JS gzip budgets and fontkit-leak check. Run after a build. |
 
 ## Architecture
 
@@ -137,6 +142,10 @@ Server (Vercel)
 There is deliberately no route that accepts a document. Files never enter a `FormData`, a `fetch` body,
 or storage. Closing the tab discards the in-memory copy; downloaded results remain on disk according to
 the browser's download settings. No task counter or entitlement state is kept anywhere.
+
+For the one-page layer diagram, folder map, and debugging guide, see
+[`docs/architecture/BLUEPRINT.md`](docs/architecture/BLUEPRINT.md); setup and the
+contribution checklist are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Project structure
 
@@ -213,8 +222,11 @@ node scripts/make-fixtures.mjs /tmp/opencode/sheaf-fixtures
 
 ## Documentation and deployment
 
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, commands, and the pull-request checklist.
+- [CHANGELOG.md](CHANGELOG.md): notable changes by version.
 - [DEPLOY.md](DEPLOY.md): GitHub, Vercel, environment variables, and the post-deploy checklist.
 - [LAUNCH.md](LAUNCH.md): positioning, launch copy, and distribution notes.
+- [docs/architecture/BLUEPRINT.md](docs/architecture/BLUEPRINT.md): one-page architecture blueprint.
 - [docs/README.md](docs/README.md): features, research (competitor audit), and deployment notes.
 
 Hosting the app is free on Vercel's Hobby tier. There is no database, queue, file storage, or paid

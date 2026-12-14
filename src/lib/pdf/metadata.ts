@@ -1,5 +1,6 @@
-import { PDFDocument, PDFName } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { loadPdf, pruneUnreachableObjects } from './io';
 
 /** The editable metadata fields, all stored as plain strings for form state. */
@@ -88,6 +89,7 @@ export async function writePdfMetadata(
   input: PdfInput,
   options: WriteMetadataOptions,
 ): Promise<Uint8Array> {
+  const { PDFName } = await loadPdfLib();
   const document = await loadPdf(input.data);
   if (!document.getPageCount()) {
     throw new RangeError('This PDF has no pages to save.');
@@ -111,7 +113,7 @@ export async function writePdfMetadata(
   // Drop the now-unreachable XMP stream (and any other orphaned objects) so
   // the old metadata bytes are not serialized back into the file, and save
   // without object streams so nothing removed can hide inside one.
-  pruneUnreachableObjects(document);
+  await pruneUnreachableObjects(document);
   return document.save({ useObjectStreams: false });
 }
 

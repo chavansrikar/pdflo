@@ -1,5 +1,6 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { listAttachments } from './attachments';
 import { PdfError } from './errors';
 
@@ -34,7 +35,8 @@ function dateText(date: Date | undefined): string | null {
   return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
 }
 
-function collectFonts(document: PDFDocument): string[] {
+async function collectFonts(document: PDFDocument): Promise<string[]> {
+  const { PDFArray, PDFDict, PDFName } = await loadPdfLib();
   const fonts = new Set<string>();
   for (const page of document.getPages()) {
     const resources = page.node.lookupMaybe(PDFName.of('Resources'), PDFDict);
@@ -68,6 +70,8 @@ function collectFonts(document: PDFDocument): string[] {
 export async function getPdfInfo(input: PdfInput): Promise<PdfInfo> {
   if (input.data.length === 0) throw new PdfError('That file is empty.', 'empty');
 
+  const { PDFDocument, PDFName } = await loadPdfLib();
+
   let document: PDFDocument;
   let encrypted = false;
   try {
@@ -95,6 +99,8 @@ export async function getPdfInfo(input: PdfInput): Promise<PdfInfo> {
     }
   }
 
+  const fonts = encrypted ? [] : await collectFonts(document);
+
   return {
     fileName: input.name,
     fileSize: input.data.byteLength,
@@ -113,7 +119,7 @@ export async function getPdfInfo(input: PdfInput): Promise<PdfInfo> {
     creationDate: dateText(document.getCreationDate()),
     modificationDate: dateText(document.getModificationDate()),
     encrypted,
-    fonts: encrypted ? [] : collectFonts(document),
+    fonts,
     attachments,
     hasForms,
     hasOutlines,

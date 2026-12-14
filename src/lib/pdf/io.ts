@@ -1,6 +1,7 @@
-import { PDFArray, PDFDict, PDFDocument, PDFRef, PDFStream } from 'pdf-lib';
+import type { PDFArray, PDFDict, PDFDocument, PDFRef, PDFStream } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { MAX_PDF_BYTES, PdfError } from './errors';
+import { loadPdfLib } from './pdf-lib-lazy';
 
 /**
  * Read a PDF from a File without sending it anywhere. Validates size and the
@@ -34,6 +35,7 @@ export function assertPdfBytes(data: Uint8Array, name = 'This file'): void {
 }
 
 export async function loadPdf(data: Uint8Array): Promise<PDFDocument> {
+  const { PDFDocument } = await loadPdfLib();
   try {
     return await PDFDocument.load(data, { updateMetadata: false });
   } catch (error) {
@@ -60,6 +62,7 @@ export async function getPageCount(
   // encrypted object streams, which it cannot read without decrypting.
   if (options.ignoreEncryption) {
     try {
+      const { PDFDocument } = await loadPdfLib();
       const document = await PDFDocument.load(data, {
         ignoreEncryption: true,
         updateMetadata: false,
@@ -204,10 +207,10 @@ export function assertWinAnsiText(text: string, label = 'This text'): string {
  *
  * Traversal follows refs through dicts, arrays, and stream dicts with a
  * visited set (pages form cycles via `/Parent`), then deletes everything
- * that was not reached via `context.delete(ref)`. Returns how many objects
- * were removed.
+ * that was not reached via `context.delete(ref)`.
  */
-export function pruneUnreachableObjects(document: PDFDocument): number {
+export async function pruneUnreachableObjects(document: PDFDocument): Promise<void> {
+  const { PDFArray, PDFDict, PDFRef, PDFStream } = await loadPdfLib();
   const context = document.context;
   const live = new Set<PDFRef>();
   const visited = new Set<object>();
@@ -248,11 +251,9 @@ export function pruneUnreachableObjects(document: PDFDocument): number {
     }
   }
 
-  let deleted = 0;
   for (const [ref] of context.enumerateIndirectObjects()) {
-    if (!live.has(ref) && context.delete(ref)) deleted += 1;
+    if (!live.has(ref)) context.delete(ref);
   }
-  return deleted;
 }
 
 /**

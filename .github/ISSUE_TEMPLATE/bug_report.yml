@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a tool that fails, crashes, or produces a wrong file
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** attach real client documents —
+        a small synthetic PDF that reproduces the problem is enough
+        (`node scripts/make-fixtures.mjs /tmp/opencode/sheaf-fixtures` makes some).
+        For a security vulnerability, do not open an issue here; follow
+        [SECURITY.md](../../SECURITY.md) instead.
+  - type: input
+    id: tool-route
+    attributes:
+      label: Tool and route
+      description: The tool you used and its URL path, e.g. merge-pdf at /tools/merge-pdf.
+      placeholder: "e.g. compress-pdf (/tools/compress-pdf)"
+    validations:
+      required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, step by step, and what went wrong.
+      placeholder: |
+        1. Opened …
+        2. Uploaded …
+        3. Clicked Run …
+        Expected …, got …
+    validations:
+      required: true
+  - type: textarea
+    id: input-file
+    attributes:
+      label: Input file characteristics (no real documents, please)
+      description: Format, page count, file size, password-protected or damaged, text layer or scanned — anything that might matter.
+      placeholder: "e.g. 12-page scanned PDF, no text layer, ~4 MB"
+    validations:
+      required: false
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: "e.g. Firefox 140 on Fedora, Chrome 138 on Android"
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Browser console errors (optional)
+      description: Open DevTools → Console and copy anything red. In development builds, `[PDFNest] <tool>:<action> failed` lines include the real error.
+      render: text
+    validations:
+      required: false

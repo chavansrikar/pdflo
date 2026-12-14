@@ -1,8 +1,9 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { PDFDocument } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import type { NamedBytes, PdfInput, ProgressCallback } from '@/types/pdf';
 import { padNumber, safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { yieldToBrowser } from './progress';
 
 type PdfJsModule = typeof import('pdfjs-dist');
@@ -172,6 +173,7 @@ export async function compressPdf(
   level: CompressionLevel,
   onProgress?: ProgressCallback,
 ): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
   const document = await openDocument(input.data);
   const total = document.numPages;
   if (!total) {
@@ -355,6 +357,7 @@ export async function grayscalePdf(
   input: PdfInput,
   onProgress?: ProgressCallback,
 ): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
   const document = await openDocument(input.data);
   const total = document.numPages;
   if (!total) {

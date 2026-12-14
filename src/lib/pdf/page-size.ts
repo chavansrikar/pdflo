@@ -1,5 +1,5 @@
-import { PDFDocument, degrees } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf } from './io';
 import { copyPdfMetadata } from './metadata';
@@ -67,6 +67,7 @@ export function contentBox(width: number, height: number, margin: number): Place
  * export from a new app.
  */
 export async function resizePdf(input: PdfInput, options: PageSizeOptions): Promise<Uint8Array> {
+  const { PDFDocument, degrees } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pageCount = source.getPageCount();
   if (!pageCount) throw new PdfError('This PDF has no pages.', 'empty');

@@ -16,6 +16,7 @@ import {
   compressPdfToTargetSize,
   type CompressionLevel,
 } from '@/lib/pdf/render';
+import { compressPdfLossless } from '@/lib/pdf/compress-lossless';
 
 type Level = {
   id: 'light' | 'balanced' | 'strong';
@@ -57,7 +58,7 @@ const TARGET_CHIPS: Array<{ label: string; kb: number }> = [
   { label: '2MB', kb: 2048 },
 ];
 
-type CompressMode = 'preset' | 'target';
+type CompressMode = 'preset' | 'target' | 'lossless';
 
 export function CompressTool() {
   const single = useSinglePdf();
@@ -94,6 +95,30 @@ export function CompressTool() {
     single.setFileError(null);
 
     await run('compress', async () => {
+      if (mode === 'lossless') {
+        setProgress({
+          done: 0,
+          total: 1,
+          label: 'Compressing losslessly — keeping text, links and forms…',
+        });
+        const bytes = await compressPdfLossless(file);
+        const saved = originalSize - bytes.byteLength;
+        const percent = originalSize > 0 ? Math.round((saved / originalSize) * 100) : 0;
+        const smaller = saved > 0;
+
+        return {
+          name: `${safeBaseName(file.name)}-compressed.pdf`,
+          blob: bytesToBlob(bytes),
+          meta:
+            `${formatBytes(originalSize)} → ${formatBytes(bytes.byteLength)}` +
+            ` · Lossless: text, links and forms preserved` +
+            `${smaller ? ` · ${percent}% smaller` : ''}`,
+          note: smaller
+            ? `Saved ${formatBytes(saved)}. Lossless: text, links and forms preserved — pages were copied, not rasterized, so nothing lost quality.`
+            : 'Already optimized — no lossless savings found. Lossless: text, links and forms preserved, and your original file is returned unchanged.',
+        };
+      }
+
       if (mode === 'target') {
         // The ladder is binary-searched (rungs probe out of order), so the
         // progress label stays generic; the final result names the rung used.
@@ -202,6 +227,14 @@ export function CompressTool() {
                 >
                   Target file size
                 </RadioPill>
+                <RadioPill
+                  name="compression-mode"
+                  value="lossless"
+                  checked={mode === 'lossless'}
+                  onChange={() => setMode('lossless')}
+                >
+                  Lossless — keep text &amp; quality
+                </RadioPill>
               </SegmentedControl>
             </div>
           </fieldset>
@@ -266,6 +299,18 @@ export function CompressTool() {
             </fieldset>
           ) : null}
 
+          {mode === 'lossless' ? (
+            <fieldset disabled={busy}>
+              <legend className="text-sm font-medium text-ink">Lossless compression</legend>
+              <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                Pages are copied, never rasterized, so text, vector graphics, links and forms
+                stay exactly as they are. Savings come only from repacking the file and dropping
+                unused objects, so an already-optimized PDF may not shrink. DPI and quality
+                settings do not apply in this mode and are disabled.
+              </p>
+            </fieldset>
+          ) : null}
+
           {mode === 'preset' ? (
           <fieldset disabled={busy}>
             <legend className="text-sm font-medium text-ink">Compression level</legend>
@@ -310,11 +355,19 @@ export function CompressTool() {
           </fieldset>
           ) : null}
 
-          <Alert tone="info">
-            <strong className="font-medium text-ink">Before you compress:</strong> this tool rebuilds each
-            page as a JPEG, so text stops being selectable or searchable. That trade-off is what makes it work
-            on scans. Keep the original for anything you may need to search later.
-          </Alert>
+          {mode === 'lossless' ? (
+            <Alert tone="info">
+              <strong className="font-medium text-ink">Lossless mode:</strong> pages are copied
+              without rasterizing, so text stays selectable and searchable, and links and forms
+              are preserved. This mode cannot shrink scans much — use a preset level for those.
+            </Alert>
+          ) : (
+            <Alert tone="info">
+              <strong className="font-medium text-ink">Before you compress:</strong> this tool rebuilds each
+              page as a JPEG, so text stops being selectable or searchable. That trade-off is what makes it work
+              on scans. Keep the original for anything you may need to search later.
+            </Alert>
+          )}
         </div>
       )}
 
@@ -343,11 +396,13 @@ export function CompressTool() {
 
       <RunBar
         label={
-          mode === 'target'
-            ? targetInvalid
-              ? 'Compress to target size'
-              : `Compress to ${formatBytes(targetBytes)}`
-            : `Compress · ${level.name}`
+          mode === 'lossless'
+            ? 'Compress losslessly'
+            : mode === 'target'
+              ? targetInvalid
+                ? 'Compress to target size'
+                : `Compress to ${formatBytes(targetBytes)}`
+              : `Compress · ${level.name}`
         }
         onRun={() => void compress()}
         disabled={!single.file || single.loadingFile || targetInvalid}
@@ -355,9 +410,11 @@ export function CompressTool() {
         icon={<Minimize2 className="h-4 w-4" aria-hidden="true" />}
         note={
           single.file
-            ? mode === 'target'
-              ? `${formatBytes(single.file.size)} in · target ${targetInvalid ? '—' : formatBytes(targetBytes)} · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to rebuild. Reaching a small target on a large file can take a few passes.`
-              : `${formatBytes(single.file.size)} in · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to rebuild. Large files can take a minute.`
+            ? mode === 'lossless'
+              ? `${formatBytes(single.file.size)} in · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to copy losslessly. Text, links and forms are preserved.`
+              : mode === 'target'
+                ? `${formatBytes(single.file.size)} in · target ${targetInvalid ? '—' : formatBytes(targetBytes)} · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to rebuild. Reaching a small target on a large file can take a few passes.`
+                : `${formatBytes(single.file.size)} in · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to rebuild. Large files can take a minute.`
             : 'Add a PDF to see how much smaller it can get.'
         }
       />

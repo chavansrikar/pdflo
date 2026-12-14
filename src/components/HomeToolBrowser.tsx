@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Search, Sparkles, X } from 'lucide-react';
+import { ChevronRight, History, Search, Sparkles, X } from 'lucide-react';
 import { ToolIcon } from '@/components/ToolIcon';
 import { toolMatchesQuery } from '@/components/tool-search';
+import { useRecentTools } from '@/hooks/use-frecency';
 import { POPULAR_TOOLS, TOOLS, type Tool, type ToolCategory } from '@/lib/tools';
 
 type FilterId = 'all' | ToolCategory;
@@ -56,6 +57,7 @@ function ToolList({ tools }: { tools: readonly Tool[] }) {
 export function HomeToolBrowser() {
   const [active, setActive] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
+  const { recent } = useRecentTools();
   const trimmed = query.trim();
 
   const filtered = useMemo(
@@ -73,6 +75,16 @@ export function HomeToolBrowser() {
   );
 
   const showPopular = !trimmed && active === 'all';
+
+  const recentTools = useMemo(
+    () =>
+      recent
+        .map((visit) => TOOLS.find((tool) => tool.slug === visit.slug))
+        .filter((tool): tool is (typeof TOOLS)[number] => Boolean(tool)),
+    [recent],
+  );
+
+  const showRecent = !trimmed && recentTools.length > 0;
 
   return (
     <section className="border-b border-line lg:hidden">
@@ -131,6 +143,37 @@ export function HomeToolBrowser() {
             </button>
           ))}
         </div>
+
+        {showRecent ? (
+          <div className="mt-5">
+            <h3
+              id="home-recent-tools"
+              className="flex items-center gap-1.5 text-sm font-semibold text-ink"
+            >
+              <History className="h-3.5 w-3.5 text-mint-700" aria-hidden="true" />
+              Jump back in
+            </h3>
+            <div
+              aria-labelledby="home-recent-tools"
+              className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {recentTools.map((tool) => (
+                <Link
+                  key={tool.slug}
+                  href={`/tools/${tool.slug}`}
+                  className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 transition-colors hover:border-mint-400 active:bg-mint-50"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint-50 text-mint-700">
+                    <ToolIcon name={tool.icon} className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="whitespace-nowrap text-sm font-semibold text-ink">
+                    {tool.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {showPopular ? (
           <>

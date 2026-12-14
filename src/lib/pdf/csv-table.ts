@@ -1,5 +1,6 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { PDFFont, PDFPage } from 'pdf-lib';
 import type { PdfInput, ProgressCallback } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
 
@@ -245,6 +246,7 @@ function truncateCell(text: string, font: PDFFont, size: number, maxWidth: numbe
 export async function csvToPdf(rows: string[][], options: CsvToPdfOptions): Promise<Uint8Array> {
   if (!rows.length) throw new PdfError('This CSV has no rows to convert.', 'empty');
 
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const document = await PDFDocument.create();
   const regular = await document.embedFont(StandardFonts.Helvetica);
   const bold = await document.embedFont(StandardFonts.HelveticaBold);

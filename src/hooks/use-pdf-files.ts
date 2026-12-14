@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { friendlyError } from '@/lib/pdf/errors';
+import { friendlyError, PdfError } from '@/lib/pdf/errors';
 import { getPageCount, readPdfFile } from '@/lib/pdf/io';
 import { uid } from '@/lib/format';
 
@@ -78,11 +78,20 @@ export function useSinglePdf({
   return { file, addFiles, clear, replace, fileError, loadingFile, setFileError, setFile };
 }
 
+/**
+ * Aggregate ceiling for files held in memory in multi mode. Each file is
+ * capped at 200 MB by `readPdfFile`, but thirty of those would exhaust a
+ * browser tab, so additions that would push the held total past 400 MB are
+ * rejected instead of silently evicting files the user already picked.
+ */
+const MAX_TOTAL_PDF_BYTES = 400 * 1024 * 1024;
+
 /** Multiple-PDF selection, preserving order, for the merge tool. */
 export function useMultiPdf() {
   const [items, setItems] = useState<PdfItem[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loadingFile, setLoadingFile] = useState(false);
+  const totalBytes = items.reduce((sum, item) => sum + item.size, 0);
 
   const addFiles = useCallback(async (files: File[]) => {
     if (!files.length) return;
@@ -91,11 +100,21 @@ export function useMultiPdf() {
 
     const next: PdfItem[] = [];
     const errors: string[] = [];
+    // Held bytes plus this batch's accepted files, so a single drop cannot
+    // slip past the aggregate cap one file at a time.
+    let runningTotal = totalBytes;
 
     for (const candidate of files) {
       try {
         const source = await readPdfFile(candidate);
+        if (runningTotal + candidate.size > MAX_TOTAL_PDF_BYTES) {
+          throw new PdfError(
+            'Adding this file would bring the total over the 400 MB limit. Remove some files first, then try again.',
+            'too-large',
+          );
+        }
         const pages = await getPageCount(source.data);
+        runningTotal += candidate.size;
         next.push({
           id: uid(),
           name: source.name,
@@ -111,7 +130,7 @@ export function useMultiPdf() {
     if (errors.length) setFileError(errors[0]!);
     if (next.length) setItems((current) => [...current, ...next]);
     setLoadingFile(false);
-  }, []);
+  }, [totalBytes]);
 
   const remove = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));
@@ -161,5 +180,5 @@ export function useMultiPdf() {
     setFileError(null);
   }, []);
 
-  return { items, addFiles, remove, move, reorder, replace, clear, fileError, loadingFile, setFileError };
+  return { items, addFiles, remove, move, reorder, replace, clear, fileError, loadingFile, setFileError, totalBytes };
 }

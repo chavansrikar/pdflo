@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { loadPdfLib } from './pdf-lib-lazy';
 import type { EditableLine } from './edit';
 import { sanitizeEditableText } from './edit';
 import { PdfError } from './errors';
@@ -13,6 +13,7 @@ export async function addInvisibleTextLayer(
   input: Uint8Array,
   pageLines: Record<number, EditableLine[]>,
 ): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts } = await loadPdfLib();
   const pdf = await PDFDocument.load(input, { updateMetadata: false });
   const pages = pdf.getPages();
   const font = await pdf.embedFont(StandardFonts.Helvetica);

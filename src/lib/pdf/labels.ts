@@ -1,5 +1,5 @@
-import { PDFDocument, PDFName, PDFNumber, PDFString } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
 
@@ -24,6 +24,7 @@ const STYLE_NAMES: Record<PageLabelStyle, string> = {
 
 /** Adds PDF page labels so viewers show i, ii, 1, 2 instead of only 1, 2, 3. */
 export async function addPageLabels(input: PdfInput, ranges: PageLabelRange[]): Promise<Uint8Array> {
+  const { PDFDocument, PDFName, PDFNumber, PDFString } = await loadPdfLib();
   const pdf = await PDFDocument.load(input.data, { updateMetadata: false });
   const count = pdf.getPageCount();
   if (!ranges.length) throw new PdfError('Add at least one label range.', 'empty');

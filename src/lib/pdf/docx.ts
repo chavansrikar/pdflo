@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts, type PDFFont, rgb } from 'pdf-lib';
+import type { PDFFont } from 'pdf-lib';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 
 export type DocxPageSize = 'a4' | 'letter';
@@ -218,6 +219,7 @@ function blockStyle(block: DocBlock, fontSize: number) {
 
 /** Convert a .docx entirely in the browser. No network request is made. */
 export async function docxToPdf(data: ArrayBuffer, options: DocxToPdfOptions): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const { default: JSZip } = await import('jszip');
   const zip = await JSZip.loadAsync(data);
   const documentFile = zip.file('word/document.xml');

@@ -1,5 +1,6 @@
-import { PDFDocument, type PDFImage } from 'pdf-lib';
+import type { PDFImage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { sealPdf } from './io';
@@ -39,6 +40,7 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
   if (images.length > 100) throw new RangeError('Create PDFs from 100 images or fewer at a time.');
 
   const margin = Math.min(144, Math.max(0, Math.round(options.margin)));
+  const { PDFDocument } = await loadPdfLib();
   const document = await PDFDocument.create();
 
   for (const image of images) {

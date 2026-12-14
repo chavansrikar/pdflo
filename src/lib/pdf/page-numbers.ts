@@ -1,5 +1,5 @@
-import { StandardFonts } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { loadPdf, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
@@ -61,6 +61,7 @@ export async function addPageNumbers(input: PdfInput, options: PageNumberOptions
   const margin = Math.min(200, Math.max(0, Math.round(options.margin)));
   const startAt = Math.min(9999, Math.max(1, Math.round(options.startAt)));
 
+  const { StandardFonts } = await loadPdfLib();
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new RangeError('This PDF has no pages.');

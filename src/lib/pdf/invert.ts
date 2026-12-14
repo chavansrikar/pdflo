@@ -1,5 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
 import type { PdfInput, ProgressCallback } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { yieldToBrowser } from './progress';
@@ -105,6 +105,7 @@ export async function invertPdf(
     throw new RangeError('Invert 250 pages or fewer at a time. Split the PDF first.');
   }
 
+  const { PDFDocument } = await loadPdfLib();
   const output = await PDFDocument.create();
   try {
     for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {

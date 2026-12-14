@@ -1,5 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { MAX_FILES, MAX_TOTAL_PAGES, PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
 
@@ -15,6 +15,7 @@ export async function mergePdfs(inputs: PdfInput[]): Promise<Uint8Array> {
     throw new RangeError(`Merge up to ${MAX_FILES} files at a time.`);
   }
 
+  const { PDFDocument } = await loadPdfLib();
   const output = await PDFDocument.create();
   let totalPages = 0;
 

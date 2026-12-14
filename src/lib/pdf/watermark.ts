@@ -1,5 +1,6 @@
-import { StandardFonts, degrees, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { Degrees, PDFFont, PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { loadPdf, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
@@ -19,6 +20,7 @@ export type WatermarkOptions = {
 function drawCentered(
   page: PDFPage,
   text: string,
+  degrees: (angle: number) => Degrees,
   settings: {
     font: PDFFont;
     size: number;
@@ -67,6 +69,7 @@ export async function addWatermark(input: PdfInput, options: WatermarkOptions): 
   const opacity = Math.min(1, Math.max(0.02, options.opacity));
   const color = parseHexColor(options.color, '#6B7280');
 
+  const { StandardFonts, degrees } = await loadPdfLib();
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new RangeError('This PDF has no pages.');
@@ -91,7 +94,7 @@ export async function addWatermark(input: PdfInput, options: WatermarkOptions): 
 
       for (let row = 0; row < rows; row += 1) {
         for (let column = 0; column < columns; column += 1) {
-          drawCentered(page, text, {
+          drawCentered(page, text, degrees, {
             font,
             size: tileSize,
             color,
@@ -107,7 +110,7 @@ export async function addWatermark(input: PdfInput, options: WatermarkOptions): 
       const naturalWidth = font.widthOfTextAtSize(text, fontSize);
       const size = naturalWidth > maxWidth ? fontSize * (maxWidth / naturalWidth) : fontSize;
 
-      drawCentered(page, text, {
+      drawCentered(page, text, degrees, {
         font,
         size,
         color,

@@ -1,5 +1,6 @@
-import { PDFDocument, PDFName, type PDFEmbeddedPage, type PDFPage } from 'pdf-lib';
+import type { PDFEmbeddedPage, PDFPage } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { PdfError } from './errors';
 import { loadPdf, sealPdf } from './io';
@@ -22,6 +23,7 @@ export async function splitPdfHalves(input: PdfInput, orientation: HalvesOrienta
   if (orientation !== 'top-bottom' && orientation !== 'left-right') {
     throw new RangeError('Choose how to halve the pages.');
   }
+  const { PDFDocument, PDFName } = await loadPdfLib();
   const source = await loadPdf(input.data);
   const pages = source.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');

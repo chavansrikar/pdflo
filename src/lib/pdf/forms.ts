@@ -1,14 +1,6 @@
-import {
-  PDFButton,
-  PDFCheckBox,
-  PDFDocument,
-  PDFDropdown,
-  PDFRadioGroup,
-  PDFSignature,
-  PDFTextField,
-  StandardFonts,
-} from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
+import { loadPdfLib } from './pdf-lib-lazy';
 import { PdfError } from './errors';
 import { assertWinAnsiText, sanitizeWinAnsiText, sealPdf } from './io';
 
@@ -28,6 +20,7 @@ export function isFillableField(field: FormFieldInfo): boolean {
 }
 
 async function load(input: Uint8Array): Promise<PDFDocument> {
+  const { PDFDocument } = await loadPdfLib();
   try {
     return await PDFDocument.load(input, { updateMetadata: true });
   } catch (error) {
@@ -49,6 +42,8 @@ async function load(input: Uint8Array): Promise<PDFDocument> {
  * types are reported as such so the UI can show them as not fillable.
  */
 export async function inspectFormFields(data: Uint8Array): Promise<FormFieldInfo[]> {
+  const { PDFButton, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFSignature, PDFTextField } =
+    await loadPdfLib();
   const document = await load(data);
   const form = document.getForm();
   return form.getFields().map((field) => {
@@ -90,6 +85,8 @@ export async function fillPdfForm(
   values: Record<string, string>,
   flatten: boolean,
 ): Promise<Uint8Array> {
+  const { PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFTextField, StandardFonts } =
+    await loadPdfLib();
   const document = await load(input.data);
   const form = document.getForm();
   let changed = 0;

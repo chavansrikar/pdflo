@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, History, Search, Sparkles, Star, X } from 'lucide-react';
 import { ToolCard, TOOL_GRID } from '@/components/ToolCard';
 import { Badge } from '@/components/ui';
+import { useFavorites, useRecentTools } from '@/hooks/use-frecency';
 import {
   POPULAR_SLUGS,
   TOOL_CATEGORIES,
@@ -15,11 +16,12 @@ import {
 import { cx } from '@/lib/format';
 import { toolMatchesQuery } from '@/components/tool-search';
 
-type Filter = 'all' | 'popular' | 'workflows' | ToolCategory;
+type Filter = 'all' | 'popular' | 'favorites' | 'workflows' | ToolCategory;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'all', label: 'All tools' },
   { id: 'popular', label: 'Popular' },
+  { id: 'favorites', label: 'Favorites' },
   { id: 'workflows', label: 'Workflows' },
   ...Object.entries(TOOL_CATEGORIES).map(([id, value]) => ({
     id: id as ToolCategory,
@@ -118,6 +120,8 @@ function WorkflowCard({ workflow }: { workflow: Workflow }) {
 export function ToolsDirectory() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const { favorites } = useFavorites();
+  const { recent } = useRecentTools();
   const inputRef = useRef<HTMLInputElement>(null);
   const urlReadyRef = useRef(false);
   const trimmed = query.trim();
@@ -180,7 +184,7 @@ export function ToolsDirectory() {
     })).filter((group) => group.tools.length > 0);
 
     if (filter === 'all') return categories;
-    if (filter === 'popular' || filter === 'workflows') return [];
+    if (filter === 'popular' || filter === 'favorites' || filter === 'workflows') return [];
     return categories.filter((group) => group.category === filter);
   }, [trimmed, filter]);
 
@@ -193,6 +197,29 @@ export function ToolsDirectory() {
   );
 
   const showPopular = (filter === 'all' || filter === 'popular') && popularResults.length > 0;
+
+  // Favorites keep their saved order (most recently starred first) and
+  // still respect the search box. Unknown/dropped slugs are skipped.
+  const favoriteResults = useMemo(
+    () =>
+      favorites
+        .map((slug) => TOOLS.find((tool) => tool.slug === slug))
+        .filter(
+          (tool): tool is (typeof TOOLS)[number] =>
+            Boolean(tool) && toolMatchesQuery(tool as (typeof TOOLS)[number], trimmed),
+        ),
+    [favorites, trimmed],
+  );
+
+  const recentTools = useMemo(
+    () =>
+      recent
+        .map((visit) => TOOLS.find((tool) => tool.slug === visit.slug))
+        .filter((tool): tool is (typeof TOOLS)[number] => Boolean(tool)),
+    [recent],
+  );
+
+  const showRecent = !trimmed && filter === 'all' && recentTools.length > 0;
 
   return (
     <div>
@@ -253,11 +280,41 @@ export function ToolsDirectory() {
         </div>
 
         <p aria-live="polite" className="mt-2 text-[11px] tabular-nums text-ink-muted">
-          {trimmed
-            ? `${results.length} ${results.length === 1 ? 'tool' : 'tools'} match “${trimmed}”`
-            : `${TOOLS.length} tools — press ⌘K or / to search`}
+          {filter === 'favorites'
+            ? trimmed
+              ? `${favoriteResults.length} ${favoriteResults.length === 1 ? 'favorite' : 'favorites'} match “${trimmed}”`
+              : favorites.length
+                ? `${favoriteResults.length} ${favoriteResults.length === 1 ? 'favorite' : 'favorites'} saved on this device`
+                : 'No favorites yet — tap the star on any tool'
+            : trimmed
+              ? `${results.length} ${results.length === 1 ? 'tool' : 'tools'} match “${trimmed}”`
+              : `${TOOLS.length} tools — press ⌘K or / to search`}
         </p>
       </div>
+
+      {showRecent ? (
+        <section className="mt-5" aria-labelledby="directory-recent-tools">
+          <div>
+            <h2
+              id="directory-recent-tools"
+              className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+            >
+              <History className="h-4 w-4 text-mint-700" aria-hidden="true" />
+              Jump back in
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+              Your most recent tools on this device.
+            </p>
+          </div>
+          <div className="-mx-1 mt-4 flex gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {recentTools.map((tool) => (
+              <div key={tool.slug} className="w-[168px] shrink-0 sm:w-[190px]">
+                <ToolCard slug={tool.slug} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {!trimmed && filter !== 'workflows' ? (
         <div className="mt-5 flex flex-col gap-3 rounded-xl border border-mint-200 bg-mint-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -296,6 +353,38 @@ export function ToolsDirectory() {
               <WorkflowCard key={workflow.id} workflow={workflow} />
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {filter === 'favorites' ? (
+        <section className="mt-8" aria-labelledby="favorite-tools">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 id="favorite-tools" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+                <Star className="h-4 w-4 text-amber-500" fill="currentColor" aria-hidden="true" />
+                Favorites
+              </h2>
+              <p className="mt-1 text-xs text-ink-muted">Tools you starred on this device.</p>
+            </div>
+            <span className="text-[11px] text-ink-muted">
+              {favoriteResults.length} {favoriteResults.length === 1 ? 'tool' : 'tools'}
+            </span>
+          </div>
+          {favorites.length === 0 ? (
+            <p className="mt-6 rounded-xl border border-line bg-white p-5 text-sm text-ink-muted">
+              No favorites yet. Tap the star on any tool and it will be kept here.
+            </p>
+          ) : favoriteResults.length ? (
+            <div className={cx(TOOL_GRID, 'mt-4')}>
+              {favoriteResults.map((tool) => (
+                <ToolCard key={tool.slug} slug={tool.slug} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 rounded-xl border border-line bg-white p-5 text-sm text-ink-muted">
+              No favorite matches “{trimmed}”. Try another word or clear the search.
+            </p>
+          )}
         </section>
       ) : null}
 
@@ -345,7 +434,7 @@ export function ToolsDirectory() {
         </section>
       ) : null}
 
-      {trimmed && results.length === 0 ? (
+      {trimmed && results.length === 0 && filter !== 'favorites' ? (
         <div className="mt-10 rounded-xl border border-line bg-white p-8 text-center">
           <p className="text-sm font-medium text-ink">No tool matches “{trimmed}”.</p>
           <p className="mt-1 text-sm text-ink-muted">
@@ -354,7 +443,7 @@ export function ToolsDirectory() {
         </div>
       ) : null}
 
-      {filter !== 'popular' && filter !== 'workflows' ? (
+      {filter !== 'popular' && filter !== 'favorites' && filter !== 'workflows' ? (
         <div className="mt-10 space-y-10">
           {groups.map((group) => (
             <section key={group.category} aria-labelledby={`category-${group.category}`}>
@@ -379,7 +468,7 @@ export function ToolsDirectory() {
         </div>
       ) : null}
 
-      {!trimmed && filter !== 'popular' && filter !== 'workflows' ? (
+      {!trimmed && filter !== 'popular' && filter !== 'favorites' && filter !== 'workflows' ? (
         <div className="mt-12 flex flex-col gap-2 rounded-xl border border-line bg-cream p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed text-ink-soft">
             <Badge tone="mint" className="mr-2">
