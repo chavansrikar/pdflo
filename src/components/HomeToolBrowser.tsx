@@ -19,29 +19,34 @@ const FILTERS: Array<{ id: FilterId; label: string }> = [
   { id: 'secure', label: 'Secure' },
 ];
 
-function ToolRow({ tool }: { tool: Tool }) {
+function ToolTile({ tool }: { tool: Tool }) {
   return (
     <Link
       href={`/tools/${tool.slug}`}
-      className="flex min-h-[68px] touch-manipulation items-center gap-3 px-3 py-3 transition-colors hover:bg-mint-50/60 active:bg-mint-50"
+      className="flex min-h-[118px] touch-manipulation flex-col rounded-xl border border-line bg-white p-3 shadow-sm transition-colors hover:border-mint-400 hover:bg-mint-50/60 active:bg-mint-50"
     >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
-        <ToolIcon name={tool.icon} className="h-4 w-4" aria-hidden="true" />
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mint-50 text-mint-700">
+        <ToolIcon name={tool.icon} className="h-[18px] w-[18px]" aria-hidden="true" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-ink">{tool.name}</span>
-        <span className="mt-0.5 block truncate text-[11px] text-ink-muted">{tool.blurb}</span>
+      <span className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-ink">
+        {tool.name}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+      <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-muted">{tool.blurb}</span>
     </Link>
   );
 }
 
+/**
+ * Responsive tile grid instead of a single linear column: 2 columns on
+ * phones, 3 from 420px, 4 from sm — so most-used and category tools take
+ * roughly half the vertical scroll at 375px (same rhythm as the desktop
+ * ToolCard grid in the directory).
+ */
 function ToolList({ tools }: { tools: readonly Tool[] }) {
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+    <div className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:grid-cols-4">
       {tools.map((tool) => (
-        <ToolRow key={tool.slug} tool={tool} />
+        <ToolTile key={tool.slug} tool={tool} />
       ))}
     </div>
   );
