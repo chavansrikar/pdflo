@@ -5,7 +5,7 @@ export default function ToolLoading() {
       <div className="mx-auto mt-6 grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-line" aria-hidden="true" />
       <div className="mx-auto mt-4 h-9 w-2/3 animate-pulse rounded bg-line" aria-hidden="true" />
       <div className="mx-auto mt-4 h-4 w-1/2 animate-pulse rounded bg-line" aria-hidden="true" />
-      <div className="mx-auto mt-6 h-80 w-full max-w-4xl animate-pulse rounded-2xl bg-line/60" aria-hidden="true" />
+      <div className="mx-auto mt-6 min-h-[480px] w-full max-w-4xl animate-pulse rounded-2xl bg-line/60 lg:min-h-[560px]" aria-hidden="true" />
     </div>
   );
 }
