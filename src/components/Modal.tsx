@@ -81,14 +81,14 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`relative w-full ${maxWidth} animate-fade-up rounded-3xl border border-line bg-cream p-6 shadow-lift sm:p-8`}
+        className={`relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto ${maxWidth} animate-fade-up rounded-3xl border border-line bg-cream p-6 shadow-lift sm:p-8`}
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="absolute right-4 top-4 inline-grid h-8 w-8 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
+          className="absolute right-4 top-4 inline-grid h-11 w-11 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
         >
           <X className="h-4 w-4" />
         </button>

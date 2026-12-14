@@ -183,7 +183,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Not yet. Remove the password with the app that created it, then rotate the unlocked file.',
       },
     ],
-    related: ['organize-pdf', 'crop-pdf', 'merge-pdf'],
+    related: ['organize-pdf', 'crop-pdf', 'merge-pdf', 'flip-pdf'],
   },
 
   {
@@ -329,7 +329,7 @@ export const ORGANIZE_TOOLS = [
         a: 'No. The new PDF is built with pdf-lib inside your browser tab. There is no upload endpoint.',
       },
     ],
-    related: ['organize-pdf', 'rotate-pdf', 'crop-pdf'],
+    related: ['organize-pdf', 'rotate-pdf', 'crop-pdf', 'booklet-pdf'],
   },
 
   {
@@ -506,5 +506,44 @@ export const ORGANIZE_TOOLS = [
       },
     ],
     related: ['merge-pdf', 'organize-pdf', 'reverse-pdf-pages'],
+  },
+  {
+    slug: 'booklet-pdf',
+    amount: 0,
+    name: 'Booklet',
+    h1: 'Make a printable booklet',
+    metaTitle: 'Booklet Maker — Impose Pages for Print & Fold',
+    metaDescription:
+      'Reorder PDF pages for saddle-stitch booklet printing: double-sided sheets you fold and staple. Pages are padded to a multiple of four. Free, no upload.',
+    blurb: 'Impose your pages two-up on double-width sheets so a folded stack reads in order, ready to staple.',
+    intro:
+      'Booklet imposition flips the page order so that when you print double-sided, fold each sheet in half, and staple on the fold, the pages read 1, 2, 3… in order. Page counts are padded with blanks to a multiple of four. Print at actual size (100%) with “flip on short edge” for landscape sheets.',
+    category: 'organize',
+    icon: 'booklet',
+    keywords: ['booklet pdf', 'booklet imposition', 'print booklet from pdf', 'saddle stitch pdf', 'foldable pdf booklet'],
+    steps: [
+      { title: 'Add your PDF', body: 'Drop in the finished document. Page size is kept; sheets become twice as wide.' },
+      { title: 'Impose booklet', body: 'PDFNest pads to a multiple of four pages and pairs pages side by side in print order.' },
+      { title: 'Print, fold, staple', body: 'Print double-sided at 100% (flip on short edge), fold each sheet in half, and staple along the fold.' },
+    ],
+    faqs: [
+      {
+        q: 'How do I print the booklet?',
+        a: 'Use your printer’s double-sided option at actual size (100%, no “fit to page”), set to flip on the short edge for these landscape sheets. Then fold every sheet in half with the printed cover outside and staple through the fold.',
+      },
+      {
+        q: 'Why were blank pages added?',
+        a: 'A folded booklet always needs a multiple of four pages (four pages per physical sheet). Missing pages are padded with blanks at the end, which land inside the back cover and centre spread where they belong.',
+      },
+      {
+        q: 'Will my pages shrink?',
+        a: 'Each source page is scaled to fit its half sheet preserving aspect ratio. If your pages vary in size, they are fitted to the first page’s height — check the print preview at 100% before committing paper.',
+      },
+      {
+        q: 'Is anything uploaded?',
+        a: 'No. Imposition copies pages with pdf-lib inside your browser tab and downloads the booklet PDF locally.',
+      },
+    ],
+    related: ['n-up-pdf', 'merge-pdf', 'split-pdf'],
   },
 ] as const satisfies readonly Tool[];

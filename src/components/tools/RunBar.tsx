@@ -47,7 +47,7 @@ export function RunBar({
 
   return (
     <>
-      <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 border-t border-line bg-paper/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:mt-5 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-5 sm:backdrop-blur-none lg:hidden">
+      <div className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 rounded-b-2xl border-t border-line bg-paper/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-ink-muted">
             {note ?? 'Unlimited tasks · always free · no ads · no account.'}

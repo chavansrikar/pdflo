@@ -61,9 +61,9 @@ export function FileList({
           const pdf = isPdfItem(item);
           const canEdit = pdf && Boolean(item.data);
           return (
-            <li key={item.id} className="flex items-center gap-3 px-3.5 py-3 sm:px-4">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-3 sm:px-4">
               {showOrder ? (
-                <span className="w-5 shrink-0 text-center text-xs tabular-nums text-ink-muted">
+                <span className="hidden w-5 shrink-0 text-center text-xs tabular-nums text-ink-muted min-[420px]:block">
                   {index + 1}
                 </span>
               ) : null}
@@ -117,10 +117,11 @@ export function FileList({
                     type="button"
                     onClick={() => setEditing({ item, tab: 'edit' })}
                     disabled={disabled}
-                    className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-mint-700 transition-colors hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:opacity-40"
+                    aria-label={`Edit ${item.name}`}
+                    className="inline-flex h-11 min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-mint-700 transition-colors hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 disabled:opacity-40"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    Edit
+                    <span className="hidden min-[420px]:inline">Edit</span>
                   </button>
                 ) : null}
                 {onMove ? (

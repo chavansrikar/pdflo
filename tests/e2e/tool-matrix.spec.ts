@@ -43,6 +43,12 @@ export const CASES: ToolCase[] = [
     ext: ['.pdf'],
   },
   {
+    slug: 'flip-pdf',
+    inputs: [{ files: [pdf()] }],
+    run: /^Flip pages/,
+    ext: ['.pdf'],
+  },
+  {
     slug: 'extract-pdf-pages',
     inputs: [{ files: [pdf()] }],
     run: /^Extract pages/,
@@ -66,6 +72,12 @@ export const CASES: ToolCase[] = [
     slug: 'n-up-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Make .* sheet/,
+    ext: ['.pdf'],
+  },
+  {
+    slug: 'booklet-pdf',
+    inputs: [{ files: [pdf()] }],
+    run: /^Make booklet/,
     ext: ['.pdf'],
   },
   {
@@ -102,6 +114,12 @@ export const CASES: ToolCase[] = [
     prepare: async (page) => {
       await page.locator('#metadata-title').fill('E2E fixture');
     },
+  },
+  {
+    slug: 'pdf-info',
+    inputs: [{ files: [pdf()] }],
+    run: /^Download result/,
+    ext: ['.json'],
   },
   {
     slug: 'edit-pdf',
@@ -285,6 +303,12 @@ export const CASES: ToolCase[] = [
     ext: ['.txt'],
   },
   {
+    slug: 'pdf-to-markdown',
+    inputs: [{ files: [pdf()] }],
+    run: /^Convert to Markdown/,
+    ext: ['.md'],
+  },
+  {
     slug: 'pdf-to-word',
     inputs: [{ files: [pdf()] }],
     run: /^Create Word file/,
@@ -393,6 +417,12 @@ export const CASES: ToolCase[] = [
     slug: 'grayscale-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Convert to grayscale/,
+    ext: ['.pdf'],
+  },
+  {
+    slug: 'invert-pdf',
+    inputs: [{ files: [pdf()] }],
+    run: /^Invert PDF/,
     ext: ['.pdf'],
   },
   {

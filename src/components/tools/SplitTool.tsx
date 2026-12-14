@@ -12,12 +12,13 @@ import { useTaskRunner } from '@/hooks/use-task-runner';
 import { formatBytes, safeBaseName } from '@/lib/format';
 import { buildSplitGroups, describeSplitGroups, type SplitMode } from '@/lib/pdf/ranges';
 import { MAX_SPLIT_BY_SIZE_PAGES, splitPdfBySize } from '@/lib/pdf/split-by-size';
+import { splitPdfHalves, type HalvesOrientation } from '@/lib/pdf/split-halves';
 import { splitPdf } from '@/lib/pdf/split';
 import type { NamedBytes } from '@/types/pdf';
 
 type PackageMode = 'individual' | 'zip';
 /** Local union: 'size' is handled here and never passed to the ranges helpers. */
-type SplitToolMode = SplitMode | 'size';
+type SplitToolMode = SplitMode | 'size' | 'halves';
 
 const SIZE_PRESETS_MB = [1, 5, 10, 25] as const;
 /** Matches the 200-output cap enforced by splitPdf at run time (preview-time check). */
@@ -31,6 +32,7 @@ export function SplitTool() {
   const [everyN, setEveryN] = useState('2');
   const [ranges, setRanges] = useState('1-');
   const [targetMb, setTargetMb] = useState('5');
+  const [halvesOrientation, setHalvesOrientation] = useState<HalvesOrientation>('top-bottom');
   const [packageMode, setPackageMode] = useState<PackageMode>('zip');
 
   const preview = useMemo(() => {
@@ -64,8 +66,25 @@ export function SplitTool() {
       };
     }
 
+    if (mode === 'halves') {
+      if (single.file.pages > 1000) {
+        return {
+          groups: [],
+          summary: '',
+          error: `Halving works with PDFs of 1,000 pages or fewer. This PDF has ${single.file.pages} pages.`,
+          targetBytes,
+        };
+      }
+      return {
+        groups: [],
+        summary: `${single.file.pages * 2} pages after halving (2 halves per page)`,
+        error: null as string | null,
+        targetBytes,
+      };
+    }
+
     try {
-      const groups = buildSplitGroups(mode, single.file.pages, {
+      const groups = buildSplitGroups(mode as SplitMode, single.file.pages, {
         everyN: Number(everyN),
         customRanges: ranges,
       });
@@ -119,6 +138,9 @@ export function SplitTool() {
         const bySize = await splitPdfBySize(file, targetBytes);
         outputs = bySize.outputs;
         oversizePages = bySize.oversizePages;
+      } else if (mode === 'halves') {
+        const halved = await splitPdfHalves(file, halvesOrientation);
+        outputs = [{ name: `${safeBaseName(file.name)}-halved.pdf`, data: halved.bytes }];
       } else {
         outputs = await splitPdf(file, groups);
       }
@@ -205,6 +227,9 @@ export function SplitTool() {
               <RadioPill name="split-mode" value="size" checked={mode === 'size'} onChange={(value) => setMode(value as SplitToolMode)}>
                 By file size
               </RadioPill>
+              <RadioPill name="split-mode" value="halves" checked={mode === 'halves'} onChange={(value) => setMode(value as SplitToolMode)}>
+                Halve pages
+              </RadioPill>
             </SegmentedControl>
 
             {mode === 'every' ? (
@@ -287,6 +312,19 @@ export function SplitTool() {
               </Field>
             ) : null}
 
+            {mode === 'halves' ? (
+              <Field label="Halve direction" hint="Top/bottom suits landscape spreads (A3 scans); left/right suits portrait double pages.">
+                <SegmentedControl label="Halve direction">
+                  <RadioPill name="halves-orientation" value="top-bottom" checked={halvesOrientation === 'top-bottom'} onChange={(value) => setHalvesOrientation(value as HalvesOrientation)}>
+                    Top / bottom
+                  </RadioPill>
+                  <RadioPill name="halves-orientation" value="left-right" checked={halvesOrientation === 'left-right'} onChange={(value) => setHalvesOrientation(value as HalvesOrientation)}>
+                    Left / right
+                  </RadioPill>
+                </SegmentedControl>
+              </Field>
+            ) : null}
+
             {preview?.error ? (
               <Alert tone="warning">{preview.error}</Alert>
             ) : preview ? (
@@ -342,7 +380,9 @@ export function SplitTool() {
           preview && !preview.error
             ? mode === 'size'
               ? 'Split by size'
-              : `Split into ${preview.groups.length} ${preview.groups.length === 1 ? 'file' : 'files'}`
+              : mode === 'halves'
+                ? 'Halve pages'
+                : `Split into ${preview.groups.length} ${preview.groups.length === 1 ? 'file' : 'files'}`
             : 'Split PDF'
         }
         onRun={split}

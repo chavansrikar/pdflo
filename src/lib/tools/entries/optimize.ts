@@ -75,7 +75,7 @@ export const OPTIMIZE_TOOLS = [
       { q: 'Will it reduce file size?', a: 'Often, but not always. Very detailed pages can stay large after JPEG encoding.' },
       { q: 'Is the PDF uploaded?', a: 'No. Rendering and encoding run inside this browser tab.' },
     ],
-    related: ['compress-pdf', 'pdf-to-jpg', 'clean-pdf'],
+    related: ['compress-pdf', 'pdf-to-jpg', 'clean-pdf', 'invert-pdf'],
   },
 
   {
@@ -211,5 +211,50 @@ export const OPTIMIZE_TOOLS = [
       },
     ],
     related: ['pdf-attachments', 'flatten-pdf', 'protect-pdf'],
+  },
+
+  {
+    amount: 0,
+    slug: 'invert-pdf',
+    name: 'Invert PDF',
+    h1: 'Invert a PDF for dark-mode reading',
+    metaTitle: 'Invert PDF Online — Dark Mode PDF Free & Private',
+    metaDescription:
+      'Invert a PDF for dark-mode reading in your browser. White backgrounds become black, so it is best on screen, not for printing. Pages are rasterized and text is not selectable. No uploads.',
+    blurb: 'Flip a PDF to dark mode: white becomes black and every colour inverts.',
+    intro:
+      'For reading at night or in a dark room, inverting turns a white page black and flips every other colour to its complement. Each page is rendered and rebuilt as an image, so text stops being selectable — and a black background is very ink-heavy if you print it.',
+    category: 'optimize',
+    icon: 'invert',
+    keywords: ['invert pdf', 'dark mode pdf', 'negative pdf', 'invert pdf colours', 'invert pdf colors without upload'],
+    steps: [
+      {
+        title: 'Add a PDF',
+        body: 'Drop in the document you want to read in dark mode. It stays on your device and is never uploaded.',
+      },
+      {
+        title: 'Invert',
+        body: 'Every page is rendered, colour-inverted, and rebuilt locally. White backgrounds become black, so check that photos and charts still read clearly.',
+      },
+      {
+        title: 'Download',
+        body: 'Save the inverted copy for reading on screen. Keep and print your original — the inverted copy wastes a lot of ink.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will text stay selectable after inverting?',
+        a: 'No. Pages are rebuilt as images, so text becomes pixels and is no longer searchable or copyable. Keep the original if you need a text layer.',
+      },
+      {
+        q: 'Why is the inverted copy bad to print?',
+        a: 'Inverting turns white page backgrounds black. On screen that is the point of dark mode, but on paper it means covering almost every sheet in ink. Print the original instead.',
+      },
+      {
+        q: 'Is the PDF uploaded to invert it?',
+        a: 'No. Rendering, inverting, and rebuilding happen locally in this browser tab.',
+      },
+    ],
+    related: ['grayscale-pdf', 'compress-pdf', 'repair-pdf'],
   },
 ] as const satisfies readonly Tool[];

@@ -44,7 +44,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => {
             const active =
               link.href === '/tools'
@@ -55,7 +55,7 @@ export function Header() {
                 key={link.label}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-md text-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 ${
+                className={`-my-2 rounded-md py-3 text-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 ${
                   active ? 'font-medium text-ink' : 'text-ink-soft'
                 }`}
               >
@@ -65,7 +65,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/pricing"
             className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500"
@@ -79,7 +79,7 @@ export function Header() {
 
         <button
           type="button"
-          className="inline-grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-xl text-ink transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 md:hidden"
+          className="inline-grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-xl text-ink transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-navigation"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -90,7 +90,7 @@ export function Header() {
       </div>
 
       {open ? (
-        <div id="mobile-navigation" className="border-t border-line bg-paper px-5 pb-5 pt-2 md:hidden">
+        <div id="mobile-navigation" className="border-t border-line bg-paper px-5 pb-5 pt-2 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <Link

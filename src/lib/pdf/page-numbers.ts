@@ -1,7 +1,7 @@
 import { StandardFonts } from 'pdf-lib';
 import type { PdfInput } from '@/types/pdf';
 import { safeBaseName } from '@/lib/format';
-import { loadPdf, sealPdf } from './io';
+import { loadPdf, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
 
 export type NumberPosition =
@@ -12,7 +12,7 @@ export type NumberPosition =
   | 'top-center'
   | 'top-right';
 
-export type NumberFormat = 'n' | 'n-of-total' | 'page-n' | 'page-n-of-total';
+export type NumberFormat = 'n' | 'n-of-total' | 'page-n' | 'page-n-of-total' | 'bates';
 
 export type PageNumberOptions = {
   position: NumberPosition;
@@ -22,10 +22,23 @@ export type PageNumberOptions = {
   margin: number;
   color: string;
   skipFirst: boolean;
+  /** Bates numbering (legal discovery stamps): prefix + zero-padded counter. */
+  batesPrefix?: string;
+  /** Zero-pad width for Bates counters (default 6, clamped 1–12). */
+  batesPad?: number;
 };
 
-export function formatPageNumber(format: NumberFormat, number: number, total: number): string {
+export function formatPageNumber(
+  format: NumberFormat,
+  number: number,
+  total: number,
+  bates?: { prefix?: string; pad?: number },
+): string {
   switch (format) {
+    case 'bates': {
+      const pad = Math.min(12, Math.max(1, Math.round(bates?.pad ?? 6)));
+      return `${bates?.prefix ?? ''}${String(number).padStart(pad, '0')}`;
+    }
     case 'n':
       return String(number);
     case 'n-of-total':
@@ -59,7 +72,13 @@ export async function addPageNumbers(input: PdfInput, options: PageNumberOptions
     if (options.skipFirst && index === 0) return;
 
     const { width, height } = page.getSize();
-    const label = formatPageNumber(options.format, startAt + index, pages.length);
+    const label = sanitizeWinAnsiText(
+      formatPageNumber(options.format, startAt + index, pages.length, {
+        prefix: options.batesPrefix ?? '',
+        pad: options.batesPad ?? 6,
+      }),
+      'Page label',
+    );
     const textWidth = font.widthOfTextAtSize(label, fontSize);
     const textHeight = font.heightAtSize(fontSize, { descender: false });
 

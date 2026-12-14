@@ -138,7 +138,7 @@ export const CONVERT_TOOLS = [
         a: 'Yes. After extraction, a quick preview appears with a Copy button for the first part of the result. Download the file for everything.',
       },
     ],
-    related: ['pdf-to-word', 'docx-to-pdf', 'compare-pdfs'],
+    related: ['pdf-to-word', 'docx-to-pdf', 'compare-pdfs', 'pdf-to-markdown'],
   },
 
   {
@@ -1039,5 +1039,54 @@ export const CONVERT_TOOLS = [
       },
     ],
     related: ['jpg-to-png', 'png-to-webp', 'png-to-jpg'],
+  },
+
+  {
+    slug: 'pdf-to-markdown',
+    amount: 0,
+    name: 'PDF to Markdown',
+    h1: 'Convert a PDF to Markdown',
+    metaTitle: 'PDF to Markdown Converter — Free Online, No Upload',
+    metaDescription:
+      'Turn a text-based PDF into Markdown in your browser. Headings, lists, and simple tables are inferred heuristically from text size and spacing. No upload.',
+    blurb: 'Turn a PDF into Markdown with headings, lists, and simple tables inferred locally.',
+    intro:
+      'PDFNest reads the selectable text layer and infers Markdown structure from text size, spacing, and column alignment. It is a heuristic conversion — review the result before publishing, and make scanned PDFs searchable (OCR) first.',
+    category: 'convert',
+    icon: 'markdown',
+    keywords: ['pdf to markdown', 'pdf to md', 'convert pdf to markdown without upload', 'private pdf markdown converter'],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in a text-based PDF. Scanned PDFs have no text layer, so run Make PDF searchable (OCR) first.',
+      },
+      {
+        title: 'Convert to Markdown',
+        body: 'Headings are inferred from larger text, bullets and numbered lines become lists, and aligned columns become tables. Optionally add page separator comments.',
+      },
+      {
+        title: 'Download the .md',
+        body: 'Preview the result, copy part of it, or download the Markdown file. Everything runs locally in your browser.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How accurate is the Markdown structure?',
+        a: 'It is heuristic, not exact. PDFNest infers headings from text size relative to body text, lists from bullet or numbered line starts, and simple tables from aligned columns. Complex layouts, multi-column pages, and nested lists may need a quick tidy-up.',
+      },
+      {
+        q: 'Can it convert scanned PDFs?',
+        a: 'Not directly. A scan is an image without a text layer. Run Make PDF searchable first to add OCR text, then convert the searchable copy.',
+      },
+      {
+        q: 'Will tables survive?',
+        a: 'Simple tables with aligned columns become Markdown tables. Merged cells, multi-line cells, and tables without a clear text layer may come out as plain lines instead.',
+      },
+      {
+        q: 'Is my PDF uploaded?',
+        a: 'No. Text extraction and Markdown generation run in this tab with pdf.js. There is no upload endpoint and no account.',
+      },
+    ],
+    related: ['pdf-to-text', 'markdown-to-pdf', 'pdf-to-word'],
   },
 ] as const satisfies readonly Tool[];

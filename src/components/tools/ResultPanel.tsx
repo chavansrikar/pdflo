@@ -331,7 +331,7 @@ export function ResultPanel({
           >
             {heading}
           </h1>
-          <p className="mt-2 text-sm text-ink-muted">
+          <p className="mt-2 text-sm text-ink-muted [overflow-wrap:anywhere]">
             {multiple
               ? `${files.length} ${pdfCount === files.length ? 'PDFs' : files.every((f) => isImage(f.mime, f.name)) ? 'images' : 'files'} · ${formatBytes(totalSize)} total`
               : `${firstFile.name}${result.meta ? ` · ${result.meta}` : ''}`}
@@ -484,8 +484,8 @@ export function ResultPanel({
         </p>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(10,12,9,0.08)] backdrop-blur-sm sm:hidden">
-        <div className="flex items-center gap-2">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(10,12,9,0.08)] backdrop-blur-sm">
+        <div className="flex items-center gap-2 sm:mx-auto sm:max-w-xl">
           <Button type="button" size="md" onClick={primaryDownload} disabled={zipBusy} className="min-w-0 flex-1">
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{primaryLabel}</span>

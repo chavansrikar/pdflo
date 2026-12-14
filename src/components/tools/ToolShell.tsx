@@ -9,7 +9,7 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
   const related = getRelatedTools(tool);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5 sm:pt-8">
+    <div className="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-5 sm:pt-8">
       <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
         <Link href="/tools" className="rounded-sm underline-offset-4 hover:text-ink hover:underline">
           All tools
@@ -19,13 +19,13 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
       </nav>
 
       <div className="tool-hero mx-auto mt-5 max-w-3xl text-center lg:hidden">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-mint-50 text-mint-700">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-mint-50 text-mint-700 max-sm:hidden">
           <ToolIcon name={tool.icon} className="h-6 w-6" />
         </span>
-        <h1 className="mx-auto mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink">
+        <h1 className="mx-auto mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
           {tool.h1}
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted max-sm:line-clamp-2 sm:text-[15px]">
           {tool.blurb}
         </p>
       </div>
@@ -34,13 +34,13 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
         id="tool-workspace"
         data-tool={tool.slug}
         data-category={tool.category}
-        className="mx-auto mt-6 grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]"
+        className="mx-auto mt-6 grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-0"
       >
-        <div className="tool-canvas min-w-0 rounded-2xl border border-line bg-[#f5f4fb] p-4 sm:p-6">
+        <div className="tool-canvas min-w-0 rounded-2xl border border-line bg-[#f5f4fb] p-4 sm:p-6 lg:rounded-r-none">
           {children}
         </div>
 
-        <aside className="tool-side flex flex-col rounded-2xl border border-line bg-white p-5 sm:p-6 lg:rounded-l-none lg:border-l-0">
+        <aside className="tool-side flex flex-col rounded-2xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:rounded-l-none lg:border-l-0 max-lg:rounded-t-none max-lg:border-t-0">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-mint-50 text-mint-700">
             <ToolIcon name={tool.icon} className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -64,7 +64,7 @@ export function ToolShell({ tool, children }: { tool: Tool; children: React.Reac
             </p>
           </div>
 
-          <div id="tool-action-slot" className="mt-auto pt-6" />
+          <div id="tool-action-slot" className="mt-5 hidden lg:block" />
 
           <div className="mt-6 border-t border-line pt-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">

@@ -258,7 +258,7 @@ export function ScanToPdfTool() {
             />
           </div>
 
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
             {items.map((item, index) => (
               <li key={item.id} className="overflow-hidden rounded-xl border border-line bg-white">
                 <div className="grid h-32 place-items-center bg-cream p-2">
@@ -274,7 +274,7 @@ export function ScanToPdfTool() {
                   <p className="truncate text-xs font-medium text-ink" title={item.name}>
                     {index + 1}. {item.name}
                   </p>
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <div className="flex gap-1">
                       <Button
                         type="button"
@@ -283,7 +283,7 @@ export function ScanToPdfTool() {
                         onClick={() => move(item.id, -1)}
                         disabled={index === 0 || runner.busy}
                         aria-label="Move earlier"
-                        className="h-8 w-8 px-0"
+                        className="min-h-[44px] min-w-[44px] px-0"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -294,7 +294,7 @@ export function ScanToPdfTool() {
                         onClick={() => move(item.id, 1)}
                         disabled={index === items.length - 1 || runner.busy}
                         aria-label="Move later"
-                        className="h-8 w-8 px-0"
+                        className="min-h-[44px] min-w-[44px] px-0"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -307,7 +307,7 @@ export function ScanToPdfTool() {
                         onClick={() => rotate(item.id)}
                         disabled={runner.busy}
                         aria-label="Rotate image"
-                        className="h-8 w-8 px-0"
+                        className="min-h-[44px] min-w-[44px] px-0"
                       >
                         <RotateCw className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -318,7 +318,7 @@ export function ScanToPdfTool() {
                         onClick={() => remove(item.id)}
                         disabled={runner.busy}
                         aria-label="Remove image"
-                        className="h-8 w-8 px-0"
+                        className="min-h-[44px] min-w-[44px] px-0"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>

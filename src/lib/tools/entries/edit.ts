@@ -59,7 +59,7 @@ export const EDIT_TOOLS = [
         a: 'No. Remove the password with the app that created it first, then edit the metadata here.',
       },
     ],
-    related: ['clean-pdf', 'pdf-to-word', 'compress-pdf'],
+    related: ['clean-pdf', 'pdf-to-word', 'compress-pdf', 'pdf-info'],
   },
 
   {
@@ -579,5 +579,116 @@ export const EDIT_TOOLS = [
       },
     ],
     related: ['clean-pdf', 'pdf-to-pdfa', 'fill-pdf-forms'],
+  },
+
+  {
+    slug: 'flip-pdf',
+    amount: 0,
+    name: 'Flip PDF',
+    h1: 'Flip PDF pages',
+    metaTitle: 'Flip PDF Online — Mirror Pages Horizontally or Vertically',
+    metaDescription:
+      'Flip every PDF page left-right, top-bottom, or both in your browser. Same-size mirrored pages, text preserved, no upload or account.',
+    blurb: 'Mirror every page left-right, top-bottom, or both — without rotating it.',
+    intro:
+      'Fix a page that was scanned mirrored, or flip a design for printing. Each page is mirrored onto a new page of the same size; text and images stay sharp, and nothing leaves your device.',
+    category: 'edit',
+    icon: 'flip',
+    keywords: [
+      'flip pdf',
+      'mirror pdf',
+      'flip pdf pages',
+      'horizontal flip pdf',
+      'vertical flip pdf',
+      'mirror pdf online',
+    ],
+    steps: [
+      {
+        title: 'Load one PDF',
+        body: 'Drop in the document. It is read locally in your browser tab and never uploaded.',
+      },
+      {
+        title: 'Choose the flip',
+        body: 'Pick Horizontal to swap left and right, Vertical to swap top and bottom, or Both to mirror on both axes.',
+      },
+      {
+        title: 'Download the flipped copy',
+        body: 'Every page is mirrored onto a new page of the same size. The original file is never changed.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is flipping the same as rotating?',
+        a: 'No. Rotating turns a page (90°, 180°, or 270°); flipping mirrors it. A horizontal flip swaps left and right — like looking in a mirror — so text reads backwards. Flipping both axes looks like a 180° turn, but the content is still mirrored rather than rotated. Use Rotate PDF to turn a page instead.',
+      },
+      {
+        q: 'Does the text stay in the file?',
+        a: 'Yes. Pages are re-laid-out as embedded content on new same-size pages, so text remains text rather than becoming a picture of the page. Because the layout is rebuilt, editing tools may treat flipped text specially — mirrored text can be handled differently by editors that fix text line by line.',
+      },
+      {
+        q: 'Will the page size or quality change?',
+        a: 'No. Output pages keep the exact size of the source pages, and the content is embedded as vector PDF, not screenshots, so text and images stay sharp. The file size may differ slightly because each page is stored as embedded content.',
+      },
+      {
+        q: 'Is my PDF uploaded?',
+        a: 'No. The flip runs with pdf-lib inside your browser tab. There is no upload endpoint and no account. If the PDF is digitally signed, flipping also invalidates the signature, as with any edit.',
+      },
+    ],
+    related: ['rotate-pdf', 'crop-pdf', 'organize-pdf'],
+  },
+  {
+    slug: 'pdf-info',
+    amount: 0,
+    name: 'PDF Info',
+    h1: 'Inspect PDF document information',
+    metaTitle: 'PDF Info — View Pages, Fonts, Metadata & Attachments',
+    metaDescription:
+      'See a PDF at a glance: version, page count and sizes, fonts, metadata, encryption, forms, bookmarks, and embedded files. Read locally — no upload.',
+    blurb: 'Version, page sizes, fonts, metadata, encryption, and hidden attachments — everything a PDF carries, in one table.',
+    intro:
+      'Drop in one PDF to read its document information instantly: PDF version, page count and sizes, embedded fonts, title/author/subject/keywords and dates, whether it is encrypted, whether it has fillable forms or bookmarks, and which files are embedded inside it. Protected files still report their structure without the password. Results can be copied as JSON.',
+    category: 'edit',
+    icon: 'pdf-info',
+    keywords: [
+      'pdf information viewer',
+      'pdf metadata viewer',
+      'check pdf fonts',
+      'pdf page size checker',
+      'is my pdf encrypted',
+      'pdf inspector online',
+    ],
+    steps: [
+      {
+        title: 'Load the PDF',
+        body: 'Drop in one file. Details are read from the document structure in this tab — nothing is uploaded.',
+      },
+      {
+        title: 'Read the report',
+        body: 'Version, pages and sizes, fonts, metadata, encryption, forms, bookmarks, and embedded files appear in one table.',
+      },
+      {
+        title: 'Copy if needed',
+        body: 'Copy the whole report as JSON for support tickets, archival records, or preflight checks.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can it inspect a password-protected PDF?',
+        a: 'Partly. The version, page count, sizes, and metadata that sit outside the encryption are still reported. Font names and embedded files need the open password, so use Unlock PDF first for the full picture.',
+      },
+      {
+        q: 'Where does the metadata come from?',
+        a: 'The document’s Info dictionary (title, author, subject, keywords, creator, producer, and dates) as written by whichever app produced the file. Empty fields simply mean the producer did not set them.',
+      },
+      {
+        q: 'Does inspecting change the file?',
+        a: 'No. The tool only reads. Your file is never modified, and details are computed locally in your browser.',
+      },
+      {
+        q: 'Is this a PDF/A or PDF/UA compliance check?',
+        a: 'No — this is an information viewer, not a validator. For archival conversion use PDF to PDF/A, and keep originals for regulated archives.',
+      },
+    ],
+    related: ['edit-pdf-metadata', 'clean-pdf', 'pdf-attachments'],
   },
 ] as const satisfies readonly Tool[];

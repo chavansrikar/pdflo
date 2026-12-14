@@ -36,7 +36,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-sm',
+  sm: 'h-11 min-h-[44px] px-4 text-sm',
   md: 'h-11 px-5 text-[15px]',
   lg: 'h-12 px-6 text-base',
 };
@@ -276,7 +276,7 @@ export function Field({
 }
 
 const inputClasses =
-  'w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 shadow-inset transition-colors focus:border-mint-500 focus:outline-none focus:ring-2 focus:ring-mint-500/20 disabled:cursor-not-allowed disabled:bg-cream disabled:text-ink-muted';
+  'w-full rounded-xl border border-line bg-white px-3.5 text-base text-ink placeholder:text-ink-muted/60 sm:text-[15px] shadow-inset transition-colors focus:border-mint-500 focus:outline-none focus:ring-2 focus:ring-mint-500/20 disabled:cursor-not-allowed disabled:bg-cream disabled:text-ink-muted';
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(inputClasses, 'h-11', className)} {...props} />;
@@ -348,7 +348,7 @@ export function RadioPill({
   return (
     <label
       className={cx(
-        'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mint-500 has-[:focus-visible]:ring-offset-2',
+        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mint-500 has-[:focus-visible]:ring-offset-2',
         checked
           ? 'border-mint-600 bg-mint-50 font-medium text-mint-800'
           : 'border-line bg-white text-ink-muted hover:border-ink/25 hover:text-ink',

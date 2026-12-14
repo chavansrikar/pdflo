@@ -60,6 +60,7 @@ export function Dropzone({
       }}
       className={cx(
         'relative rounded-2xl border border-dashed transition-colors',
+        !compact && 'mx-auto w-full max-w-2xl',
         dragging ? 'border-mint-500 bg-mint-50' : 'border-line bg-cream hover:border-mint-400',
         disabled && 'opacity-60',
       )}
@@ -84,7 +85,7 @@ export function Dropzone({
         aria-describedby={hintId}
         className={cx(
           'group flex w-full flex-col items-center justify-center rounded-2xl px-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed',
-          compact ? 'py-5' : 'py-9 sm:py-12',
+          compact ? 'py-5' : 'py-10 sm:py-14',
         )}
       >
         <span

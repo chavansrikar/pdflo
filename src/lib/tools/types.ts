@@ -42,7 +42,12 @@ export type ToolIconName =
   | 'text-to-pdf'
   | 'markdown-to-pdf'
   | 'scan-to-pdf'
-  | 'attachments';
+  | 'attachments'
+  | 'flip'
+  | 'invert'
+  | 'booklet'
+  | 'markdown'
+  | 'pdf-info';
 
 export type Faq = {
   q: string;

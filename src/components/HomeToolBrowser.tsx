@@ -141,9 +141,13 @@ export function HomeToolBrowser() {
             <div className="mt-2">
               <ToolList tools={popular} />
             </div>
-            <h3 className="mt-5 text-sm font-semibold text-ink">All tools</h3>
-            <div className="mt-2">
-              <ToolList tools={TOOLS} />
+            <div className="mt-5">
+              <Link
+                href="/tools"
+                className="flex min-h-[44px] items-center justify-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-mint-400"
+              >
+                Browse all {TOOLS.length} tools in the full directory
+              </Link>
             </div>
           </>
         ) : trimmed ? (

@@ -22,7 +22,7 @@ professionals, and anyone on a locked-down work laptop.
 
 - The privacy claim is architectural, not a policy promise. There is no upload endpoint.
 - No account, no email wall, no watermark on the output, and no payment of any kind.
-- Every tool is free, unlimited, and ad-free — the whole 57-tool directory, not a trial slice.
+- Every tool is free, unlimited, and ad-free — the whole 62-tool directory, not a trial slice.
 - Fast, focused tools instead of a bloated suite.
 
 **What not to claim:** HIPAA, GDPR certification, "military-grade", "bank-level", "unhackable", "Adobe
@@ -57,7 +57,7 @@ Reddit later the same morning, spaced by at least an hour so you can reply thoug
 
 - **Tagline:** PDF tools that never upload your files.
 - **Description:** Merge, split, organize, sign, clean, convert, and compress PDFs in your browser. No
-  uploads, no account, and no limits — all 57 tools are free.
+  uploads, no account, and no limits — all 62 tools are free.
 - **First comment:** explain the architectural choice (pdf-lib + pdf.js, no upload route), the
   compression trade-off, and ask which tool people want next. Be explicit that there are no paid tiers.
 - Reply to every comment. Do not ask for upvotes, buy upvotes, or coordinate voting rings.
@@ -140,7 +140,7 @@ Other repeatable channels:
 
 > sheaf - PDF Nest is a private PDF toolkit that runs entirely in your browser. Merge, split, organize,
 > sign, clean, convert, and compress PDFs without uploading them. No account, no file storage, no ads,
-> and no limits — all 57 tools are free forever.
+> and no limits — all 62 tools are free forever.
 
 ### Support macros
 

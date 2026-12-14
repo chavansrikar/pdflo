@@ -363,7 +363,7 @@ export function OrganizeTool() {
               ) : null}
 
               <div className="max-h-[58vh] overflow-y-auto pr-1 sm:max-h-[560px]">
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Pages">
+                <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3" aria-label="Pages">
                   {pages.map((page, index) => {
                     const rotation = ((page.rotation % 360) + 360) % 360;
                     const thumb = thumbs[page.source];
@@ -460,12 +460,12 @@ export function OrganizeTool() {
                           </span>
                         </div>
 
-                        <div className="mt-1.5 flex items-center justify-between gap-0.5">
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1">
                           <span className="text-[10px] text-ink-muted">
                             p. {page.source + 1}
                             {page.copy ? ' · copy' : ''}
                           </span>
-                          <div className="flex items-center">
+                          <div className="flex w-full items-center justify-between min-[420px]:w-auto min-[420px]:justify-start">
                             <IconButton
                               label={`Rotate ${pageTitle(page)}`}
                               className="h-8 w-8"

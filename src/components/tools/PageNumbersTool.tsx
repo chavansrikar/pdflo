@@ -31,6 +31,7 @@ const FORMATS: Array<{ value: NumberFormat; label: string }> = [
   { value: 'n-of-total', label: '1 of 12' },
   { value: 'page-n', label: 'Page 1' },
   { value: 'page-n-of-total', label: 'Page 1 of 12' },
+  { value: 'bates', label: 'Bates stamp (e.g. SMITH000123)' },
 ];
 
 export function PageNumbersTool() {
@@ -44,6 +45,8 @@ export function PageNumbersTool() {
   const [margin, setMargin] = useState(24);
   const [color, setColor] = useState('#3F463F');
   const [skipFirst, setSkipFirst] = useState(false);
+  const [batesPrefix, setBatesPrefix] = useState('BATES-');
+  const [batesPad, setBatesPad] = useState('6');
 
   const errorMessage = error ?? single.fileError;
 
@@ -71,6 +74,8 @@ export function PageNumbersTool() {
         margin,
         color,
         skipFirst,
+        batesPrefix: format === 'bates' ? batesPrefix : undefined,
+        batesPad: format === 'bates' ? Number(batesPad) || 6 : undefined,
       });
       return {
         name: `${safeBaseName(file.name)}-numbered.pdf`,
@@ -145,6 +150,34 @@ export function PageNumbersTool() {
                 ))}
               </Select>
             </Field>
+
+            {format === 'bates' && (
+              <>
+                <Field label="Bates prefix" hint="Case name, firm initials, or a production label." htmlFor="bates-prefix">
+                  <Input
+                    id="bates-prefix"
+                    value={batesPrefix}
+                    onChange={(event) => setBatesPrefix(event.target.value)}
+                    disabled={busy}
+                    maxLength={24}
+                    placeholder="BATES-"
+                  />
+                </Field>
+                <Field label="Counter padding" hint="Zeros before the sequence number." htmlFor="bates-pad">
+                  <Select
+                    id="bates-pad"
+                    value={batesPad}
+                    onChange={(event) => setBatesPad(event.target.value)}
+                    disabled={busy}
+                  >
+                    <option value="4">4 digits · 0001</option>
+                    <option value="6">6 digits · 000001</option>
+                    <option value="8">8 digits · 00000001</option>
+                    <option value="10">10 digits</option>
+                  </Select>
+                </Field>
+              </>
+            )}
 
             <Field label="Start at" hint="Useful when this PDF is one chapter of a larger document." htmlFor="number-start">
               <Input

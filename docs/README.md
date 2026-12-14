@@ -60,7 +60,7 @@ Documentation for the product, organized into three sections: **Features** (what
 
 ```bash
 npm run check          # typecheck + unit tests + production build
-npm run test:e2e       # 57-tool Playwright matrix, desktop + 390px, self-hosted build
+npm run test:e2e       # 62-tool Playwright matrix, desktop + 390px, self-hosted build
 npm run lighthouse     # a11y / best-practices / SEO / performance budgets
 npm run smoke          # post-deploy sitemap, routes, health, canonical, redirects
 ```

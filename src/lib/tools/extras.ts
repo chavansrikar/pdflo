@@ -1229,6 +1229,63 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'Desktop reader', note: 'Use a desktop app that supports page-level attachments when those are what you need.' },
     ],
   },
+  'flip-pdf': {
+    advanced: [
+      { title: 'Mirror, do not rotate', body: 'Flipping swaps left with right (or top with bottom) like a mirror image. Text reads backwards after a flip — that is expected. Use Rotate PDF when you only want to turn the page.' },
+      { title: 'Vector content preserved', body: 'Pages are re-laid out as embedded vector content on same-size pages, not screenshots, so text and images stay sharp. Editing tools that fix text line by line may treat mirrored text specially.' },
+      { title: 'Cropped pages', body: 'Because each page is re-laid out in full, a flip applies to the whole page area the producer exported, which can differ from a cropped view. Check the preview before sharing.' },
+    ],
+    alternatives: [
+      { name: 'Rotate PDF', note: 'Turn pages 90°, 180°, or 270° without mirroring.', href: '/tools/rotate-pdf' },
+      { name: 'Crop PDF', note: 'Trim margins instead of mirroring.', href: '/tools/crop-pdf' },
+    ],
+  },
+  'pdf-to-markdown': {
+    advanced: [
+      { title: 'Heuristic structure detection', body: 'Headings come from font-size ratios, lists from line prefixes, and tables from aligned columns. Unusual layouts can misclassify — proofread the .md before publishing it.' },
+      { title: 'Scans need OCR first', body: 'Pages without a text layer produce no Markdown. Run Make PDF searchable (OCR) first, then convert the searchable copy.' },
+      { title: 'Page separators are optional', body: 'Turn on page markers to insert an HTML comment between pages — handy when you need to map rewritten text back to source pages.' },
+    ],
+    alternatives: [
+      { name: 'PDF to Text', note: 'Plain text with no Markdown structure applied.', href: '/tools/pdf-to-text' },
+      { name: 'Markdown to PDF', note: 'The reverse trip: turn Markdown back into a clean PDF.', href: '/tools/markdown-to-pdf' },
+      { name: 'PDF to Word', note: 'Editable DOCX when you need Word styling instead.', href: '/tools/pdf-to-word' },
+    ],
+  },
+  'invert-pdf': {
+    advanced: [
+      { title: 'Rasterized output', body: 'Like grayscale and compress, inversion re-renders each page as an image, so text is no longer selectable. Keep the original for editing or copying text.' },
+      { title: 'Print warning', body: 'White backgrounds become black, which uses a lot of ink or toner. Print the original; use inverted copies for screen reading.' },
+      { title: 'Photos invert too', body: 'Images are inverted along with the page — expect negative-photo looks on pictures, by design.' },
+    ],
+    alternatives: [
+      { name: 'Grayscale PDF', note: 'Remove colour while keeping light backgrounds.', href: '/tools/grayscale-pdf' },
+      { name: 'Compress PDF', note: 'Shrink the file without changing its colours.', href: '/tools/compress-pdf' },
+    ],
+  },
+  'booklet-pdf': {
+    advanced: [
+      { title: 'Saddle-stitch order', body: 'Pages are imposed so each double-sided sheet carries the last and first pages on its front. Fold, stack in order, and staple through the fold at the spine.' },
+      { title: 'Padding to fours', body: 'Booklets need a multiple of four pages. Short documents are padded with blanks that land inside the back cover and centre spread.' },
+      { title: 'Print settings matter', body: 'Use actual size (100%) and flip on the short edge for these landscape sheets. “Fit to page” will shrink pages and break the fold alignment.' },
+    ],
+    alternatives: [
+      { name: 'N-up PDF', note: 'Several pages per sheet without booklet ordering.', href: '/tools/n-up-pdf' },
+      { name: 'Merge PDF', note: 'Combine chapters before imposing the booklet.', href: '/tools/merge-pdf' },
+    ],
+  },
+  'pdf-info': {
+    advanced: [
+      { title: 'Encrypted files still report', body: 'Version, page count, sizes, and metadata outside the encryption are readable without a password. Fonts and attachments need Unlock PDF first.' },
+      { title: 'Fonts are by BaseFont name', body: 'Subset fonts appear under their producer names (often with a +ABCDEF prefix). That identifies the font family, not whether every glyph is embedded.' },
+      { title: 'Copy as JSON', body: 'The copy button emits the full report as JSON — handy for support tickets, archival records, and preflight notes.' },
+    ],
+    alternatives: [
+      { name: 'Edit PDF metadata', note: 'Change the title, author, and other Info fields.', href: '/tools/edit-pdf-metadata' },
+      { name: 'Clean PDF', note: 'Strip metadata entirely instead of just reading it.', href: '/tools/clean-pdf' },
+      { name: 'PDF Attachments', note: 'Extract the embedded files this report lists.', href: '/tools/pdf-attachments' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

@@ -4,7 +4,7 @@ import { ToolIcon } from '@/components/ToolIcon';
 import { NEW_TOOL_SLUGS, TOOLS, TOOL_ALIASES } from '@/lib/tools';
 
 export const TOOL_GRID =
-  'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6';
+  'grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-6';
 
 export function ToolCard({ slug }: { slug: string }) {
   const tool = TOOLS.find((item) => item.slug === slug);
