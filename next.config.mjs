@@ -87,6 +87,13 @@ const toolSlugs = [
   'png-to-webp',
   'webp-to-png',
   'edit-pdf',
+  'split-by-bookmarks',
+  'create-fillable-form',
+  'bates-numbering',
+  'pdf-to-html',
+  'pdf-to-epub',
+  'resize-image',
+  'deskew-pdf',
 ];
 
 /**

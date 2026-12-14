@@ -10,8 +10,8 @@ import { PdfError } from '@/lib/pdf/errors';
 import { protectPdf } from '@/lib/pdf/protect';
 
 function passwordProblem(password: string, confirmation: string): string | null {
-  if (!password) return 'Choose a password with at least 4 characters.';
-  if (password.length < 4) return 'Use at least 4 characters for the password.';
+  if (!password) return 'Choose a password with at least 8 characters.';
+  if (password.length < 8) return 'Use at least 8 characters for the password.';
   if (!password.trim()) return 'Include at least one character that is not a space.';
   if (!confirmation) return 'Re-enter the password to confirm it.';
   if (password !== confirmation) return 'The two passwords do not match.';
@@ -94,7 +94,7 @@ export function ProtectTool() {
           <Field
             label="Open password"
             htmlFor="protect-password"
-            hint="At least 4 characters. Recipients need this to open the file."
+            hint="At least 8 characters. Recipients need this to open the file."
           >
             <Input
               id="protect-password"
@@ -102,7 +102,7 @@ export function ProtectTool() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
-              placeholder="At least 4 characters"
+              placeholder="At least 8 characters"
             />
           </Field>
 

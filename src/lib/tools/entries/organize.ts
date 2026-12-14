@@ -93,7 +93,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Not yet. Remove the password with the software that created it, then run the unlocked file through PDFNest.',
       },
     ],
-    related: ['merge-pdf', 'extract-pdf-pages', 'organize-pdf'],
+    related: ['merge-pdf', 'extract-pdf-pages', 'organize-pdf', 'split-by-bookmarks'],
   },
 
   {
@@ -183,7 +183,7 @@ export const ORGANIZE_TOOLS = [
         a: 'Not yet. Remove the password with the app that created it, then rotate the unlocked file.',
       },
     ],
-    related: ['organize-pdf', 'crop-pdf', 'merge-pdf', 'flip-pdf'],
+    related: ['organize-pdf', 'crop-pdf', 'merge-pdf', 'flip-pdf', 'deskew-pdf'],
   },
 
   {
@@ -545,5 +545,30 @@ export const ORGANIZE_TOOLS = [
       },
     ],
     related: ['n-up-pdf', 'merge-pdf', 'split-pdf'],
+  },
+  {
+    slug: 'split-by-bookmarks',
+    amount: 0,
+    name: 'Split PDF by Bookmarks',
+    h1: 'Split a PDF by its bookmarks',
+    metaTitle: 'Split PDF by Bookmarks Online — Free & Private',
+    metaDescription: 'Split a PDF into one file per bookmark without uploading it. PDFNest reads the outline in your browser and zips each chapter separately. Free and private.',
+    blurb: 'Turn a bookmarked PDF into one tidy file per chapter or section, automatically.',
+    intro: 'Drop in a PDF that has bookmarks. PDFNest reads its outline locally and cuts one PDF per bookmark — each running up to the page before the next bookmark.',
+    category: 'organize',
+    icon: 'split',
+    keywords: ['split pdf by bookmarks', 'split pdf by outline', 'split pdf chapters', 'split by bookmarks without upload'],
+    steps: [
+      { title: 'Add a bookmarked PDF', body: 'Drop in a PDF with an outline (bookmarks). PDFNest scans it in this tab and lists every bookmark with its page.' },
+      { title: 'Review the bookmarks', body: 'Each bookmark starts a new part that runs to the page before the next bookmark. Parts are named after their bookmark titles.' },
+      { title: 'Download the ZIP', body: 'All parts arrive in one ZIP, and each PDF is also listed individually. The original file is never modified.' },
+    ],
+    faqs: [
+      { q: 'What if my PDF has no bookmarks?', a: 'Then there is nothing to split by. Use Split PDF and choose manual page ranges instead.' },
+      { q: 'How are the parts named?', a: 'From the bookmark titles, with unsafe file-name characters replaced. Duplicate titles get a number suffix (-2, -3, …).' },
+      { q: 'What happens to pages before the first bookmark?', a: 'They are not included in any part, since no bookmark covers them. The tool flags this before you run it.' },
+      { q: 'Does splitting reduce quality, and is anything uploaded?', a: 'No to both. Pages are copied, not re-rendered, and everything runs in your browser tab.' },
+    ],
+    related: ['split-pdf', 'extract-pdf-pages', 'organize-pdf'],
   },
 ] as const satisfies readonly Tool[];

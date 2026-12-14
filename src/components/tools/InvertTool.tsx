@@ -10,9 +10,10 @@ export function InvertTool() {
   return (
     <SimplePdfTool
       tool="invert"
-      dropTitle="Drop one PDF here"
-      dropHint="Invert every page for dark-mode reading. White backgrounds become black — best on screen, heavy on printer ink."
-      runLabel="Invert PDF"
+      batch
+      dropTitle="Drop PDFs here"
+      dropHint="Invert every page for dark-mode reading. White backgrounds become black — best on screen, heavy on printer ink. Add several PDFs to invert them all as one ZIP."
+      runLabel="Invert PDFs"
       runNote="Every page is rasterized and rebuilt as an image. Text is no longer selectable, and white backgrounds become black."
       action={async (file, progress) => {
         const bytes = await invertPdf(file, (done, total) =>

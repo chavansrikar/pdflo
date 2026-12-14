@@ -21,9 +21,10 @@ export function FlattenTool() {
   return (
     <SimplePdfTool
       tool="flatten"
-      dropTitle="Drop one PDF here"
-      dropHint="Turn every page into a single flat image. Forms, annotations, and layers are merged into the page."
-      runLabel="Flatten PDF"
+      batch
+      dropTitle="Drop PDFs here"
+      dropHint="Turn every page into a single flat image. Forms, annotations, and layers are merged into the page. Add several PDFs to flatten them all as one ZIP."
+      runLabel="Flatten PDFs"
       runNote="Every page is rasterized at the chosen DPI. Text and form fields become part of the image."
       disabled={working}
       action={async (file, progress) => {

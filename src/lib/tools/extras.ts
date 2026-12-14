@@ -1286,6 +1286,83 @@ export const TOOL_EXTRAS: Record<string, ToolExtra> = {
       { name: 'PDF Attachments', note: 'Extract the embedded files this report lists.', href: '/tools/pdf-attachments' },
     ],
   },
+  'split-by-bookmarks': {
+    advanced: [
+      { title: 'Parts run to the next bookmark', body: 'Each part starts at its bookmark page and ends the page before the next bookmark. Pages before the first bookmark are not included in any part.' },
+      { title: 'Names come from your outline', body: 'Part files are named after bookmark titles with unsafe characters replaced. Keep the original PDF if you need the pre-bookmark pages.' },
+      { title: 'Nested bookmarks flatten', body: 'Sub-bookmarks become their own parts in reading order, so a chapter/book structure splits into every section file.' },
+    ],
+    alternatives: [
+      { name: 'Split PDF', note: 'Manual ranges when a PDF has no outline or you want custom cut points.', href: '/tools/split-pdf' },
+      { name: 'Extract Pages', note: 'Pull a few exact pages without splitting the whole document.', href: '/tools/extract-pdf-pages' },
+    ],
+  },
+  'create-fillable-form': {
+    advanced: [
+      { title: 'Coordinates are points from bottom-left', body: '72 pt = 1 inch. On A4 (595 × 842 pt) a field at y=700 sits near the top. Measure from a printed proof if placement is critical.' },
+      { title: 'Reader compatibility', body: 'Standard AcroForm fields open in Acrobat, Preview, and browser viewers. Some minimal viewers show fields read-only — test before distributing.' },
+      { title: 'Then fill it here', body: 'Use Fill PDF Forms to complete the form you just created, keeping everything in one tab.' },
+    ],
+    alternatives: [
+      { name: 'Fill PDF Forms', note: 'Complete fields that already exist in a PDF.', href: '/tools/fill-pdf-forms' },
+      { name: 'Annotate PDF', note: 'Visual marks where editable fields are not needed.', href: '/tools/annotate-pdf' },
+    ],
+  },
+  'bates-numbering': {
+    advanced: [
+      { title: 'Continue across files', body: 'Number each file with the start value where the previous file ended. The preview shows each file’s first and last label before you run.' },
+      { title: 'Digit width widens', body: 'If the counter outgrows the padded width it grows (999999 → 1000000) rather than truncating, so labels never collide.' },
+      { title: 'A text layer, not paint', body: 'Stamps are real text drawn on top — selectable and removable with the editor, unlike rasterized productions.' },
+    ],
+    alternatives: [
+      { name: 'Page Numbers', note: 'Simple 1..N page numbering without prefixes.', href: '/tools/add-page-numbers-to-pdf' },
+      { name: 'Header & Footer', note: 'Free-text stamps with page tokens.', href: '/tools/add-header-footer-to-pdf' },
+    ],
+  },
+  'pdf-to-html': {
+    advanced: [
+      { title: 'Positioned, not semantic', body: 'Lines keep PDF coordinates on page-sized sections. Headings and paragraphs are not inferred — expect to tidy structure in your editor.' },
+      { title: 'Scans need OCR first', body: 'Image-only PDFs have no text layer and fail with a clear message. Run Make PDF Searchable, then convert the searchable copy.' },
+      { title: 'Fonts are generic', body: 'The HTML uses a standard font stack. Embed your own webfonts afterwards if brand fidelity matters.' },
+    ],
+    alternatives: [
+      { name: 'PDF to Word', note: 'Editable paragraphs when layout fidelity matters less.', href: '/tools/pdf-to-word' },
+      { name: 'PDF to Markdown', note: 'Clean reading text for docs and notes.', href: '/tools/pdf-to-markdown' },
+    ],
+  },
+  'pdf-to-epub': {
+    advanced: [
+      { title: 'Reflow beats layout', body: 'EPUB text resizes to the e-reader. Paragraph breaks are inferred from line spacing, so poetry and dense tables may reflow oddly.' },
+      { title: 'Chapter grouping', body: 'One chapter per page is predictable for citing pages. Group 5–10 pages for novel-like chapters.' },
+      { title: 'Metadata carried over', body: 'Title and author come from the PDF document info when present, falling back to the file name.' },
+    ],
+    alternatives: [
+      { name: 'PDF to Markdown', note: 'Plain reading text for notes apps.', href: '/tools/pdf-to-markdown' },
+      { name: 'PDF to HTML', note: 'Positioned web page instead of an e-book package.', href: '/tools/pdf-to-html' },
+    ],
+  },
+  'resize-image': {
+    advanced: [
+      { title: 'Aspect ratio is locked', body: 'All modes preserve proportions — you choose which dimension drives the scale, never distortion.' },
+      { title: 'JPG vs PNG', body: 'JPG is smaller but flattens transparency onto white. PNG keeps transparency and is lossless — better for logos and screenshots.' },
+      { title: 'Upscaling adds no detail', body: 'Enlarging spreads existing pixels. For print, start from the largest original you have.' },
+    ],
+    alternatives: [
+      { name: 'JPG to PNG', note: 'Format conversion without resizing.', href: '/tools/jpg-to-png' },
+      { name: 'Compress PDF', note: 'Shrink whole documents when the image lives inside a PDF.', href: '/tools/compress-pdf' },
+    ],
+  },
+  'deskew-pdf': {
+    advanced: [
+      { title: 'Measured per page', body: 'Each page’s skew is detected independently by projection profile, so mixed scans straighten correctly.' },
+      { title: 'White margin, no cropping', body: 'The page grows to fit the rotated content — nothing at the corners is cut off.' },
+      { title: 'Rebuilt as images', body: 'Output pages are pictures. Run Make PDF Searchable (OCR) afterwards for selectable text.' },
+    ],
+    alternatives: [
+      { name: 'Rotate PDF', note: 'Exact 90° steps when pages are sideways rather than skewed.', href: '/tools/rotate-pdf' },
+      { name: 'Make PDF Searchable', note: 'OCR the straightened copy for selectable text.', href: '/tools/make-pdf-searchable' },
+    ],
+  },
 };
 
 export function getToolExtra(slug: string): ToolExtra | null {

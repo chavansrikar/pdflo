@@ -23,8 +23,25 @@ function isWebp(file: File): boolean {
   return file.type === 'image/webp' || /\.webp$/i.test(file.name);
 }
 
-function isHeic(file: File): boolean {
-  return /image\/(hei[cf]|heif)/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+function isSvg(file: File): boolean {
+  return file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+}
+
+/** Longest edge kept when a decoded image is rasterized for a PDF. */
+const MAX_RASTER_EDGE = 6000;
+/** Raster size used for SVGs that report no intrinsic dimensions. */
+const SVG_DEFAULT_EDGE = 1600;
+
+function withExtension(name: string, extension: string): string {
+  const stem = name.replace(/\.[a-z0-9]+$/i, '');
+  return `${stem || 'image'}.${extension}`;
+}
+
+function decodeFailed(name: string): PdfError {
+  return new PdfError(
+    `“${name}” could not be decoded by your browser. If it is a HEIC or AVIF photo, export it as JPG or PNG and try again.`,
+    'unsupported',
+  );
 }
 
 async function blobToBytes(blob: Blob): Promise<Uint8Array> {
@@ -96,52 +113,170 @@ export function getJpegOrientation(data: Uint8Array): number {
   return 1;
 }
 
-async function convertImageBlob(source: Blob, name: string): Promise<Uint8Array> {
-  let bitmap: ImageBitmap;
+type DecodedSource = {
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+  release: () => void;
+};
+
+/**
+ * Try-decode-first raster decode: `createImageBitmap` honouring EXIF
+ * orientation, then a plain bitmap decode, then an `<img>` load. Every
+ * failure ends in a loud `unsupported` error so callers never silently
+ * accept a file the browser could not read.
+ */
+async function decodeSource(source: Blob, name: string): Promise<DecodedSource> {
+  if (typeof createImageBitmap === 'function') {
+    const attempts: (ImageBitmapOptions | undefined)[] = [
+      { imageOrientation: 'from-image' },
+      undefined,
+    ];
+    for (const options of attempts) {
+      try {
+        const bitmap = await createImageBitmap(source, options);
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          release: () => bitmap.close(),
+        };
+      } catch {
+        // Try the next decode strategy.
+      }
+    }
+  }
+
+  let url: string | null = null;
   try {
-    bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
+    url = URL.createObjectURL(source);
+    const objectUrl = url;
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(decodeFailed(name));
+      image.src = objectUrl;
+    });
+    if (image.naturalWidth < 1 || image.naturalHeight < 1) throw decodeFailed(name);
+    return {
+      source: image,
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+      release: () => URL.revokeObjectURL(objectUrl),
+    };
   } catch {
-    throw new PdfError(
-      `“${name}” could not be decoded by your browser. Try exporting it as JPG or PNG first.`,
-      'unsupported',
-    );
+    if (url) URL.revokeObjectURL(url);
+    throw decodeFailed(name);
   }
+}
 
-  const maxEdge = 6000;
-  const longest = Math.max(bitmap.width, bitmap.height);
-  const scale = longest > maxEdge ? maxEdge / longest : 1;
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
+async function convertImageBlob(source: Blob, name: string): Promise<Uint8Array> {
+  const decoded = await decodeSource(source, name);
+  try {
+    const longest = Math.max(decoded.width, decoded.height);
+    const scale = longest > MAX_RASTER_EDGE ? MAX_RASTER_EDGE / longest : 1;
+    const width = Math.max(1, Math.round(decoded.width * scale));
+    const height = Math.max(1, Math.round(decoded.height * scale));
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (!context) {
-    bitmap.close();
-    throw new PdfError('Your browser could not prepare this image.', 'internal');
+    const canvas = document.createElement('canvas');
+    try {
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        throw new PdfError('Your browser could not prepare this image.', 'internal');
+      }
+
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, width, height);
+      context.drawImage(decoded.source, 0, 0, width, height);
+
+      const converted = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.92),
+      );
+      if (!converted) {
+        throw new PdfError(`“${name}” could not be converted to an image.`, 'invalid');
+      }
+      return blobToBytes(converted);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } finally {
+    decoded.release();
   }
-
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, width, height);
-  context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  const converted = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', 0.92),
-  );
-  canvas.width = 0;
-  canvas.height = 0;
-
-  if (!converted) {
-    throw new PdfError(`“${name}” could not be converted to an image.`, 'invalid');
-  }
-  return blobToBytes(converted);
 }
 
 /**
- * Reads an image in the browser. JPEG/PNG pass through untouched; WebP is
- * converted to high-quality JPEG because pdf-lib does not embed WebP.
+ * Rasterizes an SVG through an `<img>` load. In an image context the browser
+ * does not run scripts or event handlers inside the SVG, so drawing it to a
+ * canvas cannot execute anything in the page. The 30 MB file guard in
+ * `decodeImageFile` runs first, and the raster edge is capped here, so a
+ * hostile intrinsic size cannot force a huge canvas. PNG keeps transparency
+ * and crisp vector edges.
+ */
+async function convertSvgBlob(file: File): Promise<Uint8Array> {
+  let url: string | null = null;
+  try {
+    url = URL.createObjectURL(file);
+    const objectUrl = url;
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(decodeFailed(file.name));
+      image.src = objectUrl;
+    });
+
+    let width = image.naturalWidth;
+    let height = image.naturalHeight;
+    if (width < 1 || height < 1) {
+      width = SVG_DEFAULT_EDGE;
+      height = SVG_DEFAULT_EDGE;
+    }
+    const longest = Math.max(width, height);
+    if (longest > MAX_RASTER_EDGE) {
+      const scale = MAX_RASTER_EDGE / longest;
+      width = Math.max(1, Math.round(width * scale));
+      height = Math.max(1, Math.round(height * scale));
+    }
+
+    const canvas = document.createElement('canvas');
+    try {
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        throw new PdfError('Your browser could not prepare this image.', 'internal');
+      }
+      context.drawImage(image, 0, 0, width, height);
+
+      const converted = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/png'),
+      );
+      if (!converted) {
+        throw new PdfError(`“${file.name}” could not be converted to an image.`, 'invalid');
+      }
+      return blobToBytes(converted);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } catch (caught) {
+    if (caught instanceof PdfError) throw caught;
+    throw decodeFailed(file.name);
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Reads an image in the browser. JPEG/PNG pass through untouched (with EXIF
+ * orientation normalized for JPEGs); WebP and every other format the browser
+ * can decode (AVIF, GIF, BMP, …) are converted to high-quality JPEG because
+ * pdf-lib does not embed them; SVG is rasterized to PNG via an `<img>` load.
+ * Formats the browser cannot decode — most HEIC stills, for example — are
+ * attempted anyway and then fail loudly instead of being rejected by
+ * extension alone.
  */
 export async function decodeImageFile(file: File): Promise<DecodedImage> {
   if (file.size <= 0) {
@@ -149,12 +284,6 @@ export async function decodeImageFile(file: File): Promise<DecodedImage> {
   }
   if (file.size > MAX_IMAGE_BYTES) {
     throw new PdfError(`“${file.name}” is larger than 30 MB. Resize it first.`, 'too-large');
-  }
-  if (isHeic(file)) {
-    throw new PdfError(
-      `“${file.name}” is a HEIC photo. Most browsers cannot decode HEIC — export it as JPG from Photos and try again.`,
-      'unsupported',
-    );
   }
 
   if (isJpeg(file)) {
@@ -197,8 +326,24 @@ export async function decodeImageFile(file: File): Promise<DecodedImage> {
     };
   }
 
-  throw new PdfError(
-    `“${file.name}” is not a supported image. Use JPG, PNG, or WebP.`,
-    'unsupported',
-  );
+  if (isSvg(file)) {
+    const data = await convertSvgBlob(file);
+    return {
+      name: withExtension(file.name, 'png'),
+      data,
+      mime: 'image/png',
+      size: data.byteLength,
+    };
+  }
+
+  // Try-decode-first for everything else (AVIF, HEIC/HEIF, GIF, BMP, …):
+  // whatever the browser can decode is re-encoded as JPEG, and whatever it
+  // cannot fails loudly inside convertImageBlob.
+  const data = await convertImageBlob(file, file.name);
+  return {
+    name: withExtension(file.name, 'jpg'),
+    data,
+    mime: 'image/jpeg',
+    size: data.byteLength,
+  };
 }

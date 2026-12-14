@@ -13,7 +13,7 @@ export async function addInvisibleTextLayer(
   input: Uint8Array,
   pageLines: Record<number, EditableLine[]>,
 ): Promise<Uint8Array> {
-  const { PDFDocument, StandardFonts } = await loadPdfLib();
+  const { PDFDocument, StandardFonts, degrees } = await loadPdfLib();
   const pdf = await PDFDocument.load(input, { updateMetadata: false });
   const pages = pdf.getPages();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -23,6 +23,11 @@ export async function addInvisibleTextLayer(
     const pageNumber = Number(key);
     const page = pages[pageNumber - 1];
     if (!page) continue;
+    // Lines arrive in page user space (ocr.ts maps the displayed OCR boxes
+    // back through `/Rotate`), so the text must be rotated by the same
+    // page rotation to run along the scanned line as displayed.
+    const rotation = ((Math.round(page.getRotation().angle) % 360) + 360) % 360;
+    const pageRotation = rotation === 90 || rotation === 180 || rotation === 270 ? rotation : 0;
     for (const line of lines) {
       const text = sanitizeEditableText(line.text).trim();
       if (!text) continue;
@@ -30,7 +35,14 @@ export async function addInvisibleTextLayer(
       // pdf-lib manages font resources internally. Drawing at zero opacity
       // keeps the text operators (and therefore search) without changing the
       // visible page.
-      page.drawText(text, { x: line.x, y: line.y, size, font, opacity: 0 });
+      page.drawText(text, {
+        x: line.x,
+        y: line.y,
+        size,
+        font,
+        opacity: 0,
+        rotate: degrees(pageRotation),
+      });
       added += 1;
     }
   }

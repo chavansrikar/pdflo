@@ -79,6 +79,13 @@ const SUCCESS_TITLES: Record<string, string> = {
   'pdf-to-word': 'Word document ready!',
   'docx-to-pdf': 'PDF is ready!',
   'images-to-pdf': 'PDF is ready!',
+  'split-by-bookmarks': 'Split by bookmarks!',
+  'create-fillable-form': 'Fillable form ready!',
+  'bates-numbering': 'Bates numbers stamped!',
+  'deskew-pdf': 'Your pages have been straightened!',
+  'pdf-to-html': 'HTML file ready!',
+  'pdf-to-epub': 'E-book ready!',
+  'resize-image': 'Image resized!',
 };
 
 // Thumbnails start a pdf.js document each. Keep a cap for bulk results, while

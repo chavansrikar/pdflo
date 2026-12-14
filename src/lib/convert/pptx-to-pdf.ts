@@ -3,7 +3,13 @@ import { safeBaseName } from '@/lib/format';
 import { PdfError } from '@/lib/pdf/errors';
 import { sealPdf } from '@/lib/pdf/io';
 import { parseHexColor } from '@/lib/pdf/color';
-import { readPptx, type PptxDeck, type PptxSlide, type PptxTextRun } from './pptx-reader';
+import {
+  readPptx,
+  type PptxDeck,
+  type PptxSlide,
+  type PptxTableCell,
+  type PptxTextRun,
+} from './pptx-reader';
 
 export type PptxPdfResult = { bytes: Uint8Array; warnings: string[] };
 
@@ -151,44 +157,138 @@ function layoutRuns(runs: PptxTextRun[], fonts: FontSet, maxWidth: number): Text
   return lines;
 }
 
-function renderTextShape(
+function drawTextLines(
   page: ReturnType<PDFDocument['addPage']>,
   fonts: FontSet,
-  shape: Extract<PptxSlide['shapes'][number], { kind: 'text' }>,
-  scale: number,
+  runs: PptxTextRun[],
+  x: number,
+  /** PDF y-coordinate of the top edge of the box. */
+  topY: number,
+  width: number,
+  height: number,
+  align?: 'left' | 'center' | 'right',
 ): void {
-  const x = pt(shape.x);
-  const y = page.getHeight() - pt(shape.y) - pt(shape.height);
-  const width = Math.max(12, pt(shape.width));
-  const height = Math.max(10, pt(shape.height));
-  const lines = layoutRuns(shape.runs, fonts, width);
-  let cursor = y + height;
+  const lines = layoutRuns(runs, fonts, width);
+  let cursor = topY;
 
   for (const line of lines) {
     const lineHeight = Math.max(...line.segments.map((segment) => segment.size), line.size) * 1.25;
-    if (cursor - lineHeight < y - 0.5) break;
+    if (cursor - lineHeight < topY - height - 0.5) break;
     let drawX = x;
-    if (shape.align === 'center') drawX = x + (width - line.width) / 2;
-    else if (shape.align === 'right') drawX = x + width - line.width;
+    if (align === 'center') drawX = x + (width - line.width) / 2;
+    else if (align === 'right') drawX = x + width - line.width;
 
     for (const segment of line.segments) {
       page.drawText(segment.text, {
         x: drawX,
         y: cursor - lineHeight + 2,
-        size: segment.size * scale,
+        size: segment.size,
         font: segment.font,
         color: segment.color,
       });
-      drawX += segment.width * scale;
+      drawX += segment.width;
     }
     cursor -= lineHeight;
   }
 }
 
+function renderTextShape(
+  page: ReturnType<PDFDocument['addPage']>,
+  fonts: FontSet,
+  shape: Extract<PptxSlide['shapes'][number], { kind: 'text' }>,
+): void {
+  const x = pt(shape.x);
+  const y = page.getHeight() - pt(shape.y) - pt(shape.height);
+  const width = Math.max(12, pt(shape.width));
+  const height = Math.max(10, pt(shape.height));
+  drawTextLines(page, fonts, shape.runs, x, y + height, width, height, shape.align);
+}
+
+function prefixOffsets(values: number[]): number[] {
+  const offsets = [0];
+  for (const value of values) offsets.push(offsets[offsets.length - 1]! + value);
+  return offsets;
+}
+
+function spannedSize(values: number[], offsets: number[], start: number, span: number): number {
+  const end = Math.min(start + span, values.length);
+  if (end <= start) return values[start] ?? 0;
+  return (offsets[end] ?? 0) - (offsets[start] ?? 0);
+}
+
+function renderTableCellText(
+  page: ReturnType<PDFDocument['addPage']>,
+  fonts: FontSet,
+  cell: PptxTableCell,
+  x: number,
+  topY: number,
+  width: number,
+  height: number,
+): void {
+  if (cell.runs.length === 0 || width <= 0 || height <= 0) return;
+  drawTextLines(
+    page,
+    fonts,
+    cell.runs,
+    x + 4,
+    topY - 3,
+    Math.max(12, width - 8),
+    Math.max(10, height - 6),
+    cell.align,
+  );
+}
+
 /**
- * Best-effort PowerPoint conversion: slide-sized pages, backgrounds, pictures,
- * and text frames. The theme effects, charts, SmartArt, and animations that
- * the reader does not expand are omitted rather than guessed.
+ * Table grid: one filled/bordered rectangle per (non-covered) cell plus its
+ * text lines. gridSpan/rowSpan widen/heighten the cell box; cells covered by
+ * a merge (hMerge/vMerge) are skipped, as are their borders.
+ */
+function renderTableShape(
+  page: ReturnType<PDFDocument['addPage']>,
+  fonts: FontSet,
+  shape: Extract<PptxSlide['shapes'][number], { kind: 'table' }>,
+): void {
+  const tableX = pt(shape.x);
+  const tableTop = page.getHeight() - pt(shape.y);
+  const colWidthsPt = shape.colWidths.map((width) => pt(width));
+  const rowHeightsPt = shape.rows.map((row) => pt(row.height));
+  const colOffsets = prefixOffsets(colWidthsPt);
+  const rowOffsets = prefixOffsets(rowHeightsPt);
+  const borderColor = parseHexColor('#9CA3AF', '#9CA3AF');
+
+  shape.rows.forEach((row, rowIndex) => {
+    let colIndex = 0;
+    for (const cell of row.cells) {
+      const gridSpan = Math.max(1, cell.gridSpan);
+      const rowSpan = Math.max(1, cell.rowSpan);
+      const cellWidth = spannedSize(colWidthsPt, colOffsets, colIndex, gridSpan);
+      const cellHeight = spannedSize(rowHeightsPt, rowOffsets, rowIndex, rowSpan);
+      const cellX = tableX + (colOffsets[colIndex] ?? colOffsets[colOffsets.length - 1] ?? 0);
+      const cellTop = tableTop - (rowOffsets[rowIndex] ?? 0);
+
+      if (!cell.hMerge && !cell.vMerge && cellWidth > 0 && cellHeight > 0) {
+        page.drawRectangle({
+          x: cellX,
+          y: cellTop - cellHeight,
+          width: cellWidth,
+          height: cellHeight,
+          ...(cell.fill ? { color: parseHexColor(cell.fill, '#FFFFFF') } : {}),
+          borderColor,
+          borderWidth: 0.75,
+        });
+        renderTableCellText(page, fonts, cell, cellX, cellTop, cellWidth, cellHeight);
+      }
+      colIndex += gridSpan;
+    }
+  });
+}
+
+/**
+ * Best-effort PowerPoint conversion: slide-sized pages, theme-colored
+ * backgrounds, pictures, text frames and table grids, drawn in the reader's
+ * document (z-)order. Charts, SmartArt, effects and animations that the
+ * reader does not expand are omitted (and reported via warnings) rather
+ * than guessed.
  */
 export async function pptxToPdfDetailed(
   file: File,
@@ -238,6 +338,8 @@ export async function pptxToPdfDetailed(
       color: parseHexColor(slide.background ?? '#ffffff', '#ffffff'),
     });
 
+    // Shapes are drawn in array order, which the reader preserved from
+    // document order, so later shapes paint over earlier ones (z-order).
     for (const shape of slide.shapes) {
       if (shape.kind === 'image') {
         let image;
@@ -261,9 +363,14 @@ export async function pptxToPdfDetailed(
         continue;
       }
 
-      // Keep text inside the slide; a scaled font would break the shape
-      // geometry, so only apply the slide's pt scaling (always 1).
-      renderTextShape(page, fonts, shape, 1);
+      if (shape.kind === 'table') {
+        renderTableShape(page, fonts, shape);
+        continue;
+      }
+
+      if (shape.kind === 'text') {
+        renderTextShape(page, fonts, shape);
+      }
     }
   }
 

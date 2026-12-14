@@ -16,8 +16,9 @@ export function PdfToPowerpointTool() {
   return (
     <SimplePdfTool
       tool="pdf-to-powerpoint"
-      runLabel="Create PowerPoint deck"
-      runNote="Rendering pages is memory-heavy. 300 pages max per run; keep this tab open."
+      batch
+      runLabel="Create PowerPoint decks"
+      runNote="Rendering pages is memory-heavy. 300 pages max per file; files are processed one at a time and downloaded as one ZIP. Keep this tab open."
       action={async (file, progress) => {
         const bytes = await pdfToPptx(file, {
           dpi: Number(dpi),

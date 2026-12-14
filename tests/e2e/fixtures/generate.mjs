@@ -11,7 +11,7 @@
 import { writeFile, copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
+import { PDFDocument, StandardFonts, PDFArray, PDFDict, PDFName, PDFNumber, PDFString } from '@cantoo/pdf-lib';
 import JSZip from 'jszip';
 import { Document, Packer, Paragraph } from 'docx';
 
@@ -48,6 +48,41 @@ async function write(name, data) {
   page2.drawText(`${marker} - revised page 2`, { x: 60, y: 700, size: 11, font });
   await write('sample-b.pdf', await pdf.save());
 }
+{
+  // Bookmarked 3-page PDF for split-by-bookmarks: outline at pages 1/2/3.
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  for (let i = 1; i <= 3; i++) {
+    const page = pdf.addPage([612, 792]);
+    page.drawText(`${marker} - chapter page ${i}`, { x: 60, y: 680, size: 11, font });
+  }
+  const context = pdf.context;
+  const outlines = context.register(PDFDict.withContext(context));
+  const titles = ['Chapter One', 'Chapter Two', 'Chapter Three'];
+  const items = titles.map((title, i) => {
+    const item = PDFDict.withContext(context);
+    const ref = context.register(item);
+    const dest = PDFArray.withContext(context);
+    dest.push(pdf.getPage(i).ref);
+    dest.push(PDFName.of('Fit'));
+    item.set(PDFName.of('Title'), PDFString.of(title));
+    item.set(PDFName.of('Parent'), outlines);
+    item.set(PDFName.of('Dest'), dest);
+    return { item, ref };
+  });
+  items.forEach(({ item }, i) => {
+    if (items[i - 1]) item.set(PDFName.of('Prev'), items[i - 1].ref);
+    if (items[i + 1]) item.set(PDFName.of('Next'), items[i + 1].ref);
+  });
+  const outlinesDict = context.lookup(outlines);
+  outlinesDict.set(PDFName.of('Type'), PDFName.of('Outlines'));
+  outlinesDict.set(PDFName.of('First'), items[0].ref);
+  outlinesDict.set(PDFName.of('Last'), items.at(-1).ref);
+  outlinesDict.set(PDFName.of('Count'), PDFNumber.of(items.length));
+  pdf.catalog.set(PDFName.of('Outlines'), outlines);
+  await write('bookmarked.pdf', await pdf.save());
+}
+
 
 {
   // PDF with two embedded files, for the pdf-attachments tool.

@@ -22,8 +22,8 @@ type ImageItem = DecodedImage & {
 
 function isImageFile(file: File): boolean {
   return (
-    /^image\/(jpeg|png|webp|hei[cf]|heif)$/i.test(file.type) ||
-    /\.(jpe?g|png|webp|hei[cf])$/i.test(file.name)
+    /^image\/(jpeg|png|webp|hei[cf]|heif|avif|svg\+xml|gif|bmp)$/i.test(file.type) ||
+    /\.(jpe?g|png|webp|hei[cf]|avif|svg|gif|bmp)$/i.test(file.name)
   );
 }
 
@@ -159,7 +159,7 @@ export function ImagesToPdfTool() {
       {!items.length ? (
         <Dropzone
           onFiles={(files) => void addFiles(files)}
-          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/svg+xml,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.svg,.gif,.bmp"
           multiple
           title="Drop images here"
           hint="JPG, PNG, or WebP. Each image becomes one page, in the order shown."
@@ -199,7 +199,7 @@ export function ImagesToPdfTool() {
           {items.length < MAX_IMAGES ? (
             <Dropzone
               onFiles={(files) => void addFiles(files)}
-              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/svg+xml,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.svg,.gif,.bmp"
               multiple
               compact
               title="Add more images"
@@ -302,7 +302,7 @@ export function ImagesToPdfTool() {
 
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-ink-muted">
         <Plus className="h-3 w-3" aria-hidden="true" />
-        HEIC photos from iPhone? Export them as JPG first — browsers cannot reliably decode HEIC.
+        HEIC photos from iPhone decode where your browser supports them (Safari); elsewhere export as JPG first.
       </p>
     </Card>
   );

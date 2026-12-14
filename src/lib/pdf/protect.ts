@@ -10,7 +10,7 @@ export type ProtectOptions = {
   allowAnnotating?: boolean;
 };
 
-const MIN_PASSWORD_LENGTH = 4;
+const MIN_PASSWORD_LENGTH = 8;
 
 function looksEncrypted(error: unknown): boolean {
   return error instanceof Error && /encrypt|password/i.test(error.message);
@@ -23,7 +23,7 @@ function looksEncrypted(error: unknown): boolean {
 export async function protectPdf(input: PdfInput, options: ProtectOptions): Promise<Uint8Array> {
   const userPassword = options.userPassword ?? '';
   if (userPassword.length < MIN_PASSWORD_LENGTH || !userPassword.trim()) {
-    throw new PdfError('Use a password with at least 4 characters.', 'invalid');
+    throw new PdfError('Use a password with at least 8 characters.', 'invalid');
   }
 
   // Reusing the open password as the owner password keeps the file usable by
@@ -53,7 +53,11 @@ export async function protectPdf(input: PdfInput, options: ProtectOptions): Prom
       userPassword,
       ownerPassword,
       permissions: {
-        printing: options.allowPrinting ?? true,
+        // @cantoo/pdf-lib accepts `boolean | 'lowResolution' |
+        // 'highResolution'` (UserPermissions.printing). Plain `true` only
+        // sets the low-resolution print bit (bit 3), so map "allowed" to
+        // 'highResolution' (bits 3 + 11) instead.
+        printing: (options.allowPrinting ?? true) ? 'highResolution' : false,
         copying: options.allowCopying ?? true,
         modifying: options.allowModifying ?? true,
         annotating: options.allowAnnotating ?? true,

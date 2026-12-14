@@ -355,7 +355,7 @@ export const CASES: ToolCase[] = [
     slug: 'pdf-to-powerpoint',
     inputs: [{ files: [pdf()] }],
     run: /^Create PowerPoint/,
-    ext: ['.pptx'],
+    ext: ['.zip'],
   },
   {
     slug: 'excel-to-pdf',
@@ -423,7 +423,7 @@ export const CASES: ToolCase[] = [
     slug: 'invert-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Invert PDF/,
-    ext: ['.pdf'],
+    ext: ['.zip'],
   },
   {
     slug: 'repair-pdf',
@@ -435,7 +435,7 @@ export const CASES: ToolCase[] = [
     slug: 'flatten-pdf',
     inputs: [{ files: [pdf()] }],
     run: /^Flatten PDF/,
-    ext: ['.pdf'],
+    ext: ['.zip'],
   },
   {
     slug: 'pdf-to-pdfa',
@@ -474,8 +474,8 @@ export const CASES: ToolCase[] = [
     run: /^Protect PDF/,
     ext: ['.zip'],
     prepare: async (page) => {
-      await page.locator('#protect-password').fill('e2epass');
-      await page.locator('#protect-confirmation').fill('e2epass');
+      await page.locator('#protect-password').fill('e2epassword123');
+      await page.locator('#protect-confirmation').fill('e2epassword123');
     },
   },
   {
@@ -486,6 +486,52 @@ export const CASES: ToolCase[] = [
     prepare: async (page) => {
       await page.locator('#unlock-password').fill('e2epass');
     },
+  },
+  {
+    slug: 'split-by-bookmarks',
+    inputs: [{ files: ['bookmarked.pdf'] }],
+    run: /^Split into|^Split by bookmarks/,
+    ext: ['.zip'],
+  },
+  {
+    slug: 'create-fillable-form',
+    inputs: [{ files: [pdf()] }],
+    run: /^Create fillable form/,
+    ext: ['.pdf'],
+    prepare: async (page) => {
+      await page.getByLabel(/Field name/).fill('fullName');
+      await page.getByRole('button', { name: 'Add field' }).click();
+    },
+  },
+  {
+    slug: 'bates-numbering',
+    inputs: [{ files: [pdf()] }],
+    run: /^Stamp Bates numbers/,
+    ext: ['.pdf'],
+  },
+  {
+    slug: 'deskew-pdf',
+    inputs: [{ files: [pdf()] }],
+    run: /^Deskew PDF/,
+    ext: ['.pdf'],
+  },
+  {
+    slug: 'pdf-to-html',
+    inputs: [{ files: [pdf()] }],
+    run: /^Convert to HTML/,
+    ext: ['.zip'],
+  },
+  {
+    slug: 'pdf-to-epub',
+    inputs: [{ files: [pdf()] }],
+    run: /^Convert to EPUB/,
+    ext: ['.zip'],
+  },
+  {
+    slug: 'resize-image',
+    inputs: [{ files: [image] }],
+    run: /^Resize image/,
+    ext: ['.png', '.jpg', '.jpeg', '.webp'],
   },
 ];
 

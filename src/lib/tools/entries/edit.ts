@@ -104,7 +104,7 @@ export const EDIT_TOOLS = [
         a: 'No. Page numbers are added as a new text layer on top of each page. Existing text remains selectable and searchable.',
       },
     ],
-    related: ['watermark-pdf', 'organize-pdf', 'add-page-labels'],
+    related: ['watermark-pdf', 'organize-pdf', 'add-page-labels', 'bates-numbering'],
   },
 
   {
@@ -312,7 +312,7 @@ export const EDIT_TOOLS = [
       { q: 'Why are no fields listed?', a: 'Scanned forms and XFA forms do not expose editable fields to browser libraries. You can still use the Edit action on the file card.' },
       { q: 'Is the PDF uploaded?', a: 'No. Form reading and filling run inside this tab.' },
     ],
-    related: ['sign-pdf', 'add-header-footer-to-pdf', 'clean-pdf'],
+    related: ['sign-pdf', 'add-header-footer-to-pdf', 'clean-pdf', 'create-fillable-form'],
   },
 
   {
@@ -690,5 +690,53 @@ export const EDIT_TOOLS = [
       },
     ],
     related: ['edit-pdf-metadata', 'clean-pdf', 'pdf-attachments'],
+  },
+  {
+    slug: 'create-fillable-form',
+    amount: 0,
+    name: 'Create Fillable Form',
+    h1: 'Create a fillable PDF form',
+    metaTitle: 'Create Fillable Form Online — Free, Private, No Upload',
+    metaDescription: 'Add editable text and checkbox fields to a PDF in your browser. Place each field by page and coordinates, then download a fillable AcroForm copy. Nothing is uploaded.',
+    blurb: 'Turn a plain PDF into a fillable form — add text boxes and checkboxes where you need them, locally.',
+    intro: 'Place standard AcroForm text and checkbox fields on any page by page number and coordinates (points from the bottom-left). The result stays editable in any PDF reader, and the original file is untouched.',
+    category: 'edit',
+    icon: 'annotate',
+    keywords: ['create fillable pdf form', 'add form fields to pdf', 'make pdf fillable', 'add text field to pdf', 'add checkbox to pdf'],
+    steps: [
+      { title: 'Load the PDF', body: 'Drop in the document that should become fillable.' },
+      { title: 'Add your fields', body: 'For each field choose text or checkbox, a name, page, and position in points, then “Add field”. Repeat for every field.' },
+      { title: 'Download', body: 'PDFNest writes real AcroForm fields into a copy and saves it to your device. Open it in a PDF reader to fill the fields.' },
+    ],
+    faqs: [
+      { q: 'What kind of form does this create?', a: 'Standard editable AcroForm text fields and checkboxes that work in common PDF readers. It does not create XFA forms, JavaScript calculations, or dropdowns.' },
+      { q: 'Does it find blank lines or boxes for me?', a: 'No. There is no auto-detection — you place each field yourself by page number and coordinates in points (72 pt = 1 inch, measured from the bottom-left; A4 is about 595 × 842 pt).' },
+      { q: 'Why does the tool mention Helvetica?', a: 'Field appearances are drawn with the built-in Helvetica font covering Latin letters and accents. Characters outside that set cannot be drawn in appearances.' },
+    ],
+    related: ['sign-pdf', 'fill-pdf-forms', 'annotate-pdf'],
+  },
+  {
+    slug: 'bates-numbering',
+    amount: 0,
+    name: 'Bates Numbering',
+    h1: 'Add Bates numbers to a PDF',
+    metaTitle: 'Bates Numbering Online — Legal Discovery Stamps Free',
+    metaDescription: 'Stamp sequential Bates numbers on every PDF page in your browser. Set the starting number, prefix, digits, and corner. No uploads, free forever.',
+    blurb: 'Stamp sequential Bates numbers (e.g. CASE-000001) on every page for discovery productions.',
+    intro: 'One increment per page in order, stamped in the corner you choose with a live first-to-last preview. The stamp is an added text layer; your original text is untouched.',
+    category: 'edit',
+    icon: 'page-numbers',
+    keywords: ['bates numbering', 'bates stamp pdf', 'bates numbers generator', 'legal pdf numbering without upload'],
+    steps: [
+      { title: 'Load one PDF', body: 'Drop in the document to number. Productions spanning several files: number each file to continue the sequence.' },
+      { title: 'Set the stamp', body: 'Choose the starting number, prefix, digits, corner, and size. The preview shows the first and last labels.' },
+      { title: 'Download', body: 'Every page gets the next number in order, saved locally as a new PDF.' },
+    ],
+    faqs: [
+      { q: 'How does the counter work?', a: 'Each page increments by one from your start number. If the count outgrows the digit width it widens (999999 → 1000000) instead of truncating.' },
+      { q: 'Can I continue a number run across files?', a: 'Yes — set the start number for each file to where the previous file ended. One PDF is processed at a time.' },
+      { q: 'Is my text still selectable?', a: 'Yes. Bates stamps are drawn as a text layer on top; nothing is rasterized and no text is removed.' },
+    ],
+    related: ['add-page-numbers-to-pdf', 'watermark-pdf', 'add-header-footer-to-pdf'],
   },
 ] as const satisfies readonly Tool[];

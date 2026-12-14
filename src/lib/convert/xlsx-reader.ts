@@ -137,6 +137,64 @@ function isDateStyle(numFmtId: number, customFormats: Map<number, string>): bool
   return BUILTIN_DATE_FORMAT_IDS.has(numFmtId);
 }
 
+type NumberFormat = { percent: boolean; decimals: number; symbol?: string; thousands: boolean };
+
+const BUILTIN_NUMBER_FORMATS = new Map<number, NumberFormat>([
+  [3, { percent: false, decimals: 0, thousands: true }],
+  [4, { percent: false, decimals: 2, thousands: true }],
+  [9, { percent: true, decimals: 0, thousands: false }],
+  [10, { percent: true, decimals: 2, thousands: false }],
+  [39, { percent: false, decimals: 2, thousands: true }],
+  [40, { percent: false, decimals: 2, thousands: true }],
+  [44, { percent: false, decimals: 2, symbol: '$', thousands: true }],
+]);
+
+/**
+ * Recognises only the common numeric display formats: built-in percent
+ * (9/10) and thousands/currency ids, plus custom (164+) codes containing
+ * `%`, a currency symbol, or `#,##0`. No full format parser: the first
+ * `;`-section decides percent/symbol, and trailing `.00…` sets decimals.
+ */
+function numberFormatForStyle(
+  numFmtId: number,
+  customFormats: Map<number, string>,
+): NumberFormat | null {
+  const code = customFormats.get(numFmtId);
+  if (!code) return BUILTIN_NUMBER_FORMATS.get(numFmtId) ?? null;
+  if (isDateFormatCode(code)) return null;
+  const firstSection = code.split(';')[0] ?? code;
+  const percent = firstSection.includes('%');
+  const thousands = firstSection.includes('#,##');
+  const symbol = /[$€£¥]/.exec(firstSection)?.[0];
+  if (!percent && !symbol && !thousands) return null;
+  const fraction = /\.0+/.exec(firstSection)?.[0];
+  const decimals = fraction ? fraction.length - 1 : 0;
+  return { percent, decimals, ...(symbol ? { symbol } : {}), thousands };
+}
+
+function formatNumericValue(value: number, format: NumberFormat): string {
+  const scaled = format.percent ? value * 100 : value;
+  const sign = scaled < 0 ? '-' : '';
+  const fixed = Math.abs(scaled).toFixed(format.decimals);
+  const [intPart = '0', fracPart] = fixed.split('.');
+  const grouped = format.thousands
+    ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    : intPart;
+  const body = fracPart !== undefined ? `${grouped}.${fracPart}` : grouped;
+  return format.percent ? `${sign}${body}%` : `${sign}${format.symbol ?? ''}${body}`;
+}
+
+function columnNameFromIndex(index: number): string {
+  let remaining = Math.max(0, Math.floor(index)) + 1;
+  let name = '';
+  while (remaining > 0) {
+    const remainder = (remaining - 1) % 26;
+    name = String.fromCharCode(65 + remainder) + name;
+    remaining = Math.floor((remaining - 1) / 26);
+  }
+  return name;
+}
+
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
@@ -265,6 +323,8 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
   let droppedRows = 0;
   let droppedCells = 0;
   let droppedMerges = 0;
+  let formulaWithoutCachedValueCount = 0;
+  const formulaWithoutCachedValueLocations: string[] = [];
 
   const relationships = new Map<string, string>();
   const relsXml = await readZipText(zip, 'xl/_rels/workbook.xml.rels');
@@ -287,6 +347,7 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
 
   const customFormats = new Map<number, string>();
   const dateStyles: boolean[] = [];
+  const numberFormats: (NumberFormat | null)[] = [];
   const stylesXml = await readZipText(zip, 'xl/styles.xml');
   if (stylesXml) {
     const styleSheet = asRecord(asRecord(parser.parse(stylesXml)).styleSheet);
@@ -299,6 +360,7 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
     for (const xf of asArray(asRecord(styleSheet.cellXfs).xf)) {
       const id = attrNumber(asRecord(xf)['@_numFmtId']) ?? 0;
       dateStyles.push(isDateStyle(id, customFormats));
+      numberFormats.push(numberFormatForStyle(id, customFormats));
     }
   }
 
@@ -354,6 +416,17 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
         const cellType = attrString(cell['@_t']) ?? 'n';
         const styleIndex = attrNumber(cell['@_s']) ?? 0;
         const rawValue = textOf(cell.v).trim();
+
+        // Formulas are not evaluated, so a formula without a cached <v>
+        // (or with an empty-string cached result) would render blank.
+        // Surface that instead of losing the cell silently.
+        if (cell.f !== undefined && (cell.v === undefined || rawValue === '')) {
+          formulaWithoutCachedValueCount += 1;
+          if (formulaWithoutCachedValueLocations.length < 5) {
+            const ref = reference ?? `${columnNameFromIndex(columnIndex)}${rowIndex}`;
+            formulaWithoutCachedValueLocations.push(`${name}!${ref}`);
+          }
+        }
         let parsed: XlsxCell;
 
         if (cellType === 'inlineStr') {
@@ -378,10 +451,15 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
           parsed = value ? { value, type: 'date' } : { value: rawValue, type: 'number' };
         } else {
           const number = Number(rawValue);
-          parsed =
-            Number.isFinite(number) && rawValue !== ''
-              ? { value: String(number), type: 'number' }
-              : { value: decodeXmlEntities(textOf(cell.v)), type: 'string' };
+          if (Number.isFinite(number) && rawValue !== '') {
+            const numberFormat = numberFormats[styleIndex] ?? null;
+            parsed = {
+              value: numberFormat ? formatNumericValue(number, numberFormat) : String(number),
+              type: 'number',
+            };
+          } else {
+            parsed = { value: decodeXmlEntities(textOf(cell.v)), type: 'string' };
+          }
         }
 
         if (!cellMap.has(rowIndex)) cellMap.set(rowIndex, new Map());
@@ -469,6 +547,14 @@ export async function readXlsx(file: File): Promise<XlsxWorkbook> {
   if (droppedMerges > 0) {
     warnings.push(
       `${droppedMerges} merged-cell ${droppedMerges === 1 ? 'range was' : 'ranges were'} omitted because only the first ${MAX_MERGES.toLocaleString()} per sheet are kept.`,
+    );
+  }
+  if (formulaWithoutCachedValueCount > 0) {
+    const locations = formulaWithoutCachedValueLocations.length
+      ? ` (e.g. ${formulaWithoutCachedValueLocations.join(', ')})`
+      : '';
+    warnings.push(
+      `${formulaWithoutCachedValueCount} formula ${formulaWithoutCachedValueCount === 1 ? 'cell has' : 'cells have'} no cached value and will appear blank in the PDF${locations}. Open and recalculate the workbook in Excel, then save it again so calculated values are stored.`,
     );
   }
 

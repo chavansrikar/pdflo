@@ -4,6 +4,7 @@ import { safeBaseName } from '@/lib/format';
 import { loadPdf, pruneUnreachableObjects, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
 import { MAX_TOTAL_PAGES, PdfError } from './errors';
+import { visiblePageBox, type PagePlacementBox } from './annotate';
 
 export type PageSelection = number[] | 'all';
 
@@ -243,7 +244,7 @@ export async function addHeaderFooter(
   const pages = document.getPages();
   if (!pages.length) throw new PdfError('This PDF has no pages.', 'empty');
 
-  const { StandardFonts } = await loadPdfLib();
+  const { StandardFonts, degrees } = await loadPdfLib();
   const font = await document.embedFont(StandardFonts.Helvetica);
   const color = parseHexColor(options.color, '#3F463F');
   const fontSize = Math.min(36, Math.max(6, Math.round(options.fontSize)));
@@ -252,9 +253,39 @@ export async function addHeaderFooter(
   const title = input.name.replace(/\.pdf$/i, '').slice(0, 80);
   const now = new Date();
 
+  // Display-space helpers (copied pattern from annotate.ts): lay the
+  // header/footer out as displayed, then map the baseline point back into
+  // page user space so margins follow the visible crop box + rotation.
+  const clampHF = (value: number, min: number, max: number): number =>
+    Math.min(max, Math.max(min, value));
+  const displaySizeHF = (box: PagePlacementBox): { width: number; height: number } =>
+    box.rotation % 180 === 0
+      ? { width: box.width, height: box.height }
+      : { width: box.height, height: box.width };
+  const displayPointToLocalHF = (
+    xDisplay: number,
+    yDisplay: number,
+    box: PagePlacementBox,
+  ): { x: number; y: number } => {
+    const display = displaySizeHF(box);
+    const left = clampHF(xDisplay, 0, display.width);
+    const bottom = clampHF(display.height - yDisplay, 0, display.height);
+    switch (box.rotation) {
+      case 90:
+        return { x: box.width - bottom, y: left };
+      case 180:
+        return { x: box.width - left, y: box.height - bottom };
+      case 270:
+        return { x: bottom, y: box.height - left };
+      default:
+        return { x: left, y: bottom };
+    }
+  };
+
   pages.forEach((page, index) => {
     if (options.skipFirst && index === 0) return;
-    const { width, height } = page.getSize();
+    const box = visiblePageBox(page);
+    const display = displaySizeHF(box);
     const pageNumber = startAt + index;
 
     const draw = (text: string, slot: 'header' | 'footer', position: 'left' | 'center' | 'right') => {
@@ -265,16 +296,26 @@ export async function addHeaderFooter(
       if (!label.trim()) return;
       const textWidth = font.widthOfTextAtSize(label, fontSize);
       const textHeight = font.heightAtSize(fontSize, { descender: false });
-      let x = margin;
-      if (position === 'center') x = (width - textWidth) / 2;
-      if (position === 'right') x = width - margin - textWidth;
-      const y = slot === 'header' ? height - margin - textHeight : margin;
+      let xDisplay = margin;
+      if (position === 'center') xDisplay = (display.width - textWidth) / 2;
+      if (position === 'right') xDisplay = display.width - margin - textWidth;
+      xDisplay = clampHF(xDisplay, 0, Math.max(0, display.width - textWidth));
+      // Display y is measured from the top (header baseline sits margin +
+      // text height below the top; footer baseline sits margin above the
+      // bottom edge).
+      const yDisplay = clampHF(
+        slot === 'header' ? margin + textHeight : display.height - margin,
+        0,
+        display.height,
+      );
+      const local = displayPointToLocalHF(xDisplay, yDisplay, box);
       page.drawText(label, {
-        x: Math.max(2, Math.min(width - textWidth - 2, x)),
-        y: Math.max(2, Math.min(height - textHeight - 2, y)),
+        x: box.x + local.x,
+        y: box.y + local.y,
         size: fontSize,
         font,
         color,
+        rotate: degrees(box.rotation),
       });
     };
 

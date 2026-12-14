@@ -4,13 +4,16 @@ import { useState } from 'react';
 import { Info, Minimize2 } from 'lucide-react';
 import { Dropzone } from '@/components/Dropzone';
 import { FileList } from '@/components/FileList';
-import { Alert, Card, Progress, RadioPill, SegmentedControl } from '@/components/ui';
+import { Alert, Card, Checkbox, Progress, RadioPill, SegmentedControl } from '@/components/ui';
+import { FileSummary } from '@/components/tools/FileSummary';
 import { ResultPanel } from '@/components/tools/ResultPanel';
 import { RunBar } from '@/components/tools/RunBar';
-import { useSinglePdf } from '@/hooks/use-pdf-files';
+import { useMultiPdf, useSinglePdf } from '@/hooks/use-pdf-files';
 import { useTaskRunner } from '@/hooks/use-task-runner';
-import { cx, formatBytes, safeBaseName } from '@/lib/format';
-import { bytesToBlob } from '@/lib/pdf/download';
+import { cx, datedName, formatBytes, safeBaseName } from '@/lib/format';
+import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_BYTES, runBatch } from '@/lib/pdf/batch';
+import { bytesToBlob, makeZip } from '@/lib/pdf/download';
+import { PdfError } from '@/lib/pdf/errors';
 import {
   compressPdf,
   compressPdfToTargetSize,
@@ -62,10 +65,13 @@ type CompressMode = 'preset' | 'target' | 'lossless';
 
 export function CompressTool() {
   const single = useSinglePdf();
+  const multi = useMultiPdf();
   const { busy, error, result, progress, setProgress, run, reset } = useTaskRunner('compress');
   const [levelId, setLevelId] = useState<Level['id']>('balanced');
   const [mode, setMode] = useState<CompressMode>('preset');
   const [targetKb, setTargetKb] = useState('500');
+  const [batchMode, setBatchMode] = useState(false);
+  const [batchNotice, setBatchNotice] = useState<string | null>(null);
   const level = LEVELS.find((item) => item.id === levelId) ?? LEVELS[1]!;
 
   const targetKbValue = Number(targetKb);
@@ -76,19 +82,161 @@ export function CompressTool() {
       targetKbValue < MIN_TARGET_KB ||
       targetKbValue > MAX_TARGET_KB);
 
-  const errorMessage = error ?? single.fileError;
+  const hasInput = batchMode ? multi.items.length > 0 : Boolean(single.file);
+  const activeLoading = batchMode ? multi.loadingFile : single.loadingFile;
+  const errorMessage = error ?? (batchMode ? multi.fileError : single.fileError);
 
   function addFiles(files: File[]) {
     reset();
     void single.addFiles(files);
   }
 
+  function addBatchFiles(files: File[]) {
+    reset();
+    setBatchNotice(null);
+    const room = MAX_BATCH_FILES - multi.items.length;
+    if (room <= 0) {
+      setBatchNotice(
+        `Batch is limited to ${MAX_BATCH_FILES} files. Remove a file to add another.`,
+      );
+      return;
+    }
+    const accepted: File[] = [];
+    let totalBytes = multi.items.reduce((sum, item) => sum + item.size, 0);
+    let skipped = 0;
+    for (const candidate of files) {
+      if (accepted.length >= room || totalBytes + candidate.size > MAX_BATCH_TOTAL_BYTES) {
+        skipped += 1;
+        continue;
+      }
+      accepted.push(candidate);
+      totalBytes += candidate.size;
+    }
+    if (skipped > 0) {
+      setBatchNotice(
+        `Batch holds up to ${MAX_BATCH_FILES} files and ${formatBytes(
+          MAX_BATCH_TOTAL_BYTES,
+        )} total. ${skipped} ${skipped === 1 ? 'file was' : 'files were'} not added.`,
+      );
+    }
+    if (accepted.length) void multi.addFiles(accepted);
+  }
+
+  function removeBatchFile(id: string) {
+    reset();
+    setBatchNotice(null);
+    multi.remove(id);
+  }
+
+  function toggleBatchMode(next: boolean) {
+    setBatchMode(next);
+    reset();
+    setBatchNotice(null);
+  }
+
   function startOver() {
     reset();
     single.clear();
+    multi.clear();
+    setBatchNotice(null);
+  }
+
+  async function compressBatch() {
+    if (!multi.items.length || targetInvalid) return;
+    const items = multi.items;
+    multi.setFileError(null);
+
+    await run('compress', async () => {
+      const result = await runBatch(
+        items,
+        async (item, _index, reportProgress) => {
+          const name = `${safeBaseName(item.name)}-compressed.pdf`;
+          if (mode === 'lossless') {
+            const bytes = await compressPdfLossless(item);
+            return [{ name, data: bytes }];
+          }
+          if (mode === 'target') {
+            const outcome = await compressPdfToTargetSize(item, targetBytes, (done, total) =>
+              reportProgress(done, total),
+            );
+            return [{ name, data: outcome.bytes }];
+          }
+          const bytes = await compressPdf(item, level.config, (done, total) =>
+            reportProgress(done, total),
+          );
+          return [{ name, data: bytes }];
+        },
+        {
+          onProgress: (event) => {
+            if (event.itemProgress) {
+              const { done, total, label } = event.itemProgress;
+              const fraction = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
+              setProgress({
+                done: event.index + fraction,
+                total: event.totalItems,
+                label:
+                  label ??
+                  `File ${event.index + 1} of ${event.totalItems}: ${event.currentName ?? ''}`,
+              });
+            } else if (event.currentName) {
+              setProgress({
+                done: event.completed,
+                total: event.totalItems,
+                label: `File ${event.index + 1} of ${event.totalItems}: ${event.currentName}`,
+              });
+            } else {
+              setProgress({
+                done: event.completed,
+                total: event.totalItems,
+                label: `Working… ${event.completed} of ${event.totalItems}`,
+              });
+            }
+          },
+        },
+      );
+
+      if (!result.outputs.length) {
+        const detail = result.failures
+          .map((failure) => `${failure.name}: ${failure.message}`)
+          .join('; ');
+        throw new PdfError(`No files could be processed. ${detail}`, 'invalid');
+      }
+
+      setProgress({ done: 0, total: 100, label: 'Creating ZIP…' });
+      const zip = await makeZip(result.outputs, (percent) => {
+        const rounded = Math.round(percent);
+        setProgress({ done: rounded, total: 100, label: `Creating ZIP… ${rounded}%` });
+      });
+
+      const failedNames = result.failures.map((failure) => failure.name).join(', ');
+      return {
+        name: datedName('compress-batch', 'zip'),
+        blob: zip,
+        meta: `${result.succeeded} of ${items.length} ${
+          items.length === 1 ? 'file' : 'files'
+        } processed${result.failures.length ? ` · failed: ${failedNames}` : ''} · ${formatBytes(
+          zip.size,
+        )} ZIP`,
+        note: result.failures.length
+          ? `Files that could not be processed: ${result.failures
+              .map((failure) => `${failure.name} (${failure.message})`)
+              .join(' · ')}`
+          : `All ${items.length} files were compressed one at a time in this tab with the same ${
+              mode === 'lossless'
+                ? 'lossless'
+                : mode === 'target'
+                  ? `target of ${formatBytes(targetBytes)}`
+                  : `${level.name.toLowerCase()} preset`
+            } setting.`,
+      };
+    });
   }
 
   async function compress() {
+    if (batchMode) {
+      await compressBatch();
+      return;
+    }
     if (!single.file || targetInvalid) return;
     const file = single.file;
     const originalSize = file.size;
@@ -177,17 +325,70 @@ export function CompressTool() {
       className="p-4 sm:p-6"
       data-has-result={result ? 'true' : undefined}
     >
-      {!single.file ? (
-        <Dropzone
-          onFiles={addFiles}
-          accept="application/pdf,.pdf"
-          multiple={false}
-          title="Drop one PDF here"
-          hint="Best for scans and slide exports. Each page is rebuilt as a JPEG, so text stops being selectable. Large files are processed page by page."
+      <div className="mb-5">
+        <Checkbox
+          label="Batch (multiple files)"
+          description={`Compress several PDFs with the same settings, one at a time, and download one ZIP. Up to ${MAX_BATCH_FILES} files.`}
+          checked={batchMode}
           disabled={busy}
+          onChange={(event) => toggleBatchMode(event.target.checked)}
         />
+      </div>
+
+      {!hasInput ? (
+        batchMode ? (
+          <Dropzone
+            onFiles={addBatchFiles}
+            accept="application/pdf,.pdf"
+            multiple
+            title="Drop PDFs here"
+            hint="Processed one at a time in this tab with the settings below and downloaded as one ZIP. Nothing is uploaded."
+            disabled={busy}
+          />
+        ) : (
+          <Dropzone
+            onFiles={addFiles}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            title="Drop one PDF here"
+            hint="Best for scans and slide exports. Each page is rebuilt as a JPEG, so text stops being selectable. Large files are processed page by page."
+            disabled={busy}
+          />
+        )
       ) : (
         <div className="space-y-5">
+          {batchMode ? (
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-ink">
+                {multi.items.length} {multi.items.length === 1 ? 'file' : 'files'},{' '}
+                {formatBytes(multi.totalBytes)} total
+              </p>
+              <div className="space-y-2">
+                {multi.items.map((item) => (
+                  <FileSummary
+                    key={item.id}
+                    name={item.name}
+                    size={item.size}
+                    meta={`${item.pages} ${item.pages === 1 ? 'page' : 'pages'}`}
+                    onRemove={() => removeBatchFile(item.id)}
+                    disabled={busy}
+                  />
+                ))}
+              </div>
+              {multi.items.length < MAX_BATCH_FILES ? (
+                <Dropzone
+                  onFiles={addBatchFiles}
+                  accept="application/pdf,.pdf"
+                  multiple
+                  compact
+                  title="Add more PDFs"
+                  hint={`Up to ${MAX_BATCH_FILES} files at a time.`}
+                  disabled={busy || multi.loadingFile}
+                />
+              ) : null}
+              {batchNotice ? <Alert tone="warning">{batchNotice}</Alert> : null}
+            </div>
+          ) : single.file ? (
           <FileList
             items={[
               {
@@ -206,6 +407,7 @@ export function CompressTool() {
               single.replace(next);
             }}
           />
+          ) : null}
 
           <fieldset disabled={busy}>
             <legend className="text-sm font-medium text-ink">Compression mode</legend>
@@ -290,9 +492,9 @@ export function CompressTool() {
                 ) : (
                   <>
                     PDFNest starts at the highest quality and steps down until the file fits{' '}
-                    {formatBytes(targetBytes)} — larger files may take a few passes, since pages are
-                    re-rendered each time. If no setting reaches the target, you get the smallest
-                    possible result instead.
+                    {formatBytes(targetBytes)} — each page is rendered once, then re-encoded at
+                    lower sizes for each step. If no setting reaches the target, you get the
+                    smallest possible result instead.
                   </>
                 )}
               </p>
@@ -371,7 +573,7 @@ export function CompressTool() {
         </div>
       )}
 
-      {single.loadingFile ? (
+      {activeLoading ? (
         <p className="mt-3 text-xs text-ink-muted" role="status">
           Reading the PDF…
         </p>
@@ -396,20 +598,30 @@ export function CompressTool() {
 
       <RunBar
         label={
-          mode === 'lossless'
-            ? 'Compress losslessly'
-            : mode === 'target'
-              ? targetInvalid
-                ? 'Compress to target size'
-                : `Compress to ${formatBytes(targetBytes)}`
-              : `Compress · ${level.name}`
+          batchMode
+            ? `Compress ${multi.items.length} ${multi.items.length === 1 ? 'file' : 'files'} as ZIP`
+            : mode === 'lossless'
+              ? 'Compress losslessly'
+              : mode === 'target'
+                ? targetInvalid
+                  ? 'Compress to target size'
+                  : `Compress to ${formatBytes(targetBytes)}`
+                : `Compress · ${level.name}`
         }
         onRun={() => void compress()}
-        disabled={!single.file || single.loadingFile || targetInvalid}
+        disabled={
+          batchMode
+            ? !multi.items.length || multi.loadingFile || targetInvalid
+            : !single.file || single.loadingFile || targetInvalid
+        }
         busy={busy}
         icon={<Minimize2 className="h-4 w-4" aria-hidden="true" />}
         note={
-          single.file
+          batchMode
+            ? multi.items.length
+              ? `${multi.items.length} ${multi.items.length === 1 ? 'file' : 'files'} · ${formatBytes(multi.totalBytes)} total · processed one at a time, downloaded as one ZIP.`
+              : 'Add PDFs to compress them together as one ZIP.'
+            : single.file
             ? mode === 'lossless'
               ? `${formatBytes(single.file.size)} in · ${single.file.pages} ${single.file.pages === 1 ? 'page' : 'pages'} to copy losslessly. Text, links and forms are preserved.`
               : mode === 'target'

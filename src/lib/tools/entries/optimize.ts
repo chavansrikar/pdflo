@@ -257,4 +257,28 @@ export const OPTIMIZE_TOOLS = [
     ],
     related: ['grayscale-pdf', 'compress-pdf', 'repair-pdf'],
   },
+  {
+    slug: 'deskew-pdf',
+    amount: 0,
+    name: 'Deskew PDF',
+    h1: 'Deskew a PDF — straighten crooked scans',
+    metaTitle: 'Deskew PDF Online — Straighten Crooked Scans Free',
+    metaDescription: 'Measure and straighten skewed scan pages in your browser. Each page is rotated by its detected angle and rebuilt locally. No uploads, free forever.',
+    blurb: 'Straighten pages that scanned in crooked, page by page.',
+    intro: 'PDFNest measures the skew of every page with a projection-profile scan, rotates it straight, and rebuilds the page as an image with a white margin — nothing is cropped. The result note lists the correction applied per page.',
+    category: 'optimize',
+    icon: 'rotate',
+    keywords: ['deskew pdf', 'straighten pdf', 'fix crooked scan pdf', 'deskew pdf without upload', 'rotate scanned pages straight'],
+    steps: [
+      { title: 'Load the scan', body: 'Drop in the crooked scanned PDF. Each page is measured independently.' },
+      { title: 'Pick the largest skew', body: 'Allow ±10° for typical scans, or ±15° for hand-placed pages. Higher resolution measures more precisely but runs slower.' },
+      { title: 'Download', body: 'Pages come back straightened and rebuilt as images; the note lists the angle corrected on every page.' },
+    ],
+    faqs: [
+      { q: 'Is the text still selectable afterwards?', a: 'No. Straightened pages are rebuilt as images, so run Make PDF searchable (OCR) afterwards if you need selectable text.' },
+      { q: 'Will content be cropped?', a: 'No. The page grows by a white margin so the full rotated page fits.' },
+      { q: 'Is one angle applied to the whole document?', a: 'No. Skew is measured per page, so mixed scans straighten correctly.' },
+    ],
+    related: ['compress-pdf', 'rotate-pdf', 'make-pdf-searchable'],
+  },
 ] as const satisfies readonly Tool[];

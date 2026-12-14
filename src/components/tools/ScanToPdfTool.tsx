@@ -24,12 +24,15 @@ type ScanItem = {
 
 const MAX_ITEMS = 30;
 const MAX_BYTES = 25 * 1024 * 1024;
-const ACCEPTED = /\.(jpe?g|png)$/i;
+const ACCEPTED = /\.(jpe?g|png|webp|hei[cf]|avif)$/i;
 
-function mimeOf(file: File): 'image/jpeg' | 'image/png' | null {
-  if (file.type === 'image/jpeg' || file.type === 'image/png') return file.type;
+function mimeOf(file: File): string | null {
+  if (file.type) return file.type;
   if (/\.jpe?g$/i.test(file.name)) return 'image/jpeg';
   if (/\.png$/i.test(file.name)) return 'image/png';
+  if (/\.webp$/i.test(file.name)) return 'image/webp';
+  if (/\.heic$/i.test(file.name)) return 'image/heic';
+  if (/\.avif$/i.test(file.name)) return 'image/avif';
   return null;
 }
 
@@ -71,7 +74,7 @@ export function ScanToPdfTool() {
       }
       const mime = mimeOf(file);
       if (!mime || !ACCEPTED.test(file.name)) {
-        setError(`“${file.name}” is not a JPG or PNG. Choose a photo or scan.`);
+        setError(`“${file.name}” is not a supported image. Choose a photo or scan.`);
         continue;
       }
       if (file.size === 0) {

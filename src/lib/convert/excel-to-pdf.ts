@@ -27,10 +27,22 @@ type FontBytes = { regular: Uint8Array; bold: Uint8Array };
 type EmbeddedFonts = { regular: PDFFont; bold: PDFFont };
 type PdfColor = RGB;
 
-type NormalizedSheet = { rows: XlsxCell[][]; firstColumn: number };
+type NormalizedMerge = { top: number; left: number; bottom: number; right: number };
+type NormalizedSheet = { rows: XlsxCell[][]; firstColumn: number; merges: NormalizedMerge[] };
 type ColumnSegment = { indexes: number[]; widths: number[] };
-type CellLayout = { lines: string[]; align: 'left' | 'right' };
-type RowLayout = { cells: CellLayout[]; height: number; header: boolean };
+type CellLayout = {
+  lines: string[];
+  align: 'left' | 'right';
+  /** Covered by a merge anchored elsewhere: skip text and interior borders. */
+  covered?: boolean;
+  /** Columns spanned within the current column segment (clipped at splits). */
+  spanCols?: number;
+  /** Total rows spanned by the anchor merge (1 for ordinary cells). */
+  spanRows?: number;
+  /** Last normalized row of the anchor merge, for page-clipped height. */
+  mergeBottom?: number;
+};
+type RowLayout = { cells: CellLayout[]; height: number; header: boolean; sourceRow: number };
 type PagePlan = { segment: ColumnSegment; rows: RowLayout[] };
 type SheetPlan = {
   name: string;
@@ -103,33 +115,148 @@ async function loadFontBytes(injected?: ExcelPdfOptions['fontBytes']): Promise<F
 /* Layout                                                                     */
 /* -------------------------------------------------------------------------- */
 
-function normalizeRows(sheet: XlsxSheet): NormalizedSheet {
-  const nonEmpty = sheet.rows.filter((row) =>
-    row.some((cell) => cell && cell.type !== 'empty' && cell.value.trim() !== ''),
-  );
-  if (nonEmpty.length === 0) return { rows: [], firstColumn: 0 };
+function parseCellReference(ref: string): { column: number; row: number } | null {
+  const match = /^([A-Za-z]+)(\d+)$/.exec(ref.trim());
+  if (!match) return null;
+  let column = 0;
+  for (const letter of (match[1] ?? '').toUpperCase()) {
+    column = column * 26 + (letter.charCodeAt(0) - 64);
+  }
+  const row = Number(match[2]);
+  if (!Number.isFinite(row) || row < 1) return null;
+  return { column: column - 1, row: row - 1 };
+}
 
-  let firstColumn = Number.POSITIVE_INFINITY;
-  let lastColumn = -1;
-  for (const row of nonEmpty) {
-    for (let index = 0; index < row.length; index += 1) {
-      const cell = row[index];
-      if (cell && cell.type !== 'empty' && cell.value.trim() !== '') {
-        firstColumn = Math.min(firstColumn, index);
-        lastColumn = Math.max(lastColumn, index);
+function parseMergeReference(ref: string): NormalizedMerge | null {
+  const parts = ref.split(':').map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 1 || parts.length > 2) return null;
+  const first = parseCellReference(parts[0] ?? '');
+  if (!first) return null;
+  const second = parts.length === 2 ? parseCellReference(parts[1] ?? '') : first;
+  if (!second) return null;
+  return {
+    top: Math.min(first.row, second.row),
+    left: Math.min(first.column, second.column),
+    bottom: Math.max(first.row, second.row),
+    right: Math.max(first.column, second.column),
+  };
+}
+
+function isContentCell(cell: XlsxCell | undefined): boolean {
+  return Boolean(cell && cell.type !== 'empty' && cell.value.trim() !== '');
+}
+
+function normalizeRows(sheet: XlsxSheet): NormalizedSheet {
+  const maxOriginalColumn = sheet.rows.reduce(
+    (max, row) => Math.max(max, row.length - 1),
+    -1,
+  );
+
+  // Clip merges to the sheet bounds first so a hostile ref such as
+  // A1:XFD1048576 cannot make the rectangle scans below unbounded.
+  const clippedMerges: NormalizedMerge[] = [];
+  for (const ref of sheet.merges ?? []) {
+    const parsed = parseMergeReference(ref);
+    if (!parsed) continue;
+    const merge: NormalizedMerge = {
+      top: Math.max(0, parsed.top),
+      left: Math.max(0, parsed.left),
+      bottom: Math.min(parsed.bottom, sheet.rows.length - 1),
+      right: Math.min(parsed.right, maxOriginalColumn),
+    };
+    if (merge.top > merge.bottom || merge.left > merge.right) continue;
+    if (merge.top === merge.bottom && merge.left === merge.right) continue;
+    clippedMerges.push(merge);
+  }
+
+  // A merge only widens/heightens the table when some cell inside it has
+  // content; an entirely empty merge adds no ink and is ignored.
+  const relevantMerges = clippedMerges.filter((merge) => {
+    for (let rowIndex = merge.top; rowIndex <= merge.bottom; rowIndex += 1) {
+      const row = sheet.rows[rowIndex];
+      if (!row) continue;
+      for (let columnIndex = merge.left; columnIndex <= merge.right; columnIndex += 1) {
+        if (isContentCell(row[columnIndex])) return true;
       }
     }
-  }
-  if (lastColumn < 0 || !Number.isFinite(firstColumn)) return { rows: [], firstColumn: 0 };
+    return false;
+  });
 
-  const rows = nonEmpty.map((row) => {
+  const keptRowIndexes = new Set<number>();
+  let firstColumn = Number.POSITIVE_INFINITY;
+  let lastColumn = -1;
+  const noteColumn = (column: number): void => {
+    firstColumn = Math.min(firstColumn, column);
+    lastColumn = Math.max(lastColumn, column);
+  };
+
+  sheet.rows.forEach((row, rowIndex) => {
+    let hasContent = false;
+    for (let index = 0; index < row.length; index += 1) {
+      if (isContentCell(row[index])) {
+        hasContent = true;
+        noteColumn(index);
+      }
+    }
+    if (hasContent) keptRowIndexes.add(rowIndex);
+  });
+
+  for (const merge of relevantMerges) {
+    noteColumn(merge.left);
+    noteColumn(merge.right);
+    for (let rowIndex = merge.top; rowIndex <= merge.bottom; rowIndex += 1) {
+      keptRowIndexes.add(rowIndex);
+    }
+  }
+
+  if (keptRowIndexes.size === 0 || lastColumn < 0 || !Number.isFinite(firstColumn)) {
+    return { rows: [], firstColumn: 0, merges: [] };
+  }
+
+  const keptRows = [...keptRowIndexes].sort((a, b) => a - b);
+  const normalizedRowByOriginal = new Map(keptRows.map((rowIndex, index) => [rowIndex, index]));
+  const columnCount = lastColumn - firstColumn + 1;
+  const rows = keptRows.map((rowIndex) => {
+    const row = sheet.rows[rowIndex] ?? [];
     const output: XlsxCell[] = [];
     for (let index = firstColumn; index <= lastColumn; index += 1) {
       output.push(row[index] ?? EMPTY_CELL);
     }
     return output;
   });
-  return { rows, firstColumn };
+
+  // Remap merges into normalized coordinates. Overlapping ranges (which
+  // Excel forbids, but hand-made files may contain) keep only the first.
+  const merges: NormalizedMerge[] = [];
+  const claimed = new Set<string>();
+  for (const merge of relevantMerges) {
+    const top = normalizedRowByOriginal.get(merge.top);
+    const bottom = normalizedRowByOriginal.get(merge.bottom);
+    if (top === undefined || bottom === undefined) continue;
+    const mapped: NormalizedMerge = {
+      top,
+      bottom,
+      left: Math.max(0, merge.left - firstColumn),
+      right: Math.min(columnCount - 1, merge.right - firstColumn),
+    };
+    if (mapped.left > mapped.right || mapped.top > mapped.bottom) continue;
+    let overlaps = false;
+    for (let r = mapped.top; r <= mapped.bottom && !overlaps; r += 1) {
+      for (let c = mapped.left; c <= mapped.right; c += 1) {
+        if (claimed.has(`${r},${c}`)) {
+          overlaps = true;
+          break;
+        }
+      }
+    }
+    if (overlaps) continue;
+    for (let r = mapped.top; r <= mapped.bottom; r += 1) {
+      for (let c = mapped.left; c <= mapped.right; c += 1) claimed.add(`${r},${c}`);
+    }
+    merges.push(mapped);
+  }
+
+  return { rows, firstColumn, merges };
 }
 
 function naturalColumnWidths(
@@ -271,10 +398,74 @@ function buildRowLayouts(
   widths: number[],
   fontSize: number,
   fonts: EmbeddedFonts,
+  merges: NormalizedMerge[],
+  segmentIndex = 0,
 ): RowLayout[] {
+  const anchorByKey = new Map<string, NormalizedMerge>();
+  const coveredByKey = new Map<string, NormalizedMerge>();
+  for (const merge of merges) {
+    anchorByKey.set(`${merge.top},${merge.left}`, merge);
+    for (let r = merge.top; r <= merge.bottom; r += 1) {
+      for (let c = merge.left; c <= merge.right; c += 1) {
+        if (r === merge.top && c === merge.left) continue;
+        coveredByKey.set(`${r},${c}`, merge);
+      }
+    }
+  }
+
   return rows.map((row, rowIndex) => {
     const header = rowIndex === 0;
     const cells = indexes.map((columnIndex, position) => {
+      const coveredMerge = coveredByKey.get(`${rowIndex},${columnIndex}`);
+      if (coveredMerge) {
+        return {
+          lines: [] as string[],
+          align: 'left' as const,
+          covered: true,
+          spanCols: 0,
+          spanRows: coveredMerge.bottom - coveredMerge.top + 1,
+          mergeBottom: coveredMerge.bottom,
+        };
+      }
+
+      // Anchor (or ordinary) cell: span only as far as this column segment
+      // stays contiguous inside the merge, so a merge crossing a page-column
+      // split is clipped rather than overflowing the segment.
+      const merge = anchorByKey.get(`${rowIndex},${columnIndex}`);
+      // Continuation segments repeat column 0 for orientation. A horizontal
+      // merge anchored there was already drawn on the first segment, so
+      // suppress its clipped re-render instead of repeating a truncated title.
+      if (
+        merge &&
+        segmentIndex > 0 &&
+        position === 0 &&
+        columnIndex === 0 &&
+        merge.right > merge.left
+      ) {
+        return {
+          lines: [] as string[],
+          align: 'left' as const,
+          covered: true,
+          spanCols: 0,
+          spanRows: merge.bottom - merge.top + 1,
+          mergeBottom: merge.bottom,
+        };
+      }
+      let spanCols = 1;
+      if (merge) {
+        while (position + spanCols < indexes.length) {
+          const nextColumn = indexes[position + spanCols];
+          const previousColumn = indexes[position + spanCols - 1];
+          if (nextColumn === undefined || previousColumn === undefined) break;
+          if (nextColumn !== previousColumn + 1) break;
+          if (nextColumn < merge.left || nextColumn > merge.right) break;
+          spanCols += 1;
+        }
+      }
+      const spanWidth = widths
+        .slice(position, position + spanCols)
+        .reduce((sum, width) => sum + width, 0);
+
       const cell = row[columnIndex] ?? EMPTY_CELL;
       const text = cell.type === 'empty' ? '' : cell.value;
       const lines = text
@@ -282,13 +473,19 @@ function buildRowLayouts(
             text,
             header ? fonts.bold : fonts.regular,
             fontSize,
-            Math.max(8, widths[position] - 6),
-            header ? 3 : 12,
+            Math.max(8, spanWidth - 6),
+            merge ? 12 : header ? 3 : 12,
           )
         : [];
       const align: 'left' | 'right' =
         !header && (cell.type === 'number' || cell.type === 'date') ? 'right' : 'left';
-      return { lines, align };
+      return {
+        lines,
+        align,
+        spanCols,
+        spanRows: merge ? merge.bottom - merge.top + 1 : 1,
+        ...(merge ? { mergeBottom: merge.bottom } : {}),
+      };
     });
 
     const lineCount = Math.max(1, ...cells.map((cell) => cell.lines.length));
@@ -296,7 +493,7 @@ function buildRowLayouts(
       160,
       Math.max(header ? 18 : 14, lineCount * fontSize * 1.25 + 5),
     );
-    return { cells, height, header };
+    return { cells, height, header, sourceRow: rowIndex };
   });
 }
 
@@ -335,7 +532,7 @@ function planSheet(
   const segments = buildSegments(natural, availableWidth);
   const pages: PagePlan[] = [];
 
-  for (const rawSegment of segments) {
+  for (const [segmentIndex, rawSegment] of segments.entries()) {
     const segment: ColumnSegment = {
       indexes: rawSegment.indexes,
       widths: fitWidths(rawSegment.widths, availableWidth),
@@ -346,15 +543,39 @@ function planSheet(
       segment.widths,
       fontSize,
       fonts,
+      normalized.merges,
+      segmentIndex,
     );
     const header = rowLayouts[0];
     const dataRows = rowLayouts.slice(1);
+
+    // Row-spanning merges should not be split across pages when the whole
+    // block fits on one page; an oversized block falls back to clipping.
+    const verticalMerges = normalized.merges.filter((merge) => merge.bottom > merge.top);
+    const blockFitsOnPage = (merge: NormalizedMerge): boolean => {
+      let blockHeight = 0;
+      for (let r = merge.top; r <= merge.bottom; r += 1) {
+        blockHeight += rowLayouts[r]?.height ?? 0;
+      }
+      return blockHeight <= availableHeight - (merge.top === 0 ? 0 : header.height);
+    };
 
     let currentRows: RowLayout[] = [header];
     let usedHeight = header.height;
 
     for (const row of dataRows) {
-      if (currentRows.length > 1 && usedHeight + row.height > availableHeight) {
+      const keepsMergeTogether = verticalMerges.some(
+        (merge) =>
+          row.sourceRow > merge.top &&
+          row.sourceRow <= merge.bottom &&
+          blockFitsOnPage(merge) &&
+          currentRows.some((current) => current.sourceRow === merge.top),
+      );
+      if (
+        currentRows.length > 1 &&
+        usedHeight + row.height > availableHeight &&
+        !keepsMergeTogether
+      ) {
         pages.push({ segment, rows: currentRows });
         currentRows = [header];
         usedHeight = header.height;
@@ -428,32 +649,58 @@ function drawSheetPage(
     let x = MARGIN;
 
     for (let index = 0; index < pagePlan.segment.widths.length; index += 1) {
-      const columnWidth = pagePlan.segment.widths[index];
+      const columnWidth = pagePlan.segment.widths[index] ?? 0;
+      const cell = row.cells[index];
+
+      // Covered merge cells contribute no text and no interior borders;
+      // the anchor draws one rectangle over the whole merged area.
+      if (cell?.covered) {
+        x += columnWidth;
+        continue;
+      }
+
+      const spanCols = Math.max(
+        1,
+        Math.min(cell?.spanCols ?? 1, pagePlan.segment.widths.length - index),
+      );
+      const spanWidth = pagePlan.segment.widths
+        .slice(index, index + spanCols)
+        .reduce((sum, width) => sum + width, 0);
+
+      // Height clipped to the continuation rows actually on this page, so a
+      // merge split by pagination cannot draw past the page's table area.
+      let mergedHeight = row.height;
+      if ((cell?.spanRows ?? 1) > 1 && cell?.mergeBottom !== undefined) {
+        for (const later of pagePlan.rows) {
+          if (later.sourceRow > row.sourceRow && later.sourceRow <= cell.mergeBottom) {
+            mergedHeight += later.height;
+          }
+        }
+      }
+      const mergedBottom = top - mergedHeight;
+
       if (row.header || gridlines) {
         page.drawRectangle({
           x,
-          y: bottom,
-          width: columnWidth,
-          height: row.height,
+          y: mergedBottom,
+          width: spanWidth,
+          height: mergedHeight,
           ...(row.header ? { color: colors.header } : {}),
           ...(gridlines ? { borderColor: colors.grid, borderWidth: 0.5 } : {}),
         });
       }
 
-      const cell = row.cells[index];
       if (cell && cell.lines.length > 0) {
         const font = row.header ? fonts.bold : fonts.regular;
         const lineHeight = plan.fontSize * 1.25;
         for (let lineIndex = 0; lineIndex < cell.lines.length; lineIndex += 1) {
           const baseline = top - 3 - lineIndex * lineHeight - plan.fontSize * 0.82;
-          if (baseline < bottom + 1) break;
+          if (baseline < mergedBottom + 1) break;
           const text = cell.lines[lineIndex];
           if (!text) continue;
           const textWidth = font.widthOfTextAtSize(text, plan.fontSize);
           const textX =
-            cell.align === 'right'
-              ? x + columnWidth - 3 - textWidth
-              : x + 3;
+            cell.align === 'right' ? x + spanWidth - 3 - textWidth : x + 3;
           page.drawText(text, {
             x: Math.max(x + 2, textX),
             y: baseline,
@@ -483,9 +730,9 @@ function drawSheetPage(
 export type ExcelPdfResult = { bytes: Uint8Array; warnings: string[] };
 
 /**
- * Converts a workbook to PDF and also returns the reader's truncation
- * warnings (sheets/rows/cells dropped at caps) so callers can show them in
- * the result note instead of silently losing data.
+ * Converts a workbook to PDF and also returns the reader's warnings
+ * (truncation at caps, plus formula cells with no cached value) so callers
+ * can show them in the result note instead of silently losing data.
  */
 export async function excelToPdfDetailed(
   file: File,

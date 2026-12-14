@@ -59,6 +59,13 @@ export const NEW_TOOL_SLUGS = new Set<string>([
   'jpg-to-webp',
   'png-to-webp',
   'webp-to-png',
+  'split-by-bookmarks',
+  'create-fillable-form',
+  'bates-numbering',
+  'pdf-to-html',
+  'pdf-to-epub',
+  'resize-image',
+  'deskew-pdf',
 ]);
 
 /**
@@ -110,6 +117,13 @@ export const TOOL_ALIASES: Record<string, string> = {
   'jpg-to-webp': 'JPG image to WebP',
   'png-to-webp': 'PNG image to WebP',
   'webp-to-png': 'WebP image to PNG',
+  'split-by-bookmarks': 'Split PDF chapters by outline',
+  'create-fillable-form': 'Make a PDF fillable',
+  'bates-numbering': 'Legal discovery numbering',
+  'pdf-to-html': 'PDF as a web page',
+  'pdf-to-epub': 'PDF e-book for readers',
+  'resize-image': 'Change image dimensions',
+  'deskew-pdf': 'Straighten a crooked scan',
 };
 
 export const TOOL_MAP: Record<string, Tool> = Object.fromEntries(

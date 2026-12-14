@@ -3,6 +3,42 @@ import { loadPdfLib } from './pdf-lib-lazy';
 import { safeBaseName } from '@/lib/format';
 import { loadPdf, sanitizeWinAnsiText, sealPdf } from './io';
 import { parseHexColor } from './color';
+import { visiblePageBox, type PagePlacementBox } from './annotate';
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Width/height as displayed (copied pattern from annotate.ts). */
+function displaySize(box: PagePlacementBox): { width: number; height: number } {
+  return box.rotation % 180 === 0
+    ? { width: box.width, height: box.height }
+    : { width: box.height, height: box.width };
+}
+
+/**
+ * Maps a top-left display point into page user space relative to the crop
+ * box, undoing `/Rotate` and the CropBox offset (annotate.ts pattern).
+ */
+function displayPointToLocal(
+  xDisplay: number,
+  yDisplay: number,
+  box: PagePlacementBox,
+): { x: number; y: number } {
+  const display = displaySize(box);
+  const left = clamp(xDisplay, 0, display.width);
+  const bottom = clamp(display.height - yDisplay, 0, display.height);
+  switch (box.rotation) {
+    case 90:
+      return { x: box.width - bottom, y: left };
+    case 180:
+      return { x: box.width - left, y: box.height - bottom };
+    case 270:
+      return { x: bottom, y: box.height - left };
+    default:
+      return { x: left, y: bottom };
+  }
+}
 
 export type NumberPosition =
   | 'bottom-left'
@@ -61,7 +97,7 @@ export async function addPageNumbers(input: PdfInput, options: PageNumberOptions
   const margin = Math.min(200, Math.max(0, Math.round(options.margin)));
   const startAt = Math.min(9999, Math.max(1, Math.round(options.startAt)));
 
-  const { StandardFonts } = await loadPdfLib();
+  const { StandardFonts, degrees } = await loadPdfLib();
   const document = await loadPdf(input.data);
   const pages = document.getPages();
   if (!pages.length) throw new RangeError('This PDF has no pages.');
@@ -72,7 +108,11 @@ export async function addPageNumbers(input: PdfInput, options: PageNumberOptions
   pages.forEach((page, index) => {
     if (options.skipFirst && index === 0) return;
 
-    const { width, height } = page.getSize();
+    // Position in displayed (post-rotation, crop-box) space, then map the
+    // baseline point back into page user space and rotate the text so it
+    // reads horizontally as displayed.
+    const box = visiblePageBox(page);
+    const display = displaySize(box);
     const label = sanitizeWinAnsiText(
       formatPageNumber(options.format, startAt + index, pages.length, {
         prefix: options.batesPrefix ?? '',
@@ -83,23 +123,31 @@ export async function addPageNumbers(input: PdfInput, options: PageNumberOptions
     const textWidth = font.widthOfTextAtSize(label, fontSize);
     const textHeight = font.heightAtSize(fontSize, { descender: false });
 
-    let x: number;
+    let xDisplay: number;
     if (options.position.endsWith('left')) {
-      x = margin;
+      xDisplay = margin;
     } else if (options.position.endsWith('right')) {
-      x = width - margin - textWidth;
+      xDisplay = display.width - margin - textWidth;
     } else {
-      x = (width - textWidth) / 2;
+      xDisplay = (display.width - textWidth) / 2;
     }
+    xDisplay = clamp(xDisplay, 0, Math.max(0, display.width - textWidth));
 
-    const y = options.position.startsWith('top') ? height - margin - textHeight : margin;
+    // Display y is measured from the top: a bottom baseline sits `margin`
+    // above the displayed bottom edge, a top baseline sits `margin` plus
+    // the text height below the displayed top edge.
+    const yDisplay = options.position.startsWith('top')
+      ? margin + textHeight
+      : display.height - margin;
+    const local = displayPointToLocal(xDisplay, clamp(yDisplay, 0, display.height), box);
 
     page.drawText(label, {
-      x: Math.max(0, x),
-      y: Math.max(0, y),
+      x: box.x + local.x,
+      y: box.y + local.y,
       size: fontSize,
       font,
       color,
+      rotate: degrees(box.rotation),
     });
   });
 

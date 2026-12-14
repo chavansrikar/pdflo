@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { convertedName, isSupportedImage } from '@/lib/image/convert';
+import { resizeDimensions } from '@/lib/image/resize';
+import { decodeImageFile } from '@/lib/pdf/image-client';
+import { PdfError } from '@/lib/pdf/errors';
 
 describe('convertedName', () => {
   it('replaces the last extension with the target format', () => {
@@ -51,5 +54,115 @@ describe('isSupportedImage', () => {
     expect(isSupportedImage({ name: '', type: '' })).toBe(false);
     expect(isSupportedImage(null)).toBe(false);
     expect(isSupportedImage(undefined)).toBe(false);
+  });
+});
+
+describe('resizeDimensions', () => {
+  it('sets the width and derives the height from the aspect ratio', () => {
+    expect(resizeDimensions(4000, 3000, { mode: 'width', value: 1600 })).toEqual({
+      width: 1600,
+      height: 1200,
+    });
+    expect(resizeDimensions(3000, 4000, { mode: 'width', value: 1500 })).toEqual({
+      width: 1500,
+      height: 2000,
+    });
+  });
+
+  it('sets the height and derives the width from the aspect ratio', () => {
+    expect(resizeDimensions(4000, 3000, { mode: 'height', value: 1200 })).toEqual({
+      width: 1600,
+      height: 1200,
+    });
+    expect(resizeDimensions(3000, 4000, { mode: 'height', value: 800 })).toEqual({
+      width: 600,
+      height: 800,
+    });
+  });
+
+  it('scales the longest edge for landscape and portrait images', () => {
+    expect(resizeDimensions(4000, 3000, { mode: 'longest', value: 1000 })).toEqual({
+      width: 1000,
+      height: 750,
+    });
+    expect(resizeDimensions(3000, 4000, { mode: 'longest', value: 1000 })).toEqual({
+      width: 750,
+      height: 1000,
+    });
+    expect(resizeDimensions(2000, 2000, { mode: 'longest', value: 500 })).toEqual({
+      width: 500,
+      height: 500,
+    });
+  });
+
+  it('scales both sides by a percentage, including enlargements', () => {
+    expect(resizeDimensions(2000, 1500, { mode: 'percent', value: 50 })).toEqual({
+      width: 1000,
+      height: 750,
+    });
+    expect(resizeDimensions(800, 600, { mode: 'percent', value: 200 })).toEqual({
+      width: 1600,
+      height: 1200,
+    });
+    expect(resizeDimensions(800, 600, { mode: 'percent', value: 25 })).toEqual({
+      width: 200,
+      height: 150,
+    });
+  });
+
+  it('rounds to whole pixels and clamps tiny results to at least 1px', () => {
+    expect(resizeDimensions(1000, 333, { mode: 'width', value: 500 })).toEqual({
+      width: 500,
+      height: 167,
+    });
+    expect(resizeDimensions(2, 2, { mode: 'percent', value: 1 })).toEqual({
+      width: 1,
+      height: 1,
+    });
+    expect(resizeDimensions(3, 1, { mode: 'percent', value: 10 })).toEqual({
+      width: 1,
+      height: 1,
+    });
+    expect(resizeDimensions(10, 10, { mode: 'width', value: 1 })).toEqual({
+      width: 1,
+      height: 1,
+    });
+  });
+
+  it('rejects non-positive or non-finite dimensions and values', () => {
+    expect(() => resizeDimensions(0, 100, { mode: 'width', value: 50 })).toThrow(RangeError);
+    expect(() => resizeDimensions(100, -1, { mode: 'width', value: 50 })).toThrow(RangeError);
+    expect(() => resizeDimensions(100, 100, { mode: 'percent', value: 0 })).toThrow(RangeError);
+    expect(() => resizeDimensions(100, 100, { mode: 'longest', value: -5 })).toThrow(RangeError);
+    expect(() => resizeDimensions(100, 100, { mode: 'width', value: Number.NaN })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      resizeDimensions(100, 100, { mode: 'bogus' as never, value: 50 }),
+    ).toThrow(RangeError);
+  });
+});
+
+describe('decodeImageFile try-decode-first widening', () => {
+  it('still rejects empty files before any decode attempt', async () => {
+    const file = new File([], 'photo.heic', { type: 'image/heic' });
+    await expect(decodeImageFile(file)).rejects.toMatchObject({ code: 'empty' });
+  });
+
+  it('fails loudly with an unsupported error when the browser cannot decode an AVIF', async () => {
+    const file = new File(['not an image'], 'photo.avif', { type: 'image/avif' });
+    const error = await decodeImageFile(file).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(PdfError);
+    expect(error).toMatchObject({ code: 'unsupported' });
+    expect((error as Error).message).toContain('could not be decoded');
+  });
+
+  it('fails loudly with an unsupported error when an SVG cannot be decoded', async () => {
+    const file = new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'art.svg', {
+      type: 'image/svg+xml',
+    });
+    const error = await decodeImageFile(file).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(PdfError);
+    expect(error).toMatchObject({ code: 'unsupported' });
   });
 });

@@ -64,7 +64,7 @@ test('a wrong password cannot unlock the protected fixture', async ({ page, cons
 
 test('mismatched confirmation blocks Protect', async ({ page, consoleErrors }) => {
   await openAndUpload(page, 'protect-pdf', 'sample.pdf');
-  await page.locator('#protect-password').fill('e2epass');
+  await page.locator('#protect-password').fill('e2epassword123');
   await page.locator('#protect-confirmation').fill('not-the-same');
   await expect(page.getByRole('button', { name: /^Protect PDF/ })).toBeDisabled();
   await expect(page.getByText(/match|same/i).first()).toBeVisible();

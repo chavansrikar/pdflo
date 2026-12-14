@@ -236,10 +236,14 @@ export type CompressToTargetSizeResult = {
 };
 
 /**
- * Quality ladder for target-size compression, best quality first. Note that
- * `compressPdf` clamps DPI to at most 220 and the JPEG encoder clamps quality
- * to at least 0.3, so the first and last rungs are slightly less extreme in
- * practice than the nominal values below.
+ * Quality ladder for target-size compression, best quality first. Note the
+ * clamps that apply in practice: DPI is clamped to at most 220 (`compressPdf`
+ * clamps inline; the render-once cache uses `clampCompressDpi` with the same
+ * bounds, so the first rung's nominal 250 DPI renders at 220 DPI), and the
+ * JPEG encoder clamps quality to at least 0.30 (and at most 0.98), so the
+ * last two rungs encode at 0.30 even though their nominal qualities are
+ * lower. The nominal ladder values are
+ * still what `compressPdfToTargetSize` reports in its result.
  */
 export const COMPRESS_TARGET_LADDER: readonly CompressionLevel[] = [
   { dpi: 250, quality: 0.82 },
@@ -252,39 +256,250 @@ export const COMPRESS_TARGET_LADDER: readonly CompressionLevel[] = [
 ];
 
 /**
- * Compresses until the output is at or under `targetBytes`, returning the
- * best-quality rung of {@link COMPRESS_TARGET_LADDER} that fits. If no rung
- * fits, the smallest (last) result is returned with `targetMet: false`.
- *
- * The ladder is binary-searched (probed rungs are cached, so no rung renders
- * twice; at most ~log2(n) full renders instead of up to n). This assumes
- * output sizes are non-increasing down the ladder — each lower rung is no
- * larger than the previous — which holds as DPI and JPEG quality both drop.
- * If that monotonic assumption were violated, the search could miss the
- * best fitting rung; as a fallback it always probes the last rung when no
- * fitting rung was found. The 250-page cap is inherited from `compressPdf`.
+ * Render-once memory cap: if rendering every page at the highest rung would
+ * produce more than this many pixels in total, `compressPdfToTargetSize`
+ * falls back to the legacy per-rung `compressPdf` path so a huge document
+ * cannot exhaust memory while probes are built.
  */
-export async function compressPdfToTargetSize(
-  input: PdfInput,
-  targetBytes: number,
-  onProgress?: ProgressCallback,
-): Promise<CompressToTargetSizeResult> {
-  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
-    throw new RangeError('Choose a target size greater than zero.');
-  }
-  if (!COMPRESS_TARGET_LADDER.length) {
-    throw new RangeError('No compression levels are available.');
+const RENDER_ONCE_MAX_PIXELS = 120_000_000;
+
+/** Mirrors the DPI clamp inside `compressPdf` (at most 220 DPI). */
+function clampCompressDpi(dpi: number): number {
+  return Math.min(220, Math.max(60, Math.round(dpi)));
+}
+
+/** Mirrors the per-page scale cap inside `compressPdf`. */
+function targetScaleForDpi(baseWidth: number, baseHeight: number, dpi: number): number {
+  const maxScale = Math.min(
+    4200 / Math.max(baseWidth, baseHeight),
+    Math.sqrt(24_000_000 / (baseWidth * baseHeight)),
+  );
+  return Math.min(dpi / 72, Math.max(0.1, maxScale));
+}
+
+function pixelSizeForScale(baseWidth: number, baseHeight: number, scale: number) {
+  return {
+    width: Math.max(1, Math.floor(baseWidth * scale)),
+    height: Math.max(1, Math.floor(baseHeight * scale)),
+  };
+}
+
+type CachedTargetPage = {
+  /** Page rendered once, by pdf.js, at the highest rung's (clamped) settings. */
+  jpeg: Uint8Array;
+  /** Page size in PDF points (scale-1 viewport), as used for the output page. */
+  baseWidth: number;
+  baseHeight: number;
+  pixelWidth: number;
+  pixelHeight: number;
+};
+
+/**
+ * Decodes a cached page JPEG into a bitmap for one rung's re-encode. Uses
+ * `createImageBitmap` where available and falls back to an `<img>` decode;
+ * either way the caller must call `close()` when done (ImageBitmaps are
+ * explicitly freed, the `<img>` object URL is revoked).
+ */
+async function decodeCachedJpeg(jpeg: Uint8Array): Promise<{
+  source: ImageBitmap | HTMLImageElement;
+  width: number;
+  height: number;
+  close: () => void;
+}> {
+  const copy = new Uint8Array(jpeg.byteLength);
+  copy.set(jpeg);
+  const blob = new Blob([copy], { type: 'image/jpeg' });
+
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(blob);
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        close: () => bitmap.close(),
+      };
+    } catch {
+      // Fall through to the <img> decode below.
+    }
   }
 
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () =>
+        reject(new PdfError('The rendered page could not be decoded for re-encoding.', 'internal'));
+      img.src = url;
+    });
+    return {
+      source: image,
+      width: image.naturalWidth || image.width,
+      height: image.naturalHeight || image.height,
+      close: () => URL.revokeObjectURL(url),
+    };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
+/**
+ * Renders every page exactly once with pdf.js, at the highest ladder rung's
+ * clamped settings (DPI ≤ 220, JPEG quality as nominal), and caches the
+ * resulting JPEG bytes per page. Returns `null` — without rendering any page
+ * pixels — when the highest-rung render would exceed
+ * {@link RENDER_ONCE_MAX_PIXELS} total pixels, so the caller can fall back to
+ * the per-rung path. Page-count and empty-document errors match
+ * `compressPdf`'s.
+ *
+ * Memory strategy: the cache holds JPEG *bytes* (compact), not decoded
+ * bitmaps. Holding an `ImageBitmap` per page for the whole search would pin
+ * ~4 bytes per pixel for every page at once (up to ~480 MB at the 120 MP
+ * cap); instead each rung decodes one page at a time, downscales it on a
+ * canvas to that rung's dimensions, re-encodes it, and frees the bitmap.
+ */
+async function cachePagesAtHighestRung(
+  input: PdfInput,
+  onProgress?: ProgressCallback,
+): Promise<CachedTargetPage[] | null> {
+  const highest = COMPRESS_TARGET_LADDER[0]!;
+  const dpi = clampCompressDpi(highest.dpi);
+  const document = await openDocument(input.data);
+  const total = document.numPages;
+  if (!total) {
+    await document.loadingTask.destroy();
+    throw new PdfError('This PDF has no pages.', 'empty');
+  }
+  if (total > 250) {
+    await document.loadingTask.destroy();
+    throw new RangeError('Compress 250 pages or fewer at a time. Split the PDF first.');
+  }
+
+  try {
+    // Pre-scan page sizes (viewports only, no pixel rendering) so the memory
+    // cap is known before any large render happens.
+    const pageSizes: Array<{ baseWidth: number; baseHeight: number }> = [];
+    let totalPixels = 0;
+    for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = targetScaleForDpi(baseViewport.width, baseViewport.height, dpi);
+      const size = pixelSizeForScale(baseViewport.width, baseViewport.height, scale);
+      page.cleanup();
+      totalPixels += size.width * size.height;
+      if (totalPixels > RENDER_ONCE_MAX_PIXELS) return null;
+      pageSizes.push({ baseWidth: baseViewport.width, baseHeight: baseViewport.height });
+    }
+
+    const cached: CachedTargetPage[] = [];
+    for (let index = 0; index < pageSizes.length; index += 1) {
+      const pageNumber = index + 1;
+      const { baseWidth, baseHeight } = pageSizes[index]!;
+      const page = await document.getPage(pageNumber);
+      const scale = targetScaleForDpi(baseWidth, baseHeight, dpi);
+      const { canvas } = await renderPage(page, scale);
+      const jpeg = await canvasToJpegBytes(canvas, highest.quality);
+      const pixelWidth = canvas.width;
+      const pixelHeight = canvas.height;
+      canvas.width = 0;
+      canvas.height = 0;
+      page.cleanup();
+      cached.push({ jpeg, baseWidth, baseHeight, pixelWidth, pixelHeight });
+      onProgress?.(pageNumber, total);
+      await yieldToBrowser();
+    }
+    return cached;
+  } finally {
+    await document.loadingTask.destroy();
+  }
+}
+
+/**
+ * Builds one rung's PDF from the cached highest-rung JPEGs: each page JPEG is
+ * decoded once, downscaled on a canvas to the rung's pixel dimensions (the
+ * same dimensions `compressPdf` would render at that rung), and re-encoded at
+ * the rung's JPEG quality (clamped to ≥ 0.30 by `canvasToJpegBytes`). No
+ * pdf.js rendering happens here. For the highest rung itself the cached JPEG
+ * is embedded unchanged, which is exactly what `compressPdf` would produce.
+ */
+async function buildPdfFromCachedPages(
+  input: PdfInput,
+  cached: readonly CachedTargetPage[],
+  level: CompressionLevel,
+  reuseCachedJpeg: boolean,
+  onProgress?: ProgressCallback,
+): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
+  const output = await PDFDocument.create();
+  const dpi = clampCompressDpi(level.dpi);
+  const total = cached.length;
+
+  for (let index = 0; index < total; index += 1) {
+    const cachedPage = cached[index]!;
+    let jpeg = cachedPage.jpeg;
+    if (!reuseCachedJpeg) {
+      const decoded = await decodeCachedJpeg(cachedPage.jpeg);
+      try {
+        const scale = targetScaleForDpi(cachedPage.baseWidth, cachedPage.baseHeight, dpi);
+        const size = pixelSizeForScale(cachedPage.baseWidth, cachedPage.baseHeight, scale);
+        const { canvas, context } = createCanvas(size.width, size.height);
+        try {
+          context.imageSmoothingEnabled = true;
+          context.drawImage(decoded.source, 0, 0, size.width, size.height);
+          jpeg = await canvasToJpegBytes(canvas, level.quality);
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      } finally {
+        decoded.close();
+      }
+    }
+
+    const embedded = await output.embedJpg(jpeg);
+    const outputPage = output.addPage([cachedPage.baseWidth, cachedPage.baseHeight]);
+    outputPage.drawImage(embedded, {
+      x: 0,
+      y: 0,
+      width: cachedPage.baseWidth,
+      height: cachedPage.baseHeight,
+    });
+    onProgress?.(index + 1, total);
+    await yieldToBrowser();
+  }
+
+  output.setTitle(`${safeBaseName(input.name)} — compressed`);
+  output.setAuthor('PDFNest');
+  output.setCreator('PDFNest — private PDF tools');
+  output.setProducer('PDFNest (pdf.js + pdf-lib)');
+  output.setModificationDate(new Date());
+  return output.save({ useObjectStreams: true });
+}
+
+/**
+ * Lower-bound search over {@link COMPRESS_TARGET_LADDER}: finds the lowest
+ * (best-quality) rung whose probe fits `targetBytes`. Probes are cached, so
+ * no rung is built twice. This assumes output sizes are non-increasing down
+ * the ladder — each lower rung is no larger than the previous — which holds
+ * as DPI and JPEG quality both drop. If that monotonic assumption were
+ * violated, the search could miss the best fitting rung; as a fallback it
+ * always probes the last rung when no fitting rung was found.
+ */
+async function findBestTargetRung(
+  targetBytes: number,
+  probeRung: (index: number) => Promise<CompressToTargetSizeResult>,
+): Promise<CompressToTargetSizeResult> {
   const cache = new Map<number, CompressToTargetSizeResult>();
   const probe = async (index: number): Promise<CompressToTargetSizeResult> => {
     const hit = cache.get(index);
     if (hit) return hit;
     const level = COMPRESS_TARGET_LADDER[index]!;
-    const bytes = await compressPdf(input, level, onProgress);
+    const built = await probeRung(index);
     const result: CompressToTargetSizeResult = {
-      bytes,
-      targetMet: bytes.byteLength <= targetBytes,
+      bytes: built.bytes,
+      targetMet: built.bytes.byteLength <= targetBytes,
       quality: level.quality,
       dpi: level.dpi,
     };
@@ -292,9 +507,8 @@ export async function compressPdfToTargetSize(
     return result;
   };
 
-  // Lower-bound search: find the lowest index whose result fits. Rungs left
-  // of `best` are known-or-assumed to be too large, so keep looking left of
-  // any rung that fits; rungs that miss push the search right.
+  // Rungs left of `best` are known-or-assumed to be too large, so keep
+  // looking left of any rung that fits; rungs that miss push the search right.
   let lo = 0;
   let hi = COMPRESS_TARGET_LADDER.length - 1;
   let best: number | null = null;
@@ -312,8 +526,52 @@ export async function compressPdfToTargetSize(
   if (best !== null) return cache.get(best)!;
 
   // No rung found fitting: fall back to the last (smallest) rung, reusing the
-  // cached probe if the search already rendered it.
+  // cached probe if the search already built it.
   return probe(COMPRESS_TARGET_LADDER.length - 1);
+}
+
+/**
+ * Compresses until the output is at or under `targetBytes`, returning the
+ * best-quality rung of {@link COMPRESS_TARGET_LADDER} that fits. If no rung
+ * fits, the smallest (last) result is returned with `targetMet: false`.
+ *
+ * Render-once: each page is rendered by pdf.js a single time, at the highest
+ * rung's clamped settings (DPI ≤ 220), and cached as JPEG bytes. Every rung
+ * probe then re-encodes from those cached pages (decode → downscale →
+ * JPEG at the rung's quality, ≥ 0.30) instead of re-rendering with pdf.js,
+ * so the ~3 binary-search probes cost one pdf.js pass in total. If the
+ * highest-rung render would exceed 120 megapixels in total, rendering is
+ * bounded-memory but repeated: the legacy per-rung `compressPdf` path is
+ * used unchanged. The 250-page cap matches `compressPdf`.
+ */
+export async function compressPdfToTargetSize(
+  input: PdfInput,
+  targetBytes: number,
+  onProgress?: ProgressCallback,
+): Promise<CompressToTargetSizeResult> {
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
+    throw new RangeError('Choose a target size greater than zero.');
+  }
+  if (!COMPRESS_TARGET_LADDER.length) {
+    throw new RangeError('No compression levels are available.');
+  }
+
+  const cached = await cachePagesAtHighestRung(input, onProgress);
+
+  if (!cached) {
+    // Over the 120 MP render-once cap: legacy per-rung path.
+    return findBestTargetRung(targetBytes, async (index) => {
+      const level = COMPRESS_TARGET_LADDER[index]!;
+      const bytes = await compressPdf(input, level, onProgress);
+      return { bytes, targetMet: bytes.byteLength <= targetBytes, quality: level.quality, dpi: level.dpi };
+    });
+  }
+
+  return findBestTargetRung(targetBytes, async (index) => {
+    const level = COMPRESS_TARGET_LADDER[index]!;
+    const bytes = await buildPdfFromCachedPages(input, cached, level, index === 0, onProgress);
+    return { bytes, targetMet: bytes.byteLength <= targetBytes, quality: level.quality, dpi: level.dpi };
+  });
 }
 
 

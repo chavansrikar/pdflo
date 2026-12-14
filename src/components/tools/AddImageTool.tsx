@@ -157,7 +157,7 @@ export function AddImageTool() {
           ) : (
             <Dropzone
               onFiles={(files) => void addImage(files)}
-              accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+              accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/svg+xml,.png,.jpg,.jpeg,.webp,.avif,.heic,.svg"
               multiple={false}
               compact
               title="Add a PNG, JPG, or WebP image"
